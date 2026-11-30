@@ -1,0 +1,48 @@
+name: Monitor de preços (histórico do Arquivo da Internet)
+# REP-0026: baixa uma vez os preços de memória RAM dos últimos dois anos a partir de cópias
+# arquivadas das páginas da KaBuM, Pichau e Terabyte. Rodar à mão; pode ser repetido (retoma de onde parou).
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Primeiro mês (AAAA-MM); vazio = dois anos atrás'
+        required: false
+      max_produtos:
+        description: 'Páginas por loja'
+        required: false
+        default: '60'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: monitor-precos
+  cancel-in-progress: false
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar o histórico
+        env:
+          DESDE: ${{ inputs.desde }}
+          MAX_PRODUTOS: ${{ inputs.max_produtos || '60' }}
+        run: |
+          ARGS=(--max-produtos "$MAX_PRODUTOS")
+          if [ -n "$DESDE" ]; then ARGS+=(--desde "$DESDE"); fi
+          python projects/REP-0026-monitor-precos/coleta/historico_arquivo.py "${ARGS[@]}"
+      - name: Gravar na main
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/REP-0026-monitor-precos/app/dados
+          if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
+          git commit -m "REP-0026: histórico de preços do Arquivo da Internet"
+          git pull --rebase && git push
+          gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

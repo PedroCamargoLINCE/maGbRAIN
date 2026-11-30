@@ -1,27 +1,156 @@
 {
  "nota": "Pontos citados em notícias. São reais, mas esparsos, de lojas e métodos diferentes, e servem só como contexto. Cada ponto traz a fonte.",
  "modelos": [
-  {"modelo": "Kingston Fury Beast 8GB DDR4 3200 (KF432C16BB/8)", "pontos": [
-   {"data": "2025-07", "aprox": true, "preco": 162, "rotulo": "R$ 162 \"há pouco mais de um ano\" (loja não citada)", "fonte": "Canaltech, 18/08/2026", "url": "https://canaltech.com.br/hardware/memoria-ram-ddr5-ficou-ate-10x-mais-cara-nos-ultimos-12-meses/"},
-   {"data": "2026-08-18", "preco": 500, "rotulo": "R$ 500 (loja não citada)", "fonte": "Canaltech, 18/08/2026", "url": "https://canaltech.com.br/hardware/memoria-ram-ddr5-ficou-ate-10x-mais-cara-nos-ultimos-12-meses/"},
-   {"data": "2026-11-30", "preco": 649.99, "rotulo": "R$ 649,99 na oferta Cyber Week da KaBuM (R$ 809,83 fora da oferta, no PIX)", "fonte": "API pública da KaBuM, lida em 30/11/2026", "url": "https://www.kabum.com.br/produto/172365/memoria-ram-kingston-fury-beast-8gb-3200mhz-ddr4-cl16-preto-kf432c16bb-8"}
-  ]},
-  {"modelo": "Kingston Fury Beast 16GB DDR5 5600 CL40 (KF556C40BB-16)", "pontos": [
-   {"data": "2025-03-24", "preco": 399.99, "rotulo": "R$ 399,99 no PIX, KaBuM", "fonte": "Canaltech Ofertas, 24/03/2025", "url": "https://canaltech.com.br/hardware/oferta-memoria-ram-ddr5-kingston-fury-beast/"}
-  ]},
-  {"modelo": "Kingston Fury Renegade 16GB DDR5 6400 CL32", "pontos": [
-   {"data": "2025-11", "aprox": true, "preco": 660, "rotulo": "R$ 660 (relato de um usuário no Reddit, loja não citada)", "fonte": "Casa do Dev, 05/10/2026", "url": "https://casado.dev/hardware/ramageddon-preco-ram-2026"},
-   {"data": "2025-12", "aprox": true, "preco": 1300, "rotulo": "R$ 1.300 (mesmo relato)", "fonte": "Casa do Dev, 05/10/2026", "url": "https://casado.dev/hardware/ramageddon-preco-ram-2026"},
-   {"data": "2026-09", "aprox": true, "preco": 2200, "rotulo": "\"mais de R$ 2.200\" (mesmo relato)", "fonte": "Casa do Dev, 05/10/2026", "url": "https://casado.dev/hardware/ramageddon-preco-ram-2026"}
-  ]}
+  {
+   "modelo": "Kingston Fury Beast 8GB DDR4 3200 (KF432C16BB/8)",
+   "pontos": [
+    {
+     "data": "2025-07",
+     "aprox": true,
+     "preco": 162,
+     "rotulo": "R$ 162 \"há pouco mais de um ano\" (loja não citada)",
+     "fonte": "Canaltech, 18/08/2026",
+     "url": "https://canaltech.com.br/hardware/memoria-ram-ddr5-ficou-ate-10x-mais-cara-nos-ultimos-12-meses/"
+    },
+    {
+     "data": "2026-08-18",
+     "preco": 500,
+     "rotulo": "R$ 500 (loja não citada)",
+     "fonte": "Canaltech, 18/08/2026",
+     "url": "https://canaltech.com.br/hardware/memoria-ram-ddr5-ficou-ate-10x-mais-cara-nos-ultimos-12-meses/"
+    },
+    {
+     "data": "2026-11-30",
+     "preco": 649.99,
+     "rotulo": "R$ 649,99 na oferta Cyber Week da KaBuM (R$ 809,83 fora da oferta, no PIX)",
+     "fonte": "API pública da KaBuM, lida em 30/11/2026",
+     "url": "https://www.kabum.com.br/produto/172365/memoria-ram-kingston-fury-beast-8gb-3200mhz-ddr4-cl16-preto-kf432c16bb-8"
+    }
+   ]
+  },
+  {
+   "modelo": "Kingston Fury Beast 16GB DDR5 5600 CL40 (KF556C40BB-16)",
+   "pontos": [
+    {
+     "data": "2025-03-24",
+     "preco": 399.99,
+     "rotulo": "R$ 399,99 no PIX, KaBuM",
+     "fonte": "Canaltech Ofertas, 24/03/2025",
+     "url": "https://canaltech.com.br/hardware/oferta-memoria-ram-ddr5-kingston-fury-beast/"
+    }
+   ]
+  },
+  {
+   "modelo": "Kingston Fury Renegade 16GB DDR5 6400 CL32",
+   "pontos": [
+    {
+     "data": "2025-11",
+     "aprox": true,
+     "preco": 660,
+     "rotulo": "R$ 660 (relato de um usuário no Reddit, loja não citada)",
+     "fonte": "Casa do Dev, 05/10/2026",
+     "url": "https://casado.dev/hardware/ramageddon-preco-ram-2026"
+    },
+    {
+     "data": "2025-12",
+     "aprox": true,
+     "preco": 1300,
+     "rotulo": "R$ 1.300 (mesmo relato)",
+     "fonte": "Casa do Dev, 05/10/2026",
+     "url": "https://casado.dev/hardware/ramageddon-preco-ram-2026"
+    },
+    {
+     "data": "2026-09",
+     "aprox": true,
+     "preco": 2200,
+     "rotulo": "\"mais de R$ 2.200\" (mesmo relato)",
+     "fonte": "Casa do Dev, 05/10/2026",
+     "url": "https://casado.dev/hardware/ramageddon-preco-ram-2026"
+    }
+   ]
+  },
+  {
+   "modelo": "EUA: kit de 32GB DDR5 (2x16GB), menor preço encontrado",
+   "moeda": "USD",
+   "pontos": [
+    {
+     "data": "2026-06-03",
+     "preco": 374.97,
+     "rotulo": "US$ 374,97, o kit mais barato no PCPartPicker (com cupom)",
+     "fonte": "Tom's Hardware, 03/06/2026",
+     "url": "https://www.tomshardware.com/pc-components/ddr5/32gb-of-ddr5-now-costs-usd375-minimum-ai-shortage-continues-to-squeeze-pc-building"
+    },
+    {
+     "data": "2026-08-24",
+     "preco": 400,
+     "rotulo": "US$ 400 para DDR5-6000 (checagem diária da Tom's)",
+     "fonte": "Tom's Hardware, 24/08/2026",
+     "url": "https://www.tomshardware.com/pc-components/ddr5/32gb-of-ddr5-6000-ram-now-costs-usd400-the-latest-price-hike-puts-diy-pc-building-further-out-of-reach-than-ever-before"
+    },
+    {
+     "data": "2026-10-26",
+     "preco": 439,
+     "rotulo": "US$ 439 para DDR5-5600 (US$ 447 o DDR5-6000); o menor preço da história desse kit foi US$ 72",
+     "fonte": "Índice de RAM da Tom's Hardware, 26/10/2026",
+     "url": "https://www.tomshardware.com/pc-components/ram/ram-price-index-2026-lowest-price-on-ddr5-and-ddr4-memory-of-all-capacities"
+    }
+   ]
+  }
  ],
  "fatos": [
-  {"data": "2026-01-28", "texto": "Spot de DDR4 subiu 172% e o de DDR5 76% no 1º trimestre de 2026 (Goldman Sachs, via Ctee).", "fonte": "Hardware.com.br", "url": "https://www.hardware.com.br/noticias/preco-memoria-ddr4-dispara-172-escassez-dram-crise/amp/"},
-  {"data": "2026-02-22", "texto": "Na Europa, kits de 32GB DDR5 chegaram ao pico no começo de fevereiro (cerca de €430 a €470 em média) e começaram a recuar devagar.", "fonte": "Tom's Hardware", "url": "https://www.tomshardware.com/uk/pc-components/dram/retail-ddr5-memory-prices-slowly-drop-in-europe"},
-  {"data": "2026-04-01", "texto": "A TrendForce relatou queda forte dos kits DDR5 no varejo dos EUA, Europa e China, com o preço de contrato estável.", "fonte": "PC Gamer", "url": "https://www.pcgamer.com/hardware/trendforce-says-ddr5-ram-kit-prices-have-fallen-sharply-in-us-europe-and-china-but-that-contract-memory-prices-remain-stable"},
-  {"data": "2026-08-18", "texto": "Nos EUA, kits de 64GB DDR5 passaram de menos de US$ 200 (meados de 2025) para mais de US$ 1.100.", "fonte": "Canaltech, citando Tom's Hardware", "url": "https://canaltech.com.br/hardware/memoria-ram-ddr5-ficou-ate-10x-mais-cara-nos-ultimos-12-meses/"},
-  {"data": "2026-11-15", "texto": "TrendForce projetava alta de 10% a 15% no preço de contrato da DRAM no 4º trimestre de 2026; Black Friday com descontos fracos em RAM.", "fonte": "Paraíba Business, citando Canaltech", "url": "https://paraibabusiness.com.br/black-friday-2026-deve-ter-descontos-fracos-em-memoria-ram-e-ssd-diz-canaltech/"},
-  {"data": "2026-11-27", "texto": "O spot do chip DDR4 8Gb caiu de US$ 45,00 (10/11) para US$ 42,71 (27/11). É preço de chip no mercado internacional, não de pente no varejo.", "fonte": "Hardware.com.br", "url": "https://www.hardware.com.br/tecnologia/crise-das-memorias-ram-alivio/"},
-  {"data": "2026-11-27", "texto": "TrendForce reduziu a previsão de alta do contrato de DRAM para 2027; DDR4 e DDR3 começam a cair, DDR5 ainda deve subir, só que mais devagar.", "fonte": "Canaltech", "url": "https://canaltech.com.br/hardware/precos-da-memoria-ddr4-comecam-a-cair-e-aliviam-crise-de-ram-para-2027/"}
+  {
+   "data": "2026-01-28",
+   "texto": "Spot de DDR4 subiu 172% e o de DDR5 76% no 1º trimestre de 2026 (Goldman Sachs, via Ctee).",
+   "fonte": "Hardware.com.br",
+   "url": "https://www.hardware.com.br/noticias/preco-memoria-ddr4-dispara-172-escassez-dram-crise/amp/"
+  },
+  {
+   "data": "2026-02-22",
+   "texto": "Na Europa, kits de 32GB DDR5 chegaram ao pico no começo de fevereiro (cerca de €430 a €470 em média) e começaram a recuar devagar.",
+   "fonte": "Tom's Hardware",
+   "url": "https://www.tomshardware.com/uk/pc-components/dram/retail-ddr5-memory-prices-slowly-drop-in-europe"
+  },
+  {
+   "data": "2026-04-01",
+   "texto": "A TrendForce relatou queda forte dos kits DDR5 no varejo dos EUA, Europa e China, com o preço de contrato estável.",
+   "fonte": "PC Gamer",
+   "url": "https://www.pcgamer.com/hardware/trendforce-says-ddr5-ram-kit-prices-have-fallen-sharply-in-us-europe-and-china-but-that-contract-memory-prices-remain-stable"
+  },
+  {
+   "data": "2026-08-18",
+   "texto": "Nos EUA, kits de 64GB DDR5 passaram de menos de US$ 200 (meados de 2025) para mais de US$ 1.100.",
+   "fonte": "Canaltech, citando Tom's Hardware",
+   "url": "https://canaltech.com.br/hardware/memoria-ram-ddr5-ficou-ate-10x-mais-cara-nos-ultimos-12-meses/"
+  },
+  {
+   "data": "2026-11-15",
+   "texto": "TrendForce projetava alta de 10% a 15% no preço de contrato da DRAM no 4º trimestre de 2026; Black Friday com descontos fracos em RAM.",
+   "fonte": "Paraíba Business, citando Canaltech",
+   "url": "https://paraibabusiness.com.br/black-friday-2026-deve-ter-descontos-fracos-em-memoria-ram-e-ssd-diz-canaltech/"
+  },
+  {
+   "data": "2026-11-27",
+   "texto": "O spot do chip DDR4 8Gb caiu de US$ 45,00 (10/11) para US$ 42,71 (27/11). É preço de chip no mercado internacional, não de pente no varejo.",
+   "fonte": "Hardware.com.br",
+   "url": "https://www.hardware.com.br/tecnologia/crise-das-memorias-ram-alivio/"
+  },
+  {
+   "data": "2026-11-27",
+   "texto": "TrendForce reduziu a previsão de alta do contrato de DRAM para 2027; DDR4 e DDR3 começam a cair, DDR5 ainda deve subir, só que mais devagar.",
+   "fonte": "Canaltech",
+   "url": "https://canaltech.com.br/hardware/precos-da-memoria-ddr4-comecam-a-cair-e-aliviam-crise-de-ram-para-2027/"
+  },
+  {
+   "data": "2026-01-16",
+   "texto": "Média do PCPartPicker para kits 2x32GB DDR5-5600 nos EUA: pouco acima de US$ 200 durante cerca de 18 meses, até subir para perto de US$ 800 entre outubro e dezembro de 2025.",
+   "fonte": "TechRadar",
+   "url": "https://www.techradar.com/pro/good-news-ram-prices-seem-to-have-finally-stabilized-bad-news-its-probably-because-memory-prices-are-so-high-that-its-forcing-most-of-us-to-give-up-buying-anything"
+  },
+  {
+   "data": "2025-06-26",
+   "texto": "Começo da alta: o spot do chip DDR4 16Gb 3200 tinha média de US$ 12,50 e alguns kits DDR4 subiram até 40% em uma semana.",
+   "fonte": "Tom's Hardware (dados da DRAMeXchange)",
+   "url": "https://www.tomshardware.com/pc-components/dram/insane-ddr4-price-spikes-mean-last-gen-ram-loses-its-value-luster-versus-ddr5-prices-have-nearly-tripled-in-just-two-months"
+  }
  ]
 }

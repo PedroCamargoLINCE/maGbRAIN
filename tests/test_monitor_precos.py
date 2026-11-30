@@ -78,3 +78,40 @@ class TrendForce(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+spec2 = importlib.util.spec_from_file_location('historico_arquivo', COLETOR.with_name('historico_arquivo.py'))
+historico = importlib.util.module_from_spec(spec2)
+import sys as _sys
+_sys.path.insert(0, str(COLETOR.parent))
+spec2.loader.exec_module(historico)
+
+
+class Arquivo(unittest.TestCase):
+    def test_preco_por_schema_org(self):
+        html = '''<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"X",
+        "offers":{"@type":"AggregateOffer","lowPrice":"389.99","highPrice":"458.81","priceCurrency":"BRL"}}</script>'''
+        self.assertEqual(historico.ler_preco(html), (389.99, 'schema.org'))
+
+    def test_preco_por_json_da_loja_e_meta(self):
+        self.assertEqual(historico.ler_preco('{"price":459.9,"priceWithDiscount":389.91}'), (389.91, 'priceWithDiscount'))
+        self.assertEqual(historico.ler_preco('<meta property="product:price:amount" content="1.299,90">'), (1299.9, 'meta'))
+        self.assertIsNone(historico.ler_preco('<html>sem preço</html>'))
+
+    def test_titulo_e_chave_do_endereco(self):
+        url = 'https://www.kabum.com.br/produto/172365/memoria-ram-kingston-fury-beast-8gb-3200mhz-ddr4-cl16-preto-kf432c16bb-8'
+        info = coletar.classificar(historico.titulo_do_endereco(url))
+        self.assertEqual((info['tipo'], info['gb']), ('DDR4', 8))
+        self.assertEqual(historico.chave(url), historico.chave('http://kabum.com.br/produto/172365/'))
+        kit = coletar.classificar(historico.titulo_do_endereco('https://www.pichau.com.br/memoria-xpg-lancer-32gb-2x16gb-ddr5-6000mhz'))
+        self.assertEqual(kit['gb'], 32)
+
+    def test_indice_mensal_usa_ultima_leitura_e_minimo_de_tres(self):
+        def l(data, url, preco, gb=8):
+            return {'data': data, 'url': url, 'preco': str(preco), 'gb': str(gb), 'tipo': 'DDR4'}
+        linhas = [l('2025-01-03', 'a.com/1', 100), l('2025-01-20', 'a.com/1', 120), l('2025-01-10', 'a.com/2', 160),
+                  l('2025-01-11', 'a.com/3', 200), l('2025-02-01', 'a.com/1', 300)]
+        indice = {(i['data'], i['gb']): i for i in historico.indice_mensal(linhas)}
+        self.assertEqual(indice[('2025-01-15', 'todas')]['mediana'], 160)
+        self.assertEqual(indice[('2025-01-15', 'todas')]['n'], 3)
+        self.assertNotIn(('2025-02-15', 'todas'), indice)  # só um produto em fevereiro
