@@ -22,11 +22,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-ap
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:16px}
-header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:20px 16px 8px;max-width:1180px;margin:0 auto}
-.logo{font-size:44px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
-h1{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
-.sub{color:var(--muted);margin:2px 0 0}
-.sync{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;box-shadow:var(--shadow)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffd7a8 0%,#ffe9c9 55%,var(--bg) 100%)}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(180deg,#3a2a3f 0%,#26222f 60%,var(--bg) 100%)}}
+.hero .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:26px 16px 34px;max-width:1180px;margin:0 auto;position:relative}
+.sol{position:absolute;right:8%;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#ffcf4a 0 45%,rgba(255,207,74,.35) 46% 60%,transparent 61%)}
+.ondas{position:absolute;left:0;bottom:-1px;width:100%;height:26px;fill:var(--bg)}
+.logo{font-size:52px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.1))}
+h1{margin:0;font-size:clamp(26px,4.5vw,38px);letter-spacing:-.02em}
+.viagem{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+.trilho{position:relative;width:min(300px,50vw);height:10px;border-radius:999px;background:rgba(255,255,255,.65);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.trilho b{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#ff9b5e,var(--accent))}
+.trilho i{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:18px}
+.sync{margin-left:auto;position:relative;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;box-shadow:var(--shadow)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--fora)}
 .sync.ok .dot{background:var(--casa)} .sync.busy .dot{background:var(--talvez);animation:pulse 1s infinite} .sync.err .dot{background:var(--alerta)} .sync.local .dot{background:var(--sea)}
 @keyframes pulse{50%{opacity:.3}}
@@ -46,53 +53,96 @@ nav.tabs button:not([aria-selected=true]):hover{background:var(--card)}
 .btn:disabled{opacity:.5;cursor:default}
 h2{font-size:20px;margin:0 0 4px}
 .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
-.stat{padding:14px 16px}
-.stat .k{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.stat .v{font-size:28px;font-weight:800;margin:2px 0}
-.stat .ds{font-size:14px;color:var(--muted)}
-.stat.alert .v{color:var(--alerta)}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:14px 16px;display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:inherit}
+button.stat:hover{transform:translateY(-1px)}
+.stat .ic{font-size:34px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--bg);flex:none}
+.stat .v{display:block;font-size:30px;font-weight:800;line-height:1.05}
+.stat .v small{font-size:16px;color:var(--muted);font-weight:700}
+.stat .k{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.stat.alert .ic{background:var(--alerta-bg)} .stat.alert .v{color:var(--alerta)}
+.stat.okk .ic{background:var(--casa-bg)}
+.mini-av{display:flex;margin-top:6px}
+.mini-av .av{width:22px;height:22px;font-size:12px;margin:0 0 0 -5px;border:2px solid var(--card)}
+.mini-av .av:first-child{margin-left:0}
+.mini-av .mais{font-size:12px;font-weight:700;color:var(--muted);margin-left:4px;align-self:center}
+.faltam{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)} .faltam .mini-av .av{filter:grayscale(.6);opacity:.75}
+.titulo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+.titulo h2{margin:0}
+.escala{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700}
+.escala span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center}
+.escala em{font-style:normal;color:var(--muted);margin-left:6px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);font-weight:600}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:16px;height:16px;border-radius:5px;display:inline-block;border:1px solid rgba(0,0,0,.06)}
-.s-casa{background:var(--casa)} .s-talvez{background:repeating-linear-gradient(45deg,var(--talvez) 0 4px,var(--talvez-bg) 4px 8px)} .s-fora{background:var(--fora-bg)} .s-vazio{background:var(--vazio);border:1px dashed var(--line)}
+.sw{width:22px;height:14px;border-radius:5px;display:inline-block}
+.linha{display:inline-block;width:18px;height:2px;background:var(--fora);margin-left:-4px}
+/* mapa da casa */
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.mes-mapa h3{margin:0 0 6px;font-size:16px}
+.dm{aspect-ratio:1/1;border:0;border-radius:9px;padding:0;position:relative;display:grid;place-items:center;font-weight:800;transition:transform .08s}
+.dm:hover{transform:scale(1.1);z-index:2}
+.dm.off{visibility:hidden}
+.dm .n{position:absolute;left:4px;top:2px;font-size:9px;font-weight:700;opacity:.75}
+.dm .q{font-size:15px}
+.dm .tz{position:absolute;bottom:0;left:0;right:0;font-size:12px;line-height:9px;color:var(--talvez);letter-spacing:-1px}
+.dm.zero{outline:1.5px dashed var(--alerta);outline-offset:-1.5px}
+.dm.hoje{box-shadow:0 0 0 3px var(--accent)}
+.dm.sel{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08);z-index:1}
+.det{display:flex;gap:16px;align-items:stretch;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.det-dia{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 16px;font-weight:700;line-height:1.1;text-transform:uppercase;font-size:13px}
+.det-n{font-size:40px;font-weight:800}
+.det .grupos{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.grupo{border-radius:14px;padding:10px 12px;background:var(--vazio);border:1px solid var(--line)}
+.grupo b{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.grupo b span{background:var(--card);border-radius:999px;padding:0 8px}
+.grupo.casa{background:var(--casa-bg);border-color:transparent} .grupo.talvez{background:var(--talvez-bg);border-color:transparent} .grupo.fora{background:var(--fora-bg);border-color:transparent}
+.rostos{display:flex;flex-wrap:wrap;gap:8px}
+.rosto{display:flex;flex-direction:column;align-items:center;width:52px;text-align:center}
+.rosto small{font-size:11px;font-weight:600;line-height:1.1;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52px}
+.av.g{width:40px;height:40px;font-size:22px;margin:0;box-shadow:0 2px 0 rgba(0,0,0,.1)}
+.nada{color:var(--muted)}
+.vazias{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.vazias span{background:var(--alerta-bg);color:var(--alerta);font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
 /* Linha do tempo */
-.tl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--card);-webkit-overflow-scrolling:touch}
+.tl-wrap{overflow-x:auto;border-radius:12px;-webkit-overflow-scrolling:touch}
 table.tl{border-collapse:separate;border-spacing:0;font-size:12px}
 table.tl th,table.tl td{padding:0;text-align:center}
-table.tl .name{position:sticky;left:0;z-index:3;background:var(--card);text-align:left;padding:0 10px;min-width:150px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;border-right:1px solid var(--line)}
-table.tl thead .name{z-index:4}
-table.tl .mes th{font-size:13px;font-weight:700;text-align:left;padding:8px 6px 2px;border-left:2px solid var(--line);text-transform:capitalize}
-table.tl .dia th{width:24px;min-width:24px;font-weight:600;color:var(--muted);padding:2px 0;cursor:pointer;line-height:1.15}
-table.tl .dia th small{display:block;font-size:9px;font-weight:500;text-transform:uppercase}
+table.tl .name{position:sticky;left:0;z-index:3;background:var(--card);text-align:left;padding:0 10px 0 0;min-width:130px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700}
+table.tl .mes th{font-size:13px;font-weight:800;text-align:left;padding:4px 0 2px;text-transform:capitalize}
+table.tl .mes th span{position:sticky;left:136px;padding:0 6px}
+@media (max-width:820px){table.tl .mes th span{left:116px}}
+table.tl .dia th{width:24px;min-width:24px;font-weight:700;color:var(--muted);padding:2px 0 6px;cursor:pointer;line-height:1.15}
+table.tl .dia th small{display:block;font-size:9px;font-weight:600;text-transform:uppercase;opacity:.7}
 table.tl .dia th.fds{color:var(--sea)}
-table.tl .conta td{height:30px;cursor:pointer;vertical-align:bottom;padding:0 1px}
-.bar{margin:0 auto;width:16px;border-radius:4px 4px 2px 2px;background:var(--casa);display:flex;align-items:flex-start;justify-content:center;color:#fff;font-size:10px;font-weight:700;min-height:3px}
-.bar.zero{background:var(--alerta);min-height:16px;width:18px}
-table.tl tbody td.c{height:28px;cursor:pointer;border-bottom:1px solid var(--card)}
-table.tl tbody td.c i{display:block;margin:0 1px;height:20px;border-radius:5px}
-td.c.casa i{background:var(--casa)}
-td.c.talvez i{background:repeating-linear-gradient(45deg,var(--talvez) 0 4px,var(--talvez-bg) 4px 8px)}
-td.c.fora i{background:var(--fora-bg)}
-td.c.v i{background:var(--vazio);outline:1px dashed var(--line);outline-offset:-1px}
+table.tl tbody td.c{height:34px;cursor:pointer}
+table.tl tbody td.c i{display:flex;align-items:center;justify-content:flex-start;height:22px;font-style:normal;font-size:12px}
+td.c.fora i{height:22px;background:linear-gradient(var(--fora),var(--fora)) center/100% 2px no-repeat}
+td.c.v i{background:linear-gradient(90deg,var(--line) 50%,transparent 50%) center/6px 1px repeat-x}
+td.c.ri i{border-top-left-radius:11px;border-bottom-left-radius:11px;margin-left:2px}
+td.c.rf i{border-top-right-radius:11px;border-bottom-right-radius:11px;margin-right:2px}
 .ini{border-left:2px solid var(--line)}
 .hoje{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent)}
-.sel{background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.vazia-col{background:color-mix(in srgb,var(--alerta) 9%,transparent)}
+.sel{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:15px;margin-right:8px;vertical-align:middle;flex:none}
-.det{margin-top:14px}
-.det h3{margin:0 0 10px;font-size:18px}
-.det .grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.grupo{border-radius:12px;padding:10px 12px;background:var(--vazio);border:1px solid var(--line)}
-.grupo b{display:block;font-size:13px;margin-bottom:6px}
-.grupo.casa{background:var(--casa-bg)} .grupo.talvez{background:var(--talvez-bg)} .grupo.fora{background:var(--fora-bg)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:3px 10px 3px 3px;font-size:14px;border:1px solid var(--line)}
-.chip .av{width:22px;height:22px;font-size:13px;margin:0}
-.vazias{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.vazias span{background:var(--alerta-bg);color:var(--alerta);font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
 .empty{text-align:center;padding:40px 16px}
 .empty .big{font-size:56px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:15px;margin-right:10px;flex:none}
+.passo h2{display:flex;align-items:center;margin-bottom:12px}
+.toolbar .num{margin-right:0}
+.dica{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px;font-weight:700;font-size:14px;color:var(--muted)}
+.dica .num{margin:0}
+.demo{position:relative;display:inline-flex;gap:3px;padding:4px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.demo i{width:18px;height:18px;border-radius:5px;background:var(--vazio);border:1px solid var(--line)}
+.demo i.on{background:var(--casa);border-color:var(--casa);animation:pinta 2.4s infinite}
+.demo i.on:nth-child(3){animation-delay:.2s}.demo i.on:nth-child(4){animation-delay:.4s}
+@keyframes pinta{0%,15%{background:var(--vazio);border-color:var(--line)}30%,85%{background:var(--casa);border-color:var(--casa)}100%{background:var(--vazio)}}
+.dedo{position:absolute;bottom:-12px;font-size:16px;animation:anda 2.4s infinite}
+@keyframes anda{0%,15%{left:22px}50%,100%{left:68px}}
+.sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+.d-ex{position:relative;width:24px;height:24px;border-radius:7px;background:var(--vazio);border:1px solid var(--line)}
+.d-ex .o{position:absolute;right:-6px;top:-7px;font-size:10px;line-height:15px;min-width:15px;padding:0 3px;border-radius:999px;background:var(--casa);color:#fff;border:2px solid var(--card);text-align:center}
+@media (hover:none){.so-pc{display:none}}
 /* Minhas datas */
 .quem{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .quem button{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600}
@@ -139,7 +189,14 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--sea);outline-of
 @media (max-width:820px){.grid2{grid-template-columns:1fr}.toolbar{top:54px;padding:8px;gap:6px}.toolbar .resumo{margin-left:0;width:100%;font-size:13px}.toolbar .resumo .av{width:20px;height:20px;font-size:12px;margin-right:4px}
   .pincel{gap:4px;width:100%}.pincel button{flex:1;padding:6px 4px;font-size:13px;justify-content:center;gap:3px;white-space:nowrap}
   table.tl .name{min-width:112px;max-width:120px;padding:0 6px;font-size:13px}.av{margin-right:5px}
-  .meses{grid-template-columns:1fr}.wrap{padding:12px}}
+  .meses{grid-template-columns:1fr}.wrap{padding:12px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px;gap:8px;flex-direction:column;align-items:flex-start}.stat .ic{width:40px;height:40px;font-size:24px;border-radius:12px}.stat .v{font-size:24px}
+  .det{flex-direction:column}.det-dia{align-self:flex-start;padding:8px 14px}.det-n{font-size:30px}
+  .escala span{width:18px;height:18px}.sol{right:-60px;width:150px;height:150px}
+  .hero .top{padding:16px 14px 28px;gap:8px 12px}.logo{font-size:38px}.hero .top>div:nth-child(2){flex:1}
+  .sync{margin-left:0;padding:4px 10px;font-size:12px}
+  nav.tabs .in{padding:6px 10px;gap:2px}nav.tabs button{padding:8px 10px;font-size:14px}
+  .toolbar .num{display:none}}
 ol.passos{padding-left:22px;margin:8px 0}
 ol.passos li{margin:6px 0}
 code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px}
@@ -153,13 +210,17 @@ footer a{color:inherit}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="logo" aria-hidden="true">🏠</div>
-  <div>
-    <h1>Férias da rep</h1>
-    <p class="sub" id="periodo-txt">Quem fica em casa nas férias</p>
+<header class="hero">
+  <div class="sol" aria-hidden="true"></div>
+  <div class="top">
+    <div class="logo" aria-hidden="true">🏠</div>
+    <div>
+      <h1>Férias da rep</h1>
+      <div class="viagem" id="viagem" aria-label="Período das férias"></div>
+    </div>
+    <div class="sync" id="sync" role="status"><span class="dot"></span><span id="sync-txt">Carregando…</span></div>
   </div>
-  <div class="sync" id="sync" role="status"><span class="dot"></span><span id="sync-txt">Carregando…</span></div>
+  <svg class="ondas" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C150 0 300 40 450 22 S750 0 900 22 S1100 40 1200 20 V40 H0Z"/></svg>
 </header>
 <nav class="tabs" aria-label="Abas">
   <div class="in" role="tablist">
@@ -348,7 +409,9 @@ document.addEventListener('click', e => {
 
 function render() {
   const { inicio, fim } = state.settings;
-  $('#periodo-txt').textContent = `Quem fica em casa de ${dia(inicio)} de ${MESES[mesIdx(inicio)]} a ${dia(fim)} de ${MESES[mesIdx(fim)]}`;
+  const total = diasPeriodo().length, passou = Math.max(0, Math.min(total, intervalo(inicio, hojeIso).length));
+  const pct = total ? passou / total * 100 : 0;
+  $('#viagem').innerHTML = `<span>🌴 ${curto(inicio)}</span><span class="trilho" title="${passou ? `Dia ${passou} de ${total} das férias` : 'As férias ainda não começaram'}"><b style="width:${pct}%"></b><i style="left:${pct}%">🏃</i></span><span>${curto(fim)} 📚</span>`;
   if (aba === 'geral') renderGeral();
   if (aba === 'minhas') renderMinhas();
   if (aba === 'moradores') renderMoradores();
@@ -357,80 +420,111 @@ function render() {
 
 // ---------- Visão geral ----------
 let diaSel = null;
+function corLotacao(c, n) { // 0 = vermelho; de 1 a n, verde cada vez mais forte
+  if (!c) return { bg: 'var(--alerta-bg)', fg: 'var(--alerta)' };
+  const t = n > 1 ? (c - 1) / (n - 1) : 1;
+  return { bg: `hsl(${150 - t * 8} ${48 + t * 22}% ${88 - t * 52}%)`, fg: t > .45 ? '#fff' : '#14532d' };
+}
 function renderGeral() {
   const el = $('#tab-geral');
   const dias = diasPeriodo();
-  if (!state.people.length) {
+  const N = state.people.length;
+  if (!N) {
     el.innerHTML = `<div class="card empty"><div class="big">🏝️</div><h2>Ninguém na lista ainda</h2>
-      <p class="hint">Comece colocando os moradores da rep. Depois cada um marca os dias em que vai estar em casa.</p>
+      <p class="hint">Coloque os moradores e cada um marca seus dias.</p>
       <button class="btn" data-go="moradores">👥 Adicionar moradores</button></div>`;
     return;
   }
-  const contagem = dias.map(d => state.people.filter(p => st(p.id, d) === 'casa').length);
-  const talvezC = dias.map(d => state.people.filter(p => st(p.id, d) === 'talvez').length);
-  const vazias = dias.filter((d, i) => contagem[i] === 0 && talvezC[i] === 0);
-  const vaziasTalvez = dias.filter((d, i) => contagem[i] === 0 && talvezC[i] > 0);
-  const max = Math.max(...contagem, 1);
-  const iMax = contagem.indexOf(Math.max(...contagem));
-  const responderam = state.people.filter(p => Object.keys(state.marks[p.id] || {}).length).length;
+  const g = Object.fromEntries(dias.map(d => [d, quemNoDia(d)]));
+  const casa = d => g[d].casa.length;
+  const vazias = dias.filter(d => !casa(d) && !g[d].talvez.length);
+  const dMax = dias.reduce((a, d) => casa(d) > casa(a) ? d : a, dias[0]);
+  const faltam = state.people.filter(p => !Object.keys(state.marks[p.id] || {}).length);
   const dentro = hojeIso >= dias[0] && hojeIso <= dias[dias.length - 1];
-  const hojeG = quemNoDia(dentro ? hojeIso : dias[0]);
-  if (!diaSel || !dias.includes(diaSel)) diaSel = dentro ? hojeIso : dias[0];
+  const ref = dentro ? hojeIso : dias[0];
+  if (!diaSel || !dias.includes(diaSel)) diaSel = ref;
+  const bolinhas = (lista, max = 9) => `<span class="mini-av">${lista.slice(0, max).map(p => avatar(p)).join('')}${lista.length > max ? `<span class="mais">+${lista.length - max}</span>` : ''}</span>`;
 
+  // 1. placar
   let h = `<div class="stats">
-    <div class="card stat"><div class="k">${dentro ? 'Hoje em casa' : 'No 1º dia em casa'}</div><div class="v">${hojeG.casa.length} <span style="font-size:18px">de ${state.people.length}</span></div><div class="ds">${hojeG.casa.length ? esc(hojeG.casa.map(p => p.nome).join(', ')) : 'ninguém confirmado'}</div></div>
-    <div class="card stat ${vazias.length ? 'alert' : ''}"><div class="k">Dias com a casa vazia</div><div class="v">${vazias.length}</div><div class="ds">${vazias.length ? 'ninguém marcou que fica' : 'sempre tem alguém 🎉'}${vaziasTalvez.length ? ` · mais ${vaziasTalvez.length} só com “talvez”` : ''}</div></div>
-    <div class="card stat"><div class="k">Dia mais cheio</div><div class="v">${contagem[iMax]} 🏠</div><div class="ds">${contagem[iMax] ? longo(dias[iMax]) : 'ainda sem datas'}</div></div>
-    <div class="card stat"><div class="k">Já marcaram</div><div class="v">${responderam} <span style="font-size:18px">de ${state.people.length}</span></div><div class="ds">${responderam < state.people.length ? 'falta: ' + esc(state.people.filter(p => !Object.keys(state.marks[p.id] || {}).length).map(p => p.nome).join(', ')) : 'todo mundo respondeu ✅'}</div></div>
+    <button class="card stat" data-dia-sel="${ref}" title="${dentro ? 'Hoje' : 'Primeiro dia'}: quem está em casa">
+      <span class="ic">🏠</span><span><span class="v">${casa(ref)}<small>/${N}</small></span><span class="k">${dentro ? 'em casa hoje' : 'em casa no 1º dia'}</span>${bolinhas(g[ref].casa)}</span></button>
+    <div class="card stat ${vazias.length ? 'alert' : 'okk'}" title="Dias em que ninguém marcou em casa nem talvez">
+      <span class="ic">${vazias.length ? '🚨' : '🎉'}</span><span><span class="v">${vazias.length}</span><span class="k">dias de casa vazia</span></span></div>
+    <button class="card stat" data-dia-sel="${dMax}" title="Dia com mais gente em casa">
+      <span class="ic">🔥</span><span><span class="v">${curto(dMax)}</span><span class="k">dia mais cheio · ${casa(dMax)} 🏠</span></span></button>
+    <div class="card stat" title="${faltam.length ? 'Ainda não marcaram: ' + esc(faltam.map(p => p.nome).join(', ')) : 'Todo mundo marcou'}">
+      <span class="ic">${faltam.length ? '✍️' : '✅'}</span><span><span class="v">${N - faltam.length}<small>/${N}</small></span><span class="k">já marcaram</span>${faltam.length ? `<span class="faltam">${bolinhas(faltam)}<span>faltam</span></span>` : ''}</span></div>
   </div>`;
 
-  // tabela: mês, dia, contagem, uma linha por pessoa
-  let mesH = '<tr class="mes"><th class="name"></th>', diaH = '<tr class="dia"><th class="name" style="font-size:12px;color:var(--muted);font-weight:500">clique num dia →</th>', contH = '<tr class="conta"><td class="name" style="font-size:12px;color:var(--muted)">🏠 em casa</td>';
-  let i = 0;
-  while (i < dias.length) {
-    const m = mesIdx(dias[i]); let n = 0;
-    while (i + n < dias.length && mesIdx(dias[i + n]) === m) n++;
-    mesH += `<th colspan="${n}">${MESES[m]}</th>`; i += n;
+  // 2. mapa da casa: um calendário por mês, cor = quantos em casa
+  const escala = Array.from({ length: N + 1 }, (_, c) => corLotacao(c, N));
+  h += `<div class="card"><div class="titulo"><h2>🗓️ Mapa da casa</h2>
+      <div class="escala" aria-label="Escala de cores">${escala.map((c, i) => `<span style="background:${c.bg};color:${c.fg}">${i}</span>`).join('')}<em>pessoas em casa</em></div></div>
+    <div class="mapa">`;
+  for (const m of porMes(dias)) {
+    const primeiro = m.k + '-01', ult = fimMes(m.k);
+    h += `<div class="mes-mapa"><h3>${cap(MESES[mesIdx(primeiro)])}</h3><div class="sem">${SEM.map(s => `<span>${s[0]}</span>`).join('')}</div><div class="grade">`;
+    for (let k = 0; k < semana(primeiro); k++) h += '<span class="dm off"></span>';
+    for (const d of intervalo(primeiro, ult)) {
+      if (d > m.dias[m.dias.length - 1]) break;
+      if (!m.dias.includes(d)) { h += '<span class="dm off"></span>'; continue; }
+      const c = casa(d), t = g[d].talvez.length, cor = escala[c];
+      h += `<button class="dm ${d === hojeIso ? 'hoje' : ''} ${d === diaSel ? 'sel' : ''} ${c ? '' : 'zero'}" data-dia-sel="${d}" style="background:${cor.bg};color:${cor.fg}" title="${cap(longo(d))}: ${c} em casa${t ? `, ${t} talvez` : ''}">
+        <span class="n">${dia(d)}</span><span class="q">${c || (t ? '?' : '!')}</span>${t ? `<span class="tz">${'•'.repeat(Math.min(t, 4))}</span>` : ''}</button>`;
+    }
+    h += '</div></div>';
   }
-  dias.forEach((d, k) => {
-    const cls = [(dia(d) === 1 ? 'ini' : ''), (d === hojeIso ? 'hoje' : ''), (d === diaSel ? 'sel' : ''), ([0,6].includes(semana(d)) ? 'fds' : ''), (vazias.includes(d) ? 'vazia-col' : '')].join(' ');
-    diaH += `<th class="${cls}" data-d="${d}" title="${longo(d)}">${dia(d)}<small>${SEM[semana(d)][0]}</small></th>`;
-    const c = contagem[k];
-    const alt = c ? Math.round(6 + 20 * c / max) : 0;
-    contH += `<td class="${cls}" data-d="${d}" title="${longo(d)}: ${c} em casa">${c ? `<div class="bar" style="height:${alt}px">${alt >= 14 ? c : ''}</div>` : `<div class="bar zero" title="casa vazia">!</div>`}</td>`;
+  const sel = g[diaSel];
+  const pessoas = (lista, cls, ic, titulo) => `<div class="grupo ${cls}"><b>${ic} ${titulo} <span>${lista.length}</span></b><div class="rostos">${lista.length ? lista.map(p => `<span class="rosto">${avatar(p, 'g')}<small>${esc(p.nome)}</small></span>`).join('') : '<span class="nada">—</span>'}</div></div>`;
+  h += `</div>
+    <div class="det" id="det">
+      <div class="det-dia"><span class="det-n">${dia(diaSel)}</span><span>${SEM[semana(diaSel)]}<br>${MESES[mesIdx(diaSel)].slice(0, 3)}</span></div>
+      <div class="grupos">${pessoas(sel.casa, 'casa', '🏠', 'Em casa')}${pessoas(sel.talvez, 'talvez', '🤔', 'Talvez')}${pessoas(sel.fora, 'fora', '✈️', 'Fora')}${pessoas(sel[''], '', '❔', 'Não marcou')}</div>
+    </div>
+    ${vazias.length ? `<div class="vazias"><b>🚨 Casa vazia</b>${faixas(vazias).map(f => `<span>${f}</span>`).join('')}</div>` : ''}
+  </div>`;
+
+  // 3. quem fica quando: uma barra por pessoa, na cor dela
+  let mesH = '<tr class="mes"><th class="name"></th>', diaH = '<tr class="dia"><th class="name"></th>';
+  for (const m of porMes(dias)) mesH += `<th colspan="${m.dias.length}"><span>${MESES[mesIdx(m.dias[0])]}</span></th>`;
+  dias.forEach(d => {
+    const cls = [(dia(d) === 1 ? 'ini' : ''), (d === hojeIso ? 'hoje' : ''), (d === diaSel ? 'sel' : ''), ([0, 6].includes(semana(d)) ? 'fds' : '')].join(' ');
+    diaH += `<th class="${cls}" data-dia-sel="${d}" title="${cap(longo(d))}">${dia(d)}<small>${SEM[semana(d)][0]}</small></th>`;
   });
   let corpo = '';
   for (const p of state.people) {
+    const cor = corSegura(p.cor);
     corpo += `<tr><td class="name" title="${esc(p.nome)}">${avatar(p)}${esc(p.nome)}</td>`;
-    dias.forEach(d => {
-      const s = st(p.id, d);
-      const cls = ['c', s || 'v', (dia(d) === 1 ? 'ini' : ''), (d === hojeIso ? 'hoje' : ''), (d === diaSel ? 'sel' : '')].join(' ');
-      corpo += `<td class="${cls}" data-d="${d}" title="${esc(p.nome)} · ${longo(d)}: ${s ? STATUS[s].curto : 'não marcou'}"><i></i></td>`;
+    dias.forEach((d, k) => {
+      const s = st(p.id, d), ant = k ? st(p.id, dias[k - 1]) : '', prox = k < dias.length - 1 ? st(p.id, dias[k + 1]) : '';
+      const cls = ['c', s || 'v', s && s !== ant ? 'ri' : '', s && s !== prox ? 'rf' : '', dia(d) === 1 ? 'ini' : '', d === hojeIso ? 'hoje' : '', d === diaSel ? 'sel' : ''].join(' ');
+      const estilo = s === 'casa' ? `background:${cor}` : s === 'talvez' ? `background:repeating-linear-gradient(45deg,${cor} 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1.5px ${cor}` : '';
+      corpo += `<td class="${cls}" data-dia-sel="${d}" title="${esc(p.nome)} · ${cap(longo(d))}: ${s ? STATUS[s].curto : 'não marcou'}"><i style="${estilo}">${s === 'fora' && s !== ant ? '✈️' : ''}</i></td>`;
     });
     corpo += '</tr>';
   }
-  const g = quemNoDia(diaSel);
-  const grupo = (k, titulo) => `<div class="grupo ${k}"><b>${titulo} (${g[k].length})</b><div class="chips">${g[k].length ? g[k].map(p => `<span class="chip">${avatar(p)}${esc(p.nome)}</span>`).join('') : '<span class="hint" style="margin:0">ninguém</span>'}</div></div>`;
-  h += `<div class="card">
-    <h2>Calendário da rep</h2>
-    <p class="hint">Cada linha é um morador, cada coluna é um dia. As barrinhas de cima mostram quantos estão em casa; o <b style="color:var(--alerta)">!</b> vermelho avisa que ninguém confirmou.</p>
-    <div class="tl-wrap" id="tl-wrap"><table class="tl"><thead>${mesH}</tr>${diaH}</tr>${contH}</tr></thead><tbody>${corpo}</tbody></table></div>
-    <div class="legend"><span><i class="sw s-casa"></i>Em casa</span><span><i class="sw s-talvez"></i>Talvez</span><span><i class="sw s-fora"></i>Fora</span><span><i class="sw s-vazio"></i>Não marcou</span><span><i class="sw" style="box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent)"></i>Hoje</span></div>
-    <div class="det" id="det">
-      <h3>📌 ${cap(longo(diaSel))}</h3>
-      <div class="grupos">${grupo('casa','🏠 Em casa')}${grupo('talvez','🤔 Talvez')}${grupo('fora','✈️ Fora')}${grupo('','❔ Não marcou')}</div>
-    </div>
-  </div>`;
-  if (vazias.length) {
-    h += `<div class="card" style="margin-top:16px"><h2>⚠️ Casa vazia</h2><p class="hint">Dias em que ninguém marcou “em casa” nem “talvez”. Bom para combinar quem rega as plantas e cuida da casa.</p><div class="vazias">${faixas(vazias).map(f => `<span>${f}</span>`).join('')}</div></div>`;
-  }
+  h += `<div class="card" style="margin-top:16px"><div class="titulo"><h2>👥 Quem fica quando</h2>
+      <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>em casa</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--ink)"></i>talvez</span><span>✈️<i class="linha"></i>fora</span><span><i class="sw" style="border:1px dashed var(--line)"></i>não marcou</span></div></div>
+    <div class="tl-wrap" id="tl-wrap"><table class="tl"><thead>${mesH}</tr>${diaH}</tr></thead><tbody>${corpo}</tbody></table></div></div>`;
+
   const scroll = $('#tl-wrap')?.scrollLeft;
   el.innerHTML = h;
   const w = $('#tl-wrap');
   if (scroll != null) w.scrollLeft = scroll;
-  else { const hj = w.querySelector('th.hoje'); if (hj) w.scrollLeft = hj.offsetLeft - 160 - 24 * 4; }
-  w.addEventListener('click', e => { const c = e.target.closest('[data-d]'); if (c) { diaSel = c.dataset.d; renderGeral(); $('#det').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+  else { const hj = w.querySelector('th.hoje'); if (hj) w.scrollLeft = hj.offsetLeft - 130 - 24 * 4; }
+  el.onclick = e => {
+    const c = e.target.closest('[data-dia-sel]'); if (!c) return;
+    diaSel = c.dataset.diaSel; const doMapa = !!c.closest('.mapa,.stats'); renderGeral();
+    if (doMapa) $('#det').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
 }
+function porMes(dias) {
+  const out = [];
+  dias.forEach(d => { const k = d.slice(0, 7); if (!out.length || out[out.length - 1].k !== k) out.push({ k, dias: [] }); out[out.length - 1].dias.push(d); });
+  return out;
+}
+function fimMes(k) { return add(iso(new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7), 1))), -1); }
 
 // ---------- Minhas datas ----------
 let eu = localStorage.getItem(LS.eu), pincel = 'casa', pintando = null;
@@ -442,7 +536,7 @@ function renderMinhas() {
   }
   if (!state.people.some(p => p.id === eu)) eu = null;
   const p = state.people.find(x => x.id === eu);
-  let h = `<div class="card" style="margin-bottom:16px"><h2>Quem é você?</h2><p class="hint">Escolha seu nome. Este aparelho lembra da escolha.</p>
+  let h = `<div class="card passo" style="margin-bottom:16px"><h2><span class="num">1</span>Quem é você?</h2>
     <div class="quem">${state.people.map(x => `<button data-eu="${esc(x.id)}" aria-pressed="${x.id === eu}">${avatar(x)}${esc(x.nome)}</button>`).join('')}
     <button class="btn ghost small" data-go="moradores" style="padding:6px 14px">＋ Não estou na lista</button></div></div>`;
   if (!p) { el.innerHTML = h; ligarMinhas(el); return; }
@@ -450,13 +544,14 @@ function renderMinhas() {
   const marcas = state.marks[p.id] || {};
   const n = k => dias.filter(d => marcas[d] === k).length;
   h += `<div class="toolbar" role="group" aria-label="Pincel">
+      <span class="num" title="Escolha o pincel">2</span>
       <div class="pincel">
         ${Object.entries(STATUS).map(([k, s]) => `<button class="${k}" data-pincel="${k}" aria-pressed="${pincel === k}">${s.emoji} ${s.nome}</button>`).join('')}
         <button data-pincel="" aria-pressed="${pincel === ''}">🧽 Apagar</button>
       </div>
       <div class="resumo">${avatar(p)}<b>${esc(p.nome)}</b>: ${n('casa')} em casa · ${n('talvez')} talvez · ${n('fora')} fora · ${dias.length - n('casa') - n('talvez') - n('fora')} sem marcar</div>
     </div>
-    <p class="hint">Escolha o pincel e toque nos dias. No computador dá para clicar no primeiro dia e arrastar até o último. A bolinha verde no canto mostra quantas outras pessoas já confirmaram que estão em casa naquele dia.</p>
+    <div class="dica"><span class="num">3</span><span class="demo" aria-hidden="true"><i></i><i class="on"></i><i class="on"></i><i class="on"></i><span class="dedo">👆</span></span><span>Toque nos dias<span class="so-pc"> ou arraste</span></span><span class="sep"></span><span class="d-ex"><span class="o">3</span></span><span>outros em casa</span></div>
     <div class="meses">`;
   const porMes = [];
   dias.forEach(d => { const k = d.slice(0, 7); if (!porMes.length || porMes[porMes.length - 1].k !== k) porMes.push({ k, dias: [] }); porMes[porMes.length - 1].dias.push(d); });
@@ -466,6 +561,7 @@ function renderMinhas() {
     h += `<div class="card mesc"><h3>${MESES[mesIdx(primeiro)]} ${primeiro.slice(0, 4)}</h3><div class="sem">${SEM.map(s => `<span>${s[0]}</span>`).join('')}</div><div class="grade">`;
     for (let k = 0; k < semana(primeiro); k++) h += '<span class="d off"></span>';
     for (const d of intervalo(primeiro, ult)) {
+      if (d > m.dias[m.dias.length - 1]) break;
       if (!m.dias.includes(d)) { h += `<span class="d off"></span>`; continue; }
       const s = marcas[d] || '';
       const outros = state.people.filter(x => x.id !== p.id && st(x.id, d) === 'casa').length;
@@ -474,7 +570,7 @@ function renderMinhas() {
     h += '</div></div>';
   }
   h += `</div>
-    <div class="card" style="margin-top:16px"><h2>Marcar um período de uma vez</h2><p class="hint">Útil quando você já sabe, por exemplo, que viaja de 20/12 a 5/01.</p>
+    <div class="card" style="margin-top:16px"><h2>⚡ Marcar um período de uma vez</h2>
       <div class="intervalo">
         <label>De<input type="date" id="int-de" min="${dias[0]}" max="${dias[dias.length - 1]}" value="${dias[0]}"></label>
         <label>Até<input type="date" id="int-ate" min="${dias[0]}" max="${dias[dias.length - 1]}" value="${dias[dias.length - 1]}"></label>
@@ -542,7 +638,7 @@ function renderMoradores() {
   const usadas = state.people.map(p => p.cor);
   if (!form) form = { nome: '', cor: CORES.find(c => !usadas.includes(c)) || CORES[0], emoji: EMOJIS[state.people.length % EMOJIS.length] };
   const p = editando && state.people.find(x => x.id === editando);
-  let h = `<div class="grid2"><div class="card"><h2>👥 Moradores (${state.people.length})</h2><p class="hint">Quem mora na rep. Cada um ganha uma cor e um bichinho para achar fácil no calendário.</p><div class="pessoas">`;
+  let h = `<div class="grid2"><div class="card"><h2>👥 Moradores (${state.people.length})</h2><div class="pessoas">`;
   if (!state.people.length) h += '<p class="hint">Ninguém ainda. Use o formulário ao lado.</p>';
   for (const x of state.people) {
     const n = Object.keys(state.marks[x.id] || {}).length;
@@ -672,7 +768,18 @@ async function copiar(texto, msg) {
   const m = location.hash.match(/planilha=([^&]+)/);
   if (m) { try { const u = decodeURIComponent(m[1]); if (/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) { localStorage.setItem(LS.url, u); } } catch {} }
   store.url = localStorage.getItem(LS.url);
-  sync(); render(); recarregar();
+  sync(); render();
+  // link com #moradores=Ana,Bia,... já preenche a lista quando ela está vazia (os nomes não ficam no código)
+  const mm = location.hash.match(/moradores=([^&]+)/);
+  recarregar().then(() => {
+    if (!mm || state.people.length || falhou) return;
+    let nomes = [];
+    try { nomes = decodeURIComponent(mm[1]).split(',').map(n => n.trim().slice(0, 40)).filter(Boolean).slice(0, 30); } catch {}
+    if (!nomes.length) return;
+    mudar({ op: 'lote', ops: nomes.map((nome, i) => ({ op: 'pessoa', id: novoId(), pessoa: { nome, cor: CORES[i % CORES.length], emoji: EMOJIS[i % EMOJIS.length] } })) }, true);
+    history.replaceState(null, '', location.pathname + location.hash.replace(/[#&]?moradores=[^&]+/, '').replace(/^&/, '#'));
+    toast(`${nomes.length} moradores adicionados 🎉`);
+  });
   setInterval(() => { if (store.modo === 'planilha' && document.visibilityState === 'visible') recarregar(true); }, 20000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && store.modo === 'planilha') recarregar(true); });
   if (!localStorage.getItem(LS.eu) && !m) {/* primeira visita: fica na visão geral */}
