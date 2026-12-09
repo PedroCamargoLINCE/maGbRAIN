@@ -1,0 +1,147 @@
+{
+ "regras": [
+  {
+   "inicio": "2018-01-01",
+   "nome": "Antes do Remessa Conforme",
+   "ate50": 0.6,
+   "acima50": 0.6,
+   "deducao_usd": 0,
+   "nao_certificada": 0.6,
+   "icms": {
+    "SP": 0.18,
+    "*": 0.18
+   },
+   "resumo": "Tributação simplificada: 60% de II sobre produto + frete em qualquer compra de empresa; ICMS pela alíquota interna do estado (Convênio ICMS 60/18; 18% em SP). Na prática parte das encomendas passava sem cobrança, mas a conta mostra o que a lei mandava pagar.",
+   "fontes": [
+    "https://www.correios.com.br/central-de-informacoes/boletim-aos-clientes/novas-regras-declaracoes-de-importacoes-de-remessas"
+   ]
+  },
+  {
+   "inicio": "2023-08-01",
+   "nome": "Remessa Conforme",
+   "ate50": 0.0,
+   "acima50": 0.6,
+   "deducao_usd": 0,
+   "nao_certificada": 0.6,
+   "icms": {
+    "SP": 0.17,
+    "*": 0.17
+   },
+   "resumo": "Loja certificada: II zero até US$ 50, 60% acima; ICMS unificado em 17% (Convênio ICMS 81/23).",
+   "fontes": [
+    "https://www.fazenda.mg.gov.br/noticias/2023/2023.10.10_importacao/",
+    "https://istoedinheiro.com.br/shein-e-shopee-estados-decidem-unificar-icms-sobre-compras-em-sites-estrangeiros-em-17"
+   ]
+  },
+  {
+   "inicio": "2024-08-01",
+   "nome": "\"Taxa das blusinhas\" (Lei 14.902/2024)",
+   "ate50": 0.2,
+   "acima50": 0.6,
+   "deducao_usd": 20,
+   "nao_certificada": 0.6,
+   "icms": {
+    "SP": 0.17,
+    "*": 0.17
+   },
+   "resumo": "Loja certificada: II de 20% até US$ 50; 60% acima, com desconto de US$ 20 no imposto.",
+   "fontes": [
+    "https://www12.senado.leg.br/noticias/materias/2026/05/13/medida-provisoria-zera-taxa-das-blusinhas-para-importacoes-de-ate-us-50"
+   ]
+  },
+  {
+   "inicio": "2025-04-01",
+   "nome": "ICMS de 20% em 10 estados",
+   "ate50": 0.2,
+   "acima50": 0.6,
+   "deducao_usd": 20,
+   "nao_certificada": 0.6,
+   "icms": {
+    "SP": 0.17,
+    "*": 0.17,
+    "AC": 0.2,
+    "AL": 0.2,
+    "BA": 0.2,
+    "CE": 0.2,
+    "MG": 0.2,
+    "PB": 0.2,
+    "PI": 0.2,
+    "RN": 0.2,
+    "RR": 0.2,
+    "SE": 0.2
+   },
+   "resumo": "AC, AL, BA, CE, MG, PB, PI, RN, RR e SE passam o ICMS de compras internacionais para 20%; SP fica em 17%.",
+   "fontes": [
+    "https://www.infomoney.com.br/minhas-financas/taxa-das-blusinhas-veja-estados-que-sobem-o-icms-de-compras-internacionais-para-20/"
+   ]
+  },
+  {
+   "inicio": "2026-05-12",
+   "nome": "MP 1.357/2026 (fim da \"taxa das blusinhas\")",
+   "ate50": 0.0,
+   "acima50": 0.6,
+   "deducao_usd": 30,
+   "nao_certificada": 0.6,
+   "icms": {
+    "SP": 0.17,
+    "*": 0.17,
+    "AC": 0.2,
+    "AL": 0.2,
+    "BA": 0.2,
+    "CE": 0.2,
+    "MG": 0.2,
+    "PB": 0.2,
+    "PI": 0.2,
+    "RN": 0.2,
+    "RR": 0.2,
+    "SE": 0.2
+   },
+   "resumo": "Loja certificada: II zero até US$ 50 (pessoa física); 60% acima, com desconto de US$ 30 (Portaria MF 1.342/2026). ICMS continua.",
+   "fontes": [
+    "https://www12.senado.leg.br/noticias/materias/2026/05/13/medida-provisoria-zera-taxa-das-blusinhas-para-importacoes-de-ate-us-50",
+    "https://blog.econeteditora.com.br/remessa-conforme-o-que-muda-com-a-portaria-mf-1-342-2026/"
+   ]
+  }
+ ],
+ "iof": [
+  [
+   "2018-01-01",
+   0.0638
+  ],
+  [
+   "2023-01-02",
+   0.0538
+  ],
+  [
+   "2024-01-02",
+   0.0438
+  ],
+  [
+   "2025-01-02",
+   0.0338
+  ],
+  [
+   "2025-05-23",
+   0.035
+  ],
+  [
+   "2025-06-27",
+   0.0338
+  ],
+  [
+   "2025-07-17",
+   0.035
+  ]
+ ],
+ "sales_tax": {
+  "sem_sales_tax": 0.0,
+  "orlando": 0.065
+ },
+ "cota_bagagem_usd": 1000,
+ "uf": "SP",
+ "atualizado": "2026-12-09",
+ "ptax_ultimo": [
+  "2026-12-09",
+  5.6853
+ ]
+}
