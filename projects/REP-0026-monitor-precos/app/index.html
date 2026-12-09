@@ -121,6 +121,7 @@ header{position:relative;padding-right:84px}
     <div class="controles">
       <label>Medida <select id="br-medida"><option value="por_gb">R$ por GB</option><option value="pente">R$ por produto</option></select></label>
       <label>Capacidade <select id="br-gb"><option value="todas">todas</option><option>8</option><option>16</option><option>32</option><option>64</option></select></label>
+      <label>Período <select id="br-periodo"><option value="0">tudo</option><option value="24">2 anos</option><option value="12">1 ano</option><option value="6">6 meses</option></select></label>
     </div>
     <div id="br-grafico"></div>
   </div>
@@ -330,7 +331,7 @@ function serieSpot(item) {
 function montarSeletores() {
   const itens = [...new Set(D.spot.map(l => l.item))].sort((a, b) => serieSpot(b).length - serieSpot(a).length || a.localeCompare(b));
   $('#spot-item').innerHTML = itens.map(i => `<option>${esc(i)}</option>`).join('');
-  for (const id of ['#br-medida', '#br-gb', '#spot-item']) $(id).onchange = desenharTudo;
+  for (const id of ['#br-medida', '#br-gb', '#br-periodo', '#spot-item']) $(id).onchange = desenharTudo;
   for (const id of ['#p-tipo', '#p-gb']) $(id).onchange = desenharProdutos;
   $('#p-busca').oninput = desenharProdutos;
 }
@@ -339,19 +340,32 @@ function desenharTudo() { desenharResumo(); desenharBrasil(); desenharSpot(); de
 
 // ------------------------------------------------------------------ resumo
 function seta(v) { if (v == null || isNaN(v)) return '<span class="neutro">—</span>'; const c = v < -0.05 ? 'desce' : v > 0.05 ? 'sobe' : 'neutro'; return `<span class="seta ${c}">${v < -0.05 ? '▼' : v > 0.05 ? '▲' : '■'} ${PCT(v)}</span>`; }
+// Série brasileira de R$/GB por tipo: um ponto por mês (Arquivo) + a última leitura de cada mês da coleta diária.
+function serieBR(tipo, gb = 'todas') {
+  const porMes = {};
+  for (const l of D.indiceArq) if (l.tipo === tipo && String(l.gb) === gb) porMes[l.data.slice(0, 7)] = {...l, mensal: true};
+  for (const l of [...D.indice].sort((a, b) => a.data.localeCompare(b.data))) if (l.tipo === tipo && String(l.gb) === gb) porMes[l.data.slice(0, 7)] = l;
+  return Object.entries(porMes).sort().map(([mes, l]) => ({mes, v: +l.mediana_por_gb, n: +l.n, fonte: l.fonte}));
+}
+const nomeMes = m => parseData(m + '-15').toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'}).replace('.', '');
+function leituraBR(tipo) {
+  const s = serieBR(tipo);
+  if (s.length < 4) return null;
+  const u = s.at(-1), pico = s.reduce((a, b) => b.v > a.v ? b : a);
+  const ha = k => s.find(p => p.mes === mesesAntes(u.mes, k));
+  const tres = ha(3), doze = ha(12), piso = s.filter(p => p.mes < pico.mes).reduce((a, b) => !a || b.v < a.v ? b : a, null);
+  return {tipo, u, pico, piso, vsPico: (u.v / pico.v - 1) * 100, vs3: tres ? (u.v / tres.v - 1) * 100 : null, vs12: doze ? (u.v / doze.v - 1) * 100 : null, vsPiso: piso ? (u.v / piso.v - 1) * 100 : null};
+}
+function mesesAntes(mes, k) { const [a, m] = mes.split('-').map(Number); const t = a * 12 + m - 1 - k; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; }
+
 function desenharResumo() {
   const tiles = [];
-  // 1. varejo brasileiro
-  const ddr = D.indice.filter(l => l.gb === 'todas');
-  const dias = [...new Set(ddr.map(l => l.data))].sort();
-  if (dias.length >= 2) {
-    const partes = ['DDR4', 'DDR5'].map(t => {
-      const s = ddr.filter(l => l.tipo === t).sort((a, b) => a.data.localeCompare(b.data));
-      if (s.length < 2) return '';
-      return `<div>${t}: <b>${BRL(+s.at(-1).mediana_por_gb)}/GB</b> ${seta((s.at(-1).mediana_por_gb / s[0].mediana_por_gb - 1) * 100)}</div>`;
-    }).join('');
-    tiles.push(`<div class="cartao tile"><div class="rot">Varejo no Brasil · KaBuM</div><div class="val" style="font-size:1.2rem">${partes}</div><div class="det">Mediana R$/GB, de ${dataBR(parseData(dias[0]))} a ${dataBR(parseData(dias.at(-1)))} <span class="tag coletor">coletor</span></div></div>`);
-  } else {
+  const leituras = ['DDR4', 'DDR5'].map(leituraBR).filter(Boolean);
+  // 1. varejo brasileiro: um cartão por tipo quando há histórico
+  for (const r of leituras) {
+    tiles.push(`<div class="cartao tile"><div class="rot">Varejo no Brasil · ${r.tipo}, preço típico por GB</div><div class="val">${BRL(r.u.v)}<small style="font-size:.9rem">/GB</small></div><div class="det">em ${nomeMes(r.u.mes)}. ${seta(r.vs3)} em 3 meses · ${seta(r.vsPico)} desde o pico (${BRL(r.pico.v)}/GB em ${nomeMes(r.pico.mes)})${r.vsPiso != null ? ` · ainda ${PCT(r.vsPiso)} acima do piso antes da alta` : ''} ${tagFonte(r.u.fonte)}</div></div>`);
+  }
+  if (!leituras.length) {
     const fb = D.precos.find(l => l.id === '172365');
     tiles.push(`<div class="cartao tile"><div class="rot">Varejo no Brasil · Kingston Fury Beast 8GB DDR4</div><div class="val">${fb ? BRL(+fb.pix) : '—'}</div><div class="det">no PIX na KaBuM em 30/11 (${fb && fb.oferta ? BRL(+fb.oferta) + ' na oferta Cyber Week' : ''}). Em ago/2026 a Canaltech citava R$ 500, e cerca de um ano antes R$ 162. <span class="tag manual">lido à mão</span> <span class="tag noticia">notícia</span></div></div>`);
   }
@@ -361,27 +375,42 @@ function desenharResumo() {
     const v = (s.at(-1).y / s[0].y - 1) * 100;
     tiles.push(`<div class="cartao tile"><div class="rot">Chip DDR4 8Gb · spot mundial</div><div class="val">${USD(s.at(-1).y)}</div><div class="det">${seta(v)} desde ${dataBR(s[0].x)} (${USD(s[0].y)}). Em ${dataBR(s.at(-1).x)}. ${tagFonte(s.at(-1).fonte)}</div></div>`);
   }
-  // 3. contrato
+  // 3. contrato (só quando não há os dois cartões do Brasil, para caber em uma linha)
   const c = D.contrato.filter(l => l.item === 'DDR4 8Gb 1Gx8');
-  if (c.length) {
+  if (c.length && leituras.length < 2) {
     const u = c.at(-1);
-    tiles.push(`<div class="cartao tile"><div class="rot">Chip DDR4 8Gb · preço de contrato</div><div class="val">${USD(+u.media_usd)}</div><div class="det">${seta(+u.variacao_pct)} na ${esc(u.periodo)}. É o que fábricas cobram de montadoras; ainda subia. <span class="tag manual">lido à mão</span></div></div>`);
+    tiles.push(`<div class="cartao tile"><div class="rot">Chip DDR4 8Gb · preço de contrato</div><div class="val">${USD(+u.media_usd)}</div><div class="det">${seta(+u.variacao_pct)} na ${esc(u.periodo)}. É o que fábricas cobram de montadoras. <span class="tag manual">lido à mão</span></div></div>`);
   }
   $('#tiles').innerHTML = tiles.join('');
-  const ultSpot = s.length ? dataBR(s.at(-1).x) : '';
-  $('#veredito').innerHTML = `<strong>Leitura em 30/11/2026: no chip, sim, um pouco. Na loja brasileira, ainda não dá para dizer que baixou.</strong>
-    O preço spot dos chips DDR4 vem caindo devagar desde o começo de novembro (cerca de 5% em três semanas, até ${ultSpot}) e quase todos os itens de spot fecharam em queda. Isso é o sinal que costuma vir antes do varejo. Mas o preço de contrato ainda subia em outubro, a TrendForce ainda projetava alta no 4º trimestre e, no varejo, o pente que custava R$ 162 há pouco mais de um ano e R$ 500 em agosto aparece por R$ 649,99 (oferta) a R$ 809,83 na KaBuM hoje. A resposta firme para o Brasil vem do índice diário acima, conforme as coletas se acumulam.`;
+
+  const spotTxt = s.length > 1 ? `No mercado mundial, o chip DDR4 está ${PCT((s.at(-1).y / s[0].y - 1) * 100)} desde ${dataBR(s[0].x)} (spot da TrendForce), sinal que costuma chegar às lojas semanas ou meses depois.` : '';
+  if (!leituras.length) {
+    $('#veredito').innerHTML = `<strong>Ainda não dá para responder pelo Brasil: falta o histórico.</strong> ${spotTxt} No varejo, o pente que custava R$ 162 há pouco mais de um ano e R$ 500 em agosto aparecia por R$ 649,99 (oferta) a R$ 809,83 na KaBuM em 30/11/2026.`;
+    return;
+  }
+  const frase = r => {
+    if (r.vsPico > -5) return `${r.tipo} está no pico ou perto dele (${PCT(r.vsPico)} do maior valor, de ${nomeMes(r.pico.mes)})`;
+    if (r.vs3 != null && r.vs3 < -3) return `${r.tipo} caiu ${PCT(-r.vsPico).replace('+', '')} desde o pico de ${nomeMes(r.pico.mes)} e segue em queda nos últimos 3 meses (${PCT(r.vs3)})`;
+    return `${r.tipo} está ${PCT(-r.vsPico).replace('+', '')} abaixo do pico de ${nomeMes(r.pico.mes)}, mas parou de cair nos últimos 3 meses (${PCT(r.vs3)})`;
+  };
+  const caiu = leituras.some(r => r.vsPico <= -5);
+  const titulo = caiu ? 'Sim, baixou um pouco desde o pico, mas continua muito acima de antes da alta.' : 'Não: o preço no Brasil continua perto do pico.';
+  const piso = leituras.filter(r => r.vsPiso != null).map(r => `${r.tipo} ${PCT(r.vsPiso)}`).join(' e ');
+  $('#veredito').innerHTML = `<strong>${titulo}</strong>
+    ${leituras.map(frase).join('; ')}.${piso ? ` Comparado com o mês mais barato antes da alta, ainda está ${piso}.` : ''} ${spotTxt}
+    <br><small>Calculado automaticamente a partir da mediana de R$/GB (${leituras.map(r => `${r.tipo}: ${r.u.n} produtos em ${nomeMes(r.u.mes)}`).join(', ')}).</small>`;
 }
 
 // ------------------------------------------------------------------ Brasil
 function desenharBrasil() {
-  const medida = $('#br-medida').value, gb = $('#br-gb').value;
+  const medida = $('#br-medida').value, gb = $('#br-gb').value, periodo = +$('#br-periodo').value;
+  const corte = periodo ? new Date(Date.now() - periodo * 30.44 * 864e5) : null;
   const series = ['DDR4', 'DDR5'].map((t, i) => ({
     nome: t, cor: cor(i ? '--s2' : '--s1'),
     pontos: [...D.indiceArq.map(l => ({...l, mensal: true})), ...D.indice].filter(l => l.tipo === t && String(l.gb) === gb).map(l => ({
       x: parseData(l.data), y: +(medida === 'por_gb' ? l.mediana_por_gb : l.mediana),
       html: `${l.mensal ? 'mês inteiro · ' : ''}${esc(l.n)} produtos · faixa típica ${BRL(+l.p25)} a ${BRL(+l.p75)}<br>${tagFonte(l.fonte)}`}))
-  })).filter(s => s.pontos.length);
+  })).map(s => ({...s, pontos: corte ? s.pontos.filter(p => p.x >= corte) : s.pontos})).filter(s => s.pontos.length);
   const dias = new Set(D.indice.map(l => l.data)).size + new Set(D.indiceArq.map(l => l.data)).size;
   grafico($('#br-grafico'), dias >= 2 ? series : [], {
     fmtY: v => medida === 'por_gb' ? 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + '/GB' : 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}),
