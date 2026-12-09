@@ -85,6 +85,11 @@ class Leitores(unittest.TestCase):
         self.assertEqual((inter.classificar(nome)['tipo'], inter.classificar(nome)['gb']), ('DDR4', 16))
         self.assertFalse(inter.ler_produto_ld(NEWEGG.replace('InStock', 'OutOfStock'))[2])
 
+    def test_newegg_estado(self):
+        pag = ('<html><title>G.SKILL Ripjaws V 32GB (2 x 16GB) DDR4 3600 Desktop Memory - Newegg.com</title>'
+               '<script>window.__initialState__={"ItemCell":{"FinalPrice":89.99,"Instock":true},"x":{"FinalPrice":12.5}}</script>')
+        self.assertEqual(inter.ler_produto_ld(pag), ('G.SKILL Ripjaws V 32GB (2 x 16GB) DDR4 3600 Desktop Memory', 89.99, True))
+
     def test_item_ali(self):
         self.assertEqual(inter.ler_item_ali(ALI_ITEM), ('KingBank DDR4 32GB 3200MHz Desktop RAM', 55.10))
 

@@ -217,7 +217,17 @@ def ler_produto_ld(texto):
                 if preco and moeda == 'USD':
                     estoque = bool(re.search(r'InStock|LimitedAvailability|OnlineOnly|InStoreOnly', str(o.get('availability', '')), re.I))
                     return str(d.get('name', '')), preco, estoque
-    return None
+    return ler_newegg_estado(texto)
+
+
+def ler_newegg_estado(texto):
+    """Plano B para a Newegg: título da página + o primeiro "FinalPrice" do estado da página (o do item principal)."""
+    titulo = re.search(r'<title>\s*(.*?)\s*(?:-\s*Newegg\.com)?\s*</title>', texto, re.S | re.I)
+    preco = re.search(r'"FinalPrice"\s*:\s*"?([\d.]+)', texto)
+    if not (titulo and preco and 'newegg' in texto[:200000].lower()):
+        return None
+    estoque = re.search(r'"Instock"\s*:\s*(true|false)', texto)
+    return titulo.group(1).strip(), _num(preco.group(1)), (estoque.group(1) == 'true') if estoque else True
 
 
 def ler_item_ali(texto):
@@ -288,7 +298,7 @@ def arquivo(desde, minutos, max_paginas=80, pausa=3):
         titulo, preco, estoque = lido if len(lido) == 3 else (*lido, True)
         info = classificar(titulo)
         if not info or not estoque:
-            sem_preco.append({'copia': copia, 'motivo': 'fora de estoque' if info else 'não é memória de desktop'}); return
+            sem_preco.append({'copia': copia, 'motivo': 'fora de estoque' if info else f'não é memória de desktop: {titulo[:80]}'}); return
         novas.append({'data': f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}', 'origem': origem, 'loja': loja, 'id': ident, 'titulo': titulo,
                       'tipo': info['tipo'], 'gb': info['gb'], 'preco_usd': preco, 'fonte': 'Arquivo da Internet', 'copia': copia})
 
