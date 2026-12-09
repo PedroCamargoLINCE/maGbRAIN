@@ -333,7 +333,16 @@ def calcular():
                               'eua_sem_sales_tax_brl', 'eua_orlando_brl', 'eua_por_gb']
     gravar_csv('custos.csv', campos, custos)
     gravar_csv('indice.csv', ['mes', 'origem', 'tipo', 'cenario', 'n', 'mediana_por_gb', 'mediana_usd_por_gb'], indice(custos))
-    regras = {'regras': impostos.REGRAS, 'iof': impostos.ERAS_IOF, 'sales_tax': impostos.SALES_TAX,
+    # Exemplo para a página: um pente de US$ 40 e um kit de US$ 80, na PTAX do primeiro dia de cada época.
+    exemplos = []
+    for r in impostos.REGRAS:
+        d = max(r['inicio'], tabela[0][0])
+        ptax = ptax_em(tabela, d) or tabela[0][1]
+        for preco in (40, 80):
+            exemplos.append({'inicio': r['inicio'], 'preco_usd': preco, 'ptax': ptax,
+                             'china': impostos.importado(preco, ptax, r['inicio'], certificada=True),
+                             'eua': impostos.importado(preco, ptax, r['inicio'], certificada=False, cobra_em_usd=True)})
+    regras = {'regras': impostos.REGRAS, 'exemplos': exemplos, 'iof': impostos.ERAS_IOF, 'sales_tax': impostos.SALES_TAX,
               'cota_bagagem_usd': impostos.COTA_BAGAGEM_USD, 'uf': impostos.UF_PADRAO,
               'atualizado': dt.date.today().isoformat(), 'ptax_ultimo': tabela[-1]}
     (DADOS / 'regras.json').write_text(json.dumps(regras, ensure_ascii=False, indent=1), encoding='utf-8')
