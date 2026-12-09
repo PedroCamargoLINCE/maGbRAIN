@@ -81,114 +81,162 @@ tr.ativo{background:var(--grade)}
 .fatos li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:.92rem}
 .fatos time{font-weight:700;font-variant-numeric:tabular-nums}
 .fatos a,a{color:inherit}
-.fontes dt{font-weight:700;margin-top:10px}
+.fontes{margin:0}
+.fontes dt{font-weight:700;margin-top:10px} .fontes dt:first-child{margin-top:0}
+tr.ativo td{background:var(--grade)}
 .fontes dd{margin:2px 0 0;color:var(--tinta-2)}
-.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{margin-top:40px;font-size:.85rem;color:var(--tinta-2)}
 header{position:relative;padding-right:84px}
 .tema{position:absolute;top:4px;right:0;font:inherit;font-size:.8rem;background:var(--cartao);color:var(--tinta);border:1.5px solid var(--tinta);border-radius:999px;padding:3px 10px;cursor:pointer}
+
+.topo{position:sticky;top:0;z-index:5;display:flex;gap:4px;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;background:color-mix(in srgb,var(--papel) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--linha);scrollbar-width:none}
+.topo a{flex:none;text-decoration:none;font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px;color:var(--tinta-2)}
+.topo a:hover,.topo a:focus-visible{background:var(--grade);color:var(--tinta)}
+section{scroll-margin-top:56px}
+.olho{margin:0 0 4px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)}
+.lead{font-size:1.05rem;max-width:62ch}
+.estado{margin:10px 0 0;font-size:.85rem;color:var(--tinta-2)}
+.nota{font-size:.82rem;color:var(--tinta-2);margin:10px 0 0}
+.h3{margin:0 0 6px;font-size:1rem}
+.veredito{margin:0 0 16px;font-size:1.02rem}
+.veredito .titulo{display:block;font-size:clamp(1.15rem,2.6vw,1.45rem);line-height:1.25;margin-bottom:6px}
+.tile .spark{display:block;margin-top:8px;width:100%;height:34px}
+.tile .aviso{display:inline-block;margin-top:6px;font-size:.75rem;font-weight:700;color:var(--tinta-2)}
+.pilulas{display:inline-flex;border:1.5px solid var(--tinta);border-radius:999px;overflow:hidden}
+.pilulas button{font:inherit;font-size:.85rem;font-weight:600;border:0;background:var(--cartao);color:var(--tinta-2);padding:5px 12px;cursor:pointer}
+.pilulas button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.ponto{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--s1);vertical-align:middle}
+.ponto.cheio{background:var(--s1)} .ponto.vazio-p{background:var(--cartao)}
+details.mais{margin-top:14px;border-top:1.5px solid var(--linha);padding-top:10px}
+details.mais summary{cursor:pointer;font-weight:700;font-size:.95rem}
+details.mais[open] summary{margin-bottom:8px}
+td.spark-c{width:96px}
+td.spark-c svg{display:block;width:96px;height:26px}
+.busca{flex:1 1 220px} .busca input{width:100%}
+#p-mais button{font:inherit;font-size:.9rem;font-weight:600;margin-top:12px;background:var(--cartao);color:var(--tinta);border:1.5px solid var(--tinta);border-radius:999px;padding:6px 14px;cursor:pointer}
+.detalhe{margin-bottom:14px;padding:12px;border:1.5px solid var(--linha);border-radius:12px;background:var(--papel)}
+.detalhe h3{margin:0 0 4px;font-size:1rem}
+@media (max-width:640px){.topo{justify-content:flex-start}
+  #p-tabela,#p-tabela tbody{display:block} #p-tabela tr:first-child{display:none}
+  #p-tabela tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 4px;border-bottom:1px solid var(--linha)}
+  #p-tabela td{border:0;padding:0;text-align:left} #p-tabela td[colspan]{grid-column:1/-1}
+  #p-tabela td:nth-child(1){grid-column:1/-1} #p-tabela td:nth-child(2){display:none}
+  #p-tabela td:nth-child(3){font-weight:700} #p-tabela td:nth-child(4){text-align:right}
+  #p-tabela td:nth-child(6){text-align:right} #p-tabela td.spark-c,#p-tabela td.spark-c svg{width:100%}}
 @media (max-width:560px){.fatos li{grid-template-columns:1fr;gap:2px}.tile .val{font-size:1.6rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<nav class="topo" aria-label="Seções">
+  <a href="#resposta">Resposta</a><a href="#brasil">Brasil</a><a href="#mundo">Mundo</a><a href="#produtos">Produtos</a><a href="#contexto">Notícias</a><a href="#fontes">Fontes</a>
+</nav>
 <main>
 <header>
   <button class="tema" type="button" id="tema" aria-label="Alternar tema claro e escuro">◐ tema</button>
+  <p class="olho">maGbRAIN · REP-0026</p>
   <h1>Monitor de preços de peças</h1>
-  <p>Hora de montar o PC? Começando pela <b>memória RAM</b>: o preço no Brasil e o que está acontecendo no mercado mundial de chips.</p>
-  <div class="selos" aria-label="Legenda das fontes">
-    <span class="selo f-coletor"><i></i>coletor automático</span>
-    <span class="selo f-manual"><i></i>lido à mão em 30/11/2026</span>
-    <span class="selo f-arquivo"><i></i>Arquivo da Internet</span>
-    <span class="selo f-noticia"><i></i>citado em notícia</span>
-  </div>
-  <p id="estado-coleta" class="sub" style="margin-top:10px"></p>
+  <p class="lead">Vale a pena montar o PC agora? Começando pela <b>memória RAM</b>: quanto ela custa no Brasil, como chegou até aqui e o que o mercado mundial de chips indica para os próximos meses.</p>
+  <p id="estado-coleta" class="estado"></p>
 </header>
 
-<section aria-labelledby="t-resumo">
+<section id="resposta" aria-labelledby="t-resumo">
   <h2 id="t-resumo">A RAM baixou mesmo?</h2>
-  <p class="sub">Três termômetros diferentes. Nenhum número aqui é inventado: passe o mouse ou veja as tabelas para a fonte de cada um.</p>
-  <div class="grade3" id="tiles"></div>
   <div class="veredito" id="veredito"></div>
+  <div class="grade3" id="tiles"></div>
+  <p class="nota">Preço típico por GB = mediana do preço à vista dividido pela capacidade, entre as memórias de desktop daquele mês. Comparar por GB deixa pentes de 8, 16 e 32 GB na mesma régua.</p>
 </section>
 
-<section aria-labelledby="t-br">
-  <h2 id="t-br">Tendência geral no Brasil</h2>
-  <p class="sub">Mediana do preço à vista das memórias de desktop. Pontos mensais: páginas da KaBuM, Pichau e Terabyte guardadas no Arquivo da Internet. Pontos diários: catálogo da KaBuM, lido pelo coletor. A mediana não se mexe por causa de um anúncio absurdo e mostra o "preço típico" do componente.</p>
+<section id="brasil" aria-labelledby="t-br">
+  <h2 id="t-br">Como o preço chegou até aqui</h2>
+  <p class="sub">Preço típico das memórias de desktop no Brasil, mês a mês. Até novembro de 2026 os pontos vêm de cópias antigas das páginas da KaBuM, Pichau e Terabyte; daí em diante, da leitura diária do catálogo da KaBuM.</p>
   <div class="cartao">
     <div class="controles">
-      <label>Medida <select id="br-medida"><option value="por_gb">R$ por GB</option><option value="pente">R$ por produto</option></select></label>
-      <label>Capacidade <select id="br-gb"><option value="todas">todas</option><option>8</option><option>16</option><option>32</option><option>64</option></select></label>
-      <label>Período <select id="br-periodo"><option value="0">tudo</option><option value="24">2 anos</option><option value="12">1 ano</option><option value="6">6 meses</option></select></label>
+      <div class="pilulas" role="group" aria-label="Medida">
+        <button type="button" data-medida="por_gb" aria-pressed="true">R$ por GB</button><button type="button" data-medida="pente" aria-pressed="false">R$ por produto</button>
+      </div>
+      <label>Capacidade <select id="br-gb"><option value="todas">todas</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></label>
+      <label>Período <select id="br-periodo"><option value="0">tudo</option><option value="12">último ano</option><option value="6">6 meses</option></select></label>
     </div>
     <div id="br-grafico"></div>
+    <p class="nota"><span class="ponto cheio"></span> mês com 5 produtos ou mais · <span class="ponto vazio-p"></span> amostra pequena (3 ou 4 produtos) · linha tracejada: meses sem dados no meio</p>
   </div>
 </section>
 
-<section aria-labelledby="t-mundo">
-  <h2 id="t-mundo">Mercado mundial de chips (TrendForce)</h2>
-  <p class="sub">O preço <b>spot</b> é quanto o chip de memória vale hoje no mercado à vista, em US$. Ele costuma andar na frente do varejo: quando o spot vira, as lojas tendem a seguir semanas ou meses depois. Não é o preço do pente na loja.</p>
+<section id="mundo" aria-labelledby="t-mundo">
+  <h2 id="t-mundo">O que o mercado mundial está dizendo</h2>
+  <p class="sub">O <b>spot</b> é o preço do chip de memória no mercado à vista, em dólar (TrendForce). Ele costuma virar antes das lojas: quando o spot cai por algumas semanas, o varejo tende a seguir depois.</p>
   <div class="duas">
     <div class="cartao">
-      <div class="controles"><label>Item <select id="spot-item"></select></label></div>
+      <div class="controles"><label>Chip <select id="spot-item"></select></label></div>
       <div id="spot-grafico"></div>
     </div>
     <div class="cartao">
-      <h3 style="margin:0 0 6px;font-size:1rem">Último spot lido</h3>
+      <h3 class="h3" id="spot-titulo">Último preço spot</h3>
+      <p class="nota" style="margin-top:0">Clique num item para ver a linha dele no gráfico.</p>
       <div class="rolagem"><table id="spot-tabela"></table></div>
-      <h3 style="margin:16px 0 6px;font-size:1rem">Preço de contrato (fábrica → montadoras)</h3>
-      <div class="rolagem"><table id="contrato-tabela"></table></div>
+      <details class="mais"><summary>Outros itens (eTT, DDR3, servidor)</summary>
+        <p class="nota">eTT são chips de segunda linha, mais baratos; DDR3 e pentes de servidor (RDIMM) não servem para um PC novo.</p>
+        <div class="rolagem"><table id="spot-outros"></table></div>
+      </details>
+      <details class="mais"><summary>Preço de contrato (fábrica → montadoras)</summary>
+        <p class="nota">Preço negociado entre fabricantes de chips e montadoras de pentes, a cada quinzena. Reage mais devagar que o spot.</p>
+        <div class="rolagem"><table id="contrato-tabela"></table></div>
+      </details>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="t-modelos">
-  <h2 id="t-modelos">O que já se sabe por modelo</h2>
-  <p class="sub">Antes do coletor existir não há série diária. Estes são os pontos datados que encontramos em notícias e na própria KaBuM, ligados por linha só para guiar o olho. Lojas e condições diferem, então compare a ordem de grandeza, não os centavos.</p>
-  <div class="modelos" id="modelos"></div>
-</section>
-
-<section aria-labelledby="t-produtos">
+<section id="produtos" aria-labelledby="t-produtos">
   <h2 id="t-produtos">Produto por produto</h2>
-  <p class="sub">Cada memória que o coletor viu na KaBuM ou que tem cópias no Arquivo da Internet. Clique numa linha para ver o histórico dela.</p>
+  <p class="sub">Cada memória com preço lido pelo monitor. Clique numa linha para ver o histórico dela e o link de cada leitura.</p>
   <div class="cartao">
     <div class="controles">
       <label>Tipo <select id="p-tipo"><option value="">todos</option><option>DDR4</option><option>DDR5</option></select></label>
-      <label>Capacidade <select id="p-gb"><option value="">todas</option><option>8</option><option>16</option><option>32</option><option>64</option></select></label>
-      <label><span class="sr">Busca</span><input type="search" id="p-busca" placeholder="Kingston, 6000, kit…"></label>
+      <label>Capacidade <select id="p-gb"><option value="">todas</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></label>
+      <label>Ordem <select id="p-ordem"><option value="recente">mais recentes</option><option value="gb">menor R$/GB</option><option value="historico">mais histórico</option></select></label>
+      <label title="Vendedores parceiros dentro da KaBuM. Ficam fora da mediana."><input type="checkbox" id="p-mkt"> incluir marketplace</label>
+      <label class="busca"><span class="sr">Buscar produto</span><input type="search" id="p-busca" placeholder="Buscar: Kingston, 6000, 2x16…"></label>
     </div>
     <div id="p-detalhe"></div>
     <div class="rolagem"><table id="p-tabela"></table></div>
+    <div id="p-mais"></div>
   </div>
 </section>
 
-<section aria-labelledby="t-fatos">
-  <h2 id="t-fatos">O que a imprensa registrou em 2026</h2>
+<section id="contexto" aria-labelledby="t-fatos">
+  <h2 id="t-fatos">O que a imprensa registrou</h2>
+  <p class="sub">Fatos datados, cada um com o link da notícia.</p>
   <ul class="fatos" id="fatos"></ul>
+  <details class="mais"><summary>Pontos de preço citados em notícias, por modelo</summary>
+    <p class="nota">Pontos esparsos, de lojas e condições diferentes, ligados por linha só para guiar o olho. Compare a ordem de grandeza, não os centavos.</p>
+    <div class="modelos" id="modelos"></div>
+  </details>
 </section>
 
-<section aria-labelledby="t-fontes">
+<section id="fontes" aria-labelledby="t-fontes">
   <h2 id="t-fontes">De onde vêm os dados</h2>
+  <p class="sub">Nenhum número deste site é estimado ou de exemplo. Cada valor tem uma etiqueta de origem:</p>
   <div class="cartao">
     <dl class="fontes">
-      <dt><span class="tag coletor">coletor</span> KaBuM e TrendForce, todo dia</dt>
-      <dd>O script <code>coleta/coletar.py</code> lê a API pública do catálogo de memória RAM da KaBuM (preço no PIX, preço de oferta e preço cheio de cada produto) e a página de preço spot da TrendForce. Grava em <code>dados/</code>. Memórias de notebook, servidor e DDR3 ficam de fora; anúncios de marketplace aparecem na tabela, mas não entram na mediana.</dd>
-      <dt><span class="tag manual">lido à mão</span> 30/11/2026</dt>
-      <dd>Antes da primeira coleta automática, lemos a TrendForce (spot e contrato) e os primeiros produtos da API da KaBuM. São valores reais daquele dia, mas a amostra da KaBuM é pequena (5 produtos) e por isso não vira índice.</dd>
-      <dt><span class="tag noticia">notícia</span> Imprensa especializada</dt>
-      <dd>Pontos e percentuais citados por Canaltech, Hardware.com.br, Tom's Hardware, PC Gamer e outros, sempre com o link. Datas marcadas com "≈" são aproximadas no próprio texto da notícia.</dd>
       <dt><span class="tag arquivo">arquivo</span> Arquivo da Internet, últimos dois anos</dt>
-      <dd>As lojas não mostram histórico, mas o Arquivo da Internet (web.archive.org) guarda cópias antigas das páginas de produto. O script <code>coleta/historico_arquivo.py</code> procura as páginas de memória da KaBuM, Pichau e Terabyte arquivadas desde dois anos atrás, abre até uma cópia por mês de cada uma e lê o preço que a página mostrava naquele dia. O índice mensal usa a última leitura do mês de cada produto e só aparece com pelo menos 3 produtos. Limites: o Arquivo guarda o que alguém pediu para guardar, então a amostra muda de mês a mês e favorece produtos populares; o preço lido é o à vista mostrado na página. Cada leitura tem o link da cópia, para conferir.</dd>
+      <dd>As lojas não mostram histórico, mas o Arquivo da Internet (web.archive.org) guarda cópias antigas das páginas de produto. O monitor procura as páginas de memória da KaBuM, Pichau e Terabyte arquivadas nos últimos dois anos, abre até uma cópia por mês de cada uma e lê o preço que a página mostrava naquele dia. O ponto do mês usa a última leitura de cada produto e só aparece com pelo menos 3 produtos. Limites: o Arquivo guarda o que alguém pediu para guardar, então a amostra muda de mês a mês e favorece produtos populares. Cada leitura tem o link da cópia, para conferir.</dd>
+      <dt><span class="tag coletor">coletor</span> KaBuM e TrendForce, todo dia</dt>
+      <dd>Todo dia às 7h, o monitor lê o catálogo público de memória da KaBuM (preço no PIX, de oferta e cheio de cada produto) e a página de preço spot da TrendForce. Memórias de notebook, servidor e DDR3 ficam de fora; anúncios de marketplace aparecem na lista, mas não entram na mediana.</dd>
+      <dt><span class="tag manual">lido à mão</span> 30/11/2026</dt>
+      <dd>Antes da primeira coleta automática, lemos a TrendForce (spot e contrato) e cinco produtos da KaBuM.</dd>
+      <dt><span class="tag noticia">notícia</span> Imprensa especializada</dt>
+      <dd>Pontos e percentuais citados por Canaltech, Hardware.com.br, Tom's Hardware, PC Gamer e outros, sempre com o link. Datas com "≈" são aproximadas no próprio texto da notícia.</dd>
       <dt>O que não temos</dt>
-      <dd>Comparadores com histórico pronto (Zoom, Buscapé, PCPartPicker) bloqueiam leitura automática.</dd>
+      <dd>Comparadores com histórico pronto (Zoom, Buscapé, PCPartPicker) bloqueiam leitura automática. Por isso o histórico depende das cópias do Arquivo da Internet.</dd>
     </dl>
   </div>
 </section>
 
 <footer>
-  Parte do <a href="../">maGbRAIN</a> · ideia REP-0026 · Preços são referência, não oferta: confira sempre na loja.
+  Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Preços são referência, não oferta: confira sempre na loja.
 </footer>
 </main>
 <div class="dica" id="dica" role="status"></div>
@@ -243,7 +291,7 @@ function mostrarDica(html, ev) {
 const esconderDica = () => { dica.style.opacity = 0; };
 
 /* series: [{nome, cor, pontos:[{x:Date, y, html, aprox}], degrau}] — um eixo só. */
-function grafico(alvo, series, {fmtY, altura = 280, vazio} = {}) {
+function grafico(alvo, series, {fmtY, altura = 280, vazio, marcos} = {}) {
   const todos = series.flatMap(s => s.pontos);
   if (!todos.length) { alvo.innerHTML = `<div class="vazio">${vazio || 'Sem dados ainda.'}</div>`; return; }
   const W = Math.max(alvo.clientWidth || 600, 300), H = altura, m = {t: 14, r: 16, b: 28, l: 64};
@@ -264,15 +312,23 @@ function grafico(alvo, series, {fmtY, altura = 280, vazio} = {}) {
     const p = [...s.pontos].sort((a, b) => a.x - b.x);
     if (p.length > 1) {
       let d = '';
+      // Trechos com buraco (mais de ~50 dias sem ponto) saem tracejados, para não fingir continuidade.
+      let buracos = '';
       p.forEach((q, i) => {
-        if (!i) d += `M${X(+q.x)},${Y(q.y)}`;
-        else if (s.degrau) d += `H${X(+q.x)}V${Y(q.y)}`;
+        if (!i) { d += `M${X(+q.x)},${Y(q.y)}`; return; }
+        const ant = p[i - 1];
+        if (s.lacuna && q.x - ant.x > s.lacuna * 864e5) {
+          buracos += `M${X(+ant.x)},${Y(ant.y)}L${X(+q.x)},${Y(q.y)}`;
+          d += `M${X(+q.x)},${Y(q.y)}`;
+        } else if (s.degrau) d += `H${X(+q.x)}V${Y(q.y)}`;
         else d += `L${X(+q.x)},${Y(q.y)}`;
       });
       svg += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="2" stroke-linejoin="round" ${s.tracejado ? 'stroke-dasharray="5 4"' : ''}/>`;
+      if (buracos) svg += `<path d="${buracos}" fill="none" stroke="${s.cor}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7"/>`;
     }
-    svg += p.map(q => `<circle cx="${X(+q.x)}" cy="${Y(q.y)}" r="${q.aprox ? 4.5 : 4}" fill="${q.aprox ? 'var(--cartao)' : s.cor}" stroke="${q.aprox ? s.cor : 'var(--cartao)'}" stroke-width="2"/>`).join('');
+    if (!s.semPontos) svg += p.map(q => { const oco = q.aprox || q.fraco; return `<circle cx="${X(+q.x)}" cy="${Y(q.y)}" r="${s.raio || (oco ? 4.5 : 4)}" fill="${oco ? 'var(--cartao)' : s.cor}" stroke="${oco ? s.cor : 'var(--cartao)'}" stroke-width="2"/>`; }).join('');
   }
+  for (const mk of (marcos || [])) if (+mk.x >= x0 && +mk.x <= x1) svg += `<line x1="${X(+mk.x)}" x2="${X(+mk.x)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--tinta-2)" stroke-width="1" stroke-dasharray="2 3"/><text x="${X(+mk.x) - 4}" y="${m.t + 10}" text-anchor="end" font-size="11" fill="var(--tinta-2)">${esc(mk.rotulo)}</text>`;
   svg += `<line id="cruz" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--tinta-2)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
   svg += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" class="alvo"/></svg>`;
   let leg = series.length > 1 ? `<div class="legenda">${series.map(s => `<span><i style="background:${s.cor}"></i>${esc(s.nome)}</span>`).join('')}</div>` : '';
@@ -285,7 +341,7 @@ function grafico(alvo, series, {fmtY, altura = 280, vazio} = {}) {
     if (!melhor || dist > 60) { esconderDica(); cruz.setAttribute('opacity', 0); return; }
     const mesmos = series.map(s => [s, s.pontos.find(q => +q.x === +melhor.x)]).filter(([, q]) => q);
     cruz.setAttribute('x1', X(+melhor.x)); cruz.setAttribute('x2', X(+melhor.x)); cruz.setAttribute('opacity', 1);
-    mostrarDica(`<div>${melhor.aprox ? '≈ ' : ''}${dataBR(melhor.x)}</div>` + mesmos.map(([s, q]) => `<div>${series.length > 1 ? `<span style="color:${s.cor}">■</span> ${esc(s.nome)}: ` : ''}<b>${esc(fmtY(q.y))}</b>${q.html ? '<br>' + q.html : ''}</div>`).join(''), ev);
+    mostrarDica(`<div>${melhor.rotuloX || (melhor.aprox ? '≈ ' : '') + dataBR(melhor.x)}</div>` + mesmos.map(([s, q]) => `<div>${series.length > 1 ? `<span style="color:${s.cor}">■</span> ${esc(s.nome)}: ` : ''}<b>${esc(fmtY(q.y))}</b>${q.html ? '<br>' + q.html : ''}</div>`).join(''), ev);
   };
   el.addEventListener('pointermove', mover);
   el.addEventListener('pointerleave', () => { esconderDica(); cruz.setAttribute('opacity', 0); });
@@ -297,6 +353,16 @@ function escala(a, b, n) {
   return out;
 }
 const cor = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// Minigráfico sem eixos: só a forma da série, para cartões e tabelas.
+function spark(valores, corLinha, w = 96, h = 26) {
+  if (valores.length < 2) return '';
+  const xs = valores.map(v => +v.x), ys = valores.map(v => v.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const X = x => 2 + (x - x0) / ((x1 - x0) || 1) * (w - 4), Y = y => h - 3 - (y - y0) / ((y1 - y0) || 1) * (h - 6);
+  const d = valores.map((v, i) => `${i ? 'L' : 'M'}${X(+v.x).toFixed(1)},${Y(v.y).toFixed(1)}`).join('');
+  const u = valores.at(-1);
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${corLinha}" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle cx="${X(+u.x)}" cy="${Y(u.y)}" r="2.5" fill="${corLinha}"/></svg>`;
+}
 
 // ------------------------------------------------------------------ dados
 const D = {};
@@ -315,9 +381,10 @@ async function carregar() {
   D.indice ||= []; D.precos ||= []; D.spot ||= []; D.contrato ||= []; D.produtos ||= {}; D.contexto ||= {modelos: [], fatos: []};
   const coletas = [...new Set(D.indice.map(l => l.data))].sort();
   const meses = [...new Set(D.indiceArq.map(l => l.data))].sort();
+  const ultima = D.atualizado?.ultima_coleta || coletas.at(-1);
   $('#estado-coleta').innerHTML = [
-    meses.length ? `Histórico do Arquivo da Internet: ${meses.length} mês(es), de ${parseData(meses[0]).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'})} a ${parseData(meses.at(-1)).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'})}, ${D.arquivo.length} leituras de preço.` : 'O histórico do Arquivo da Internet ainda não foi baixado.',
-    coletas.length ? `Coleta diária: ${coletas.length} dia(s), de ${dataBR(parseData(coletas[0]))} a ${dataBR(parseData(coletas.at(-1)))}.` : 'A coleta diária ainda não rodou: por enquanto valem os números lidos à mão em 30/11/2026 e os citados em notícias.'
+    ultima ? `Última leitura diária: <b>${dataBR(parseData(ultima))}</b>.` : 'A leitura diária ainda não rodou.',
+    meses.length ? `Histórico: ${D.arquivo.length} preços de ${new Set(D.arquivo.map(l => l.url)).size} páginas arquivadas, de ${nomeMes(meses[0].slice(0, 7))} a ${nomeMes(meses.at(-1).slice(0, 7))}.` : ''
   ].join(' ');
   montarSeletores();
   desenharTudo();
@@ -328,12 +395,19 @@ function serieSpot(item) {
   return D.spot.filter(l => l.item === item).map(l => ({x: parseData(l.data), y: +l.media_usd, html: tagFonte(l.fonte) + ' ' + esc(l.fonte), fonte: l.fonte})).sort((a, b) => a.x - b.x);
 }
 
+let medida = 'por_gb', limiteProdutos = 30;
 function montarSeletores() {
   const itens = [...new Set(D.spot.map(l => l.item))].sort((a, b) => serieSpot(b).length - serieSpot(a).length || a.localeCompare(b));
   $('#spot-item').innerHTML = itens.map(i => `<option>${esc(i)}</option>`).join('');
-  for (const id of ['#br-medida', '#br-gb', '#br-periodo', '#spot-item']) $(id).onchange = desenharTudo;
-  for (const id of ['#p-tipo', '#p-gb']) $(id).onchange = desenharProdutos;
-  $('#p-busca').oninput = desenharProdutos;
+  for (const id of ['#br-gb', '#br-periodo']) $(id).onchange = desenharBrasil;
+  $('#spot-item').onchange = desenharSpot;
+  for (const b of document.querySelectorAll('[data-medida]')) b.onclick = () => {
+    medida = b.dataset.medida;
+    for (const o of document.querySelectorAll('[data-medida]')) o.setAttribute('aria-pressed', String(o === b));
+    desenharBrasil();
+  };
+  for (const id of ['#p-tipo', '#p-gb', '#p-ordem', '#p-mkt']) $(id).onchange = () => { limiteProdutos = 30; desenharProdutos(); };
+  $('#p-busca').oninput = () => { limiteProdutos = 30; desenharProdutos(); };
 }
 
 function desenharTudo() { desenharResumo(); desenharBrasil(); desenharSpot(); desenharModelos(); desenharProdutos(); desenharFatos(); }
@@ -345,7 +419,7 @@ function serieBR(tipo, gb = 'todas') {
   const porMes = {};
   for (const l of D.indiceArq) if (l.tipo === tipo && String(l.gb) === gb) porMes[l.data.slice(0, 7)] = {...l, mensal: true};
   for (const l of [...D.indice].sort((a, b) => a.data.localeCompare(b.data))) if (l.tipo === tipo && String(l.gb) === gb) porMes[l.data.slice(0, 7)] = l;
-  return Object.entries(porMes).sort().map(([mes, l]) => ({mes, v: +l.mediana_por_gb, n: +l.n, fonte: l.fonte}));
+  return Object.entries(porMes).sort().map(([mes, l]) => ({mes, data: l.data, v: +l.mediana_por_gb, n: +l.n, fonte: l.fonte}));
 }
 const nomeMes = m => parseData(m + '-15').toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'}).replace('.', '');
 function leituraBR(tipo) {
@@ -361,62 +435,63 @@ function mesesAntes(mes, k) { const [a, m] = mes.split('-').map(Number); const t
 function desenharResumo() {
   const tiles = [];
   const leituras = ['DDR4', 'DDR5'].map(leituraBR).filter(Boolean);
-  // 1. varejo brasileiro: um cartão por tipo quando há histórico
-  for (const r of leituras) {
-    tiles.push(`<div class="cartao tile"><div class="rot">Varejo no Brasil · ${r.tipo}, preço típico por GB</div><div class="val">${BRL(r.u.v)}<small style="font-size:.9rem">/GB</small></div><div class="det">em ${nomeMes(r.u.mes)}. ${seta(r.vs3)} em 3 meses · ${seta(r.vsPico)} desde o pico (${BRL(r.pico.v)}/GB em ${nomeMes(r.pico.mes)})${r.vsPiso != null ? ` · ainda ${PCT(r.vsPiso)} acima do piso antes da alta` : ''} ${tagFonte(r.u.fonte)}</div></div>`);
+  for (const [i, r] of leituras.entries()) {
+    const serie = serieBR(r.tipo).map(p => ({x: parseData(p.mes + '-15'), y: p.v}));
+    const fraco = r.u.n < 5 ? `<span class="aviso">⚠ amostra pequena: ${r.u.n} produtos</span>` : '';
+    tiles.push(`<div class="cartao tile"><div class="rot">${r.tipo} no Brasil · preço típico por GB</div><div class="val">${BRL(r.u.v)}<small style="font-size:.9rem">/GB</small></div>
+      <div class="det">${nomeMes(r.u.mes)} · ${tagFonte(r.u.fonte)}<br>${r.vs3 != null ? `${seta(r.vs3)} em 3 meses · ` : ''}${r.vsPiso != null ? `${seta(r.vsPiso)} desde antes da alta` : ''}</div>
+      <div class="spark">${spark(serie, cor(i ? '--s2' : '--s1'), 260, 34)}</div>${fraco}</div>`);
   }
   if (!leituras.length) {
     const fb = D.precos.find(l => l.id === '172365');
-    tiles.push(`<div class="cartao tile"><div class="rot">Varejo no Brasil · Kingston Fury Beast 8GB DDR4</div><div class="val">${fb ? BRL(+fb.pix) : '—'}</div><div class="det">no PIX na KaBuM em 30/11 (${fb && fb.oferta ? BRL(+fb.oferta) + ' na oferta Cyber Week' : ''}). Em ago/2026 a Canaltech citava R$ 500, e cerca de um ano antes R$ 162. <span class="tag manual">lido à mão</span> <span class="tag noticia">notícia</span></div></div>`);
+    tiles.push(`<div class="cartao tile"><div class="rot">Kingston Fury Beast 8GB DDR4 na KaBuM</div><div class="val">${fb ? BRL(+fb.pix) : '—'}</div><div class="det">no PIX. Em ago/2026 a Canaltech citava R$ 500, e cerca de um ano antes R$ 162. ${tagFonte(fb?.fonte)}</div></div>`);
   }
-  // 2. spot
   const s = serieSpot('DDR4 8Gb (1Gx8) 3200');
   if (s.length) {
     const v = (s.at(-1).y / s[0].y - 1) * 100;
-    tiles.push(`<div class="cartao tile"><div class="rot">Chip DDR4 8Gb · spot mundial</div><div class="val">${USD(s.at(-1).y)}</div><div class="det">${seta(v)} desde ${dataBR(s[0].x)} (${USD(s[0].y)}). Em ${dataBR(s.at(-1).x)}. ${tagFonte(s.at(-1).fonte)}</div></div>`);
-  }
-  // 3. contrato (só quando não há os dois cartões do Brasil, para caber em uma linha)
-  const c = D.contrato.filter(l => l.item === 'DDR4 8Gb 1Gx8');
-  if (c.length && leituras.length < 2) {
-    const u = c.at(-1);
-    tiles.push(`<div class="cartao tile"><div class="rot">Chip DDR4 8Gb · preço de contrato</div><div class="val">${USD(+u.media_usd)}</div><div class="det">${seta(+u.variacao_pct)} na ${esc(u.periodo)}. É o que fábricas cobram de montadoras. <span class="tag manual">lido à mão</span></div></div>`);
+    tiles.push(`<div class="cartao tile"><div class="rot">Chip DDR4 8Gb · spot mundial</div><div class="val">${USD(s.at(-1).y)}</div><div class="det">${dataBR(s.at(-1).x)} · ${tagFonte(s.at(-1).fonte)}<br>${seta(v)} desde ${dataBR(s[0].x)}</div><div class="spark">${spark(s, cor('--s3'), 260, 34)}</div></div>`);
   }
   $('#tiles').innerHTML = tiles.join('');
 
-  const spotTxt = s.length > 1 ? `No mercado mundial, o chip DDR4 está ${PCT((s.at(-1).y / s[0].y - 1) * 100)} desde ${dataBR(s[0].x)} (spot da TrendForce), sinal que costuma chegar às lojas semanas ou meses depois.` : '';
+  const spotTxt = s.length > 1 ? `No mercado mundial, o chip DDR4 ${s.at(-1).y < s[0].y ? 'caiu' : 'subiu'} ${PCT(Math.abs((s.at(-1).y / s[0].y - 1) * 100)).replace('+', '')} desde ${dataBR(s[0].x)}: ${(s.at(-1).y < s[0].y) ? 'uma queda que costuma chegar às lojas semanas ou meses depois' : 'ainda sem sinal de queda'}.` : '';
   if (!leituras.length) {
-    $('#veredito').innerHTML = `<strong>Ainda não dá para responder pelo Brasil: falta o histórico.</strong> ${spotTxt} No varejo, o pente que custava R$ 162 há pouco mais de um ano e R$ 500 em agosto aparecia por R$ 649,99 (oferta) a R$ 809,83 na KaBuM em 30/11/2026.`;
+    $('#veredito').innerHTML = `<span class="titulo">Ainda não dá para responder pelo Brasil: falta o histórico.</span>${spotTxt}`;
     return;
   }
   const frase = r => {
-    if (r.vsPico > -5) return `${r.tipo} está no pico ou perto dele (${PCT(r.vsPico)} do maior valor, de ${nomeMes(r.pico.mes)})`;
-    if (r.vs3 != null && r.vs3 < -3) return `${r.tipo} caiu ${PCT(-r.vsPico).replace('+', '')} desde o pico de ${nomeMes(r.pico.mes)} e segue em queda nos últimos 3 meses (${PCT(r.vs3)})`;
-    return `${r.tipo} está ${PCT(-r.vsPico).replace('+', '')} abaixo do pico de ${nomeMes(r.pico.mes)}, mas parou de cair nos últimos 3 meses (${PCT(r.vs3)})`;
+    const pico = `${BRL(r.pico.v)}/GB em ${nomeMes(r.pico.mes)}`;
+    if (r.vsPico > -5) return `<b>${r.tipo}</b> está no ponto mais caro da série (${BRL(r.u.v)}/GB${r.pico.mes !== r.u.mes ? `; pico de ${pico}` : ''})`;
+    if (r.vs3 != null && r.vs3 < -3) return `<b>${r.tipo}</b> caiu ${PCT(-r.vsPico).replace('+', '')} desde o pico (${pico}) e segue caindo`;
+    return `<b>${r.tipo}</b> está ${PCT(-r.vsPico).replace('+', '')} abaixo do pico (${pico}), mas parou de cair`;
   };
-  const caiu = leituras.some(r => r.vsPico <= -5);
-  const titulo = caiu ? 'Sim, baixou um pouco desde o pico, mas continua muito acima de antes da alta.' : 'Não: o preço no Brasil continua perto do pico.';
-  const piso = leituras.filter(r => r.vsPiso != null).map(r => `${r.tipo} ${PCT(r.vsPiso)}`).join(' e ');
-  $('#veredito').innerHTML = `<strong>${titulo}</strong>
-    ${leituras.map(frase).join('; ')}.${piso ? ` Comparado com o mês mais barato antes da alta, ainda está ${piso}.` : ''} ${spotTxt}
-    <br><small>Calculado automaticamente a partir da mediana de R$/GB (${leituras.map(r => `${r.tipo}: ${r.u.n} produtos em ${nomeMes(r.u.mes)}`).join(', ')}).</small>`;
+  const caiu = leituras.every(r => r.vsPico <= -5), algum = leituras.some(r => r.vsPico <= -5);
+  const titulo = caiu ? 'Baixou um pouco desde o pico, mas segue muito acima de antes da alta.'
+    : algum ? 'Em parte: um tipo recuou do pico, o outro não.'
+    : 'Não. No Brasil, a RAM está no ponto mais caro dos últimos dois anos.';
+  const piso = leituras.filter(r => r.vsPiso != null).map(r => `${r.tipo} ${r.vsPiso > 0 ? 'custa ' + (r.u.v / r.piso.v).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' vezes' : PCT(r.vsPiso)} o que custava em ${nomeMes(r.piso.mes)}`).join(', e ');
+  const fontes = new Set(leituras.flatMap(r => serieBR(r.tipo).slice(-4).map(p => /coletor/.test(p.fonte) ? 'coletor' : 'arquivo')));
+  const misto = fontes.size > 1 ? ' Atenção: o último ponto vem da leitura diária da KaBuM e os anteriores, das cópias arquivadas de três lojas; a comparação entre os dois é aproximada.' : '';
+  $('#veredito').innerHTML = `<span class="titulo">${titulo}</span>${leituras.map(frase).join('. ')}.${piso ? ` Hoje, ${piso}.` : ''} ${spotTxt}<span class="nota" style="display:block">${misto} Calculado a partir dos dados abaixo, sem ajuste manual.</span>`;
 }
 
 // ------------------------------------------------------------------ Brasil
 function desenharBrasil() {
-  const medida = $('#br-medida').value, gb = $('#br-gb').value, periodo = +$('#br-periodo').value;
+  const gb = $('#br-gb').value, periodo = +$('#br-periodo').value;
   const corte = periodo ? new Date(Date.now() - periodo * 30.44 * 864e5) : null;
+  const linhas = [...D.indiceArq.map(l => ({...l, mensal: true})), ...D.indice];
   const series = ['DDR4', 'DDR5'].map((t, i) => ({
-    nome: t, cor: cor(i ? '--s2' : '--s1'),
-    pontos: [...D.indiceArq.map(l => ({...l, mensal: true})), ...D.indice].filter(l => l.tipo === t && String(l.gb) === gb).map(l => ({
-      x: parseData(l.data), y: +(medida === 'por_gb' ? l.mediana_por_gb : l.mediana),
-      html: `${l.mensal ? 'mês inteiro · ' : ''}${esc(l.n)} produtos · faixa típica ${BRL(+l.p25)} a ${BRL(+l.p75)}<br>${tagFonte(l.fonte)}`}))
+    nome: t, cor: cor(i ? '--s2' : '--s1'), lacuna: 50,
+    pontos: linhas.filter(l => l.tipo === t && String(l.gb) === gb).map(l => ({
+      x: parseData(l.data), y: +(medida === 'por_gb' ? l.mediana_por_gb : l.mediana), fraco: +l.n < 5,
+      rotuloX: l.mensal ? nomeMes(l.data.slice(0, 7)) : null,
+      html: `${esc(l.n)} produtos${+l.n < 5 ? ' (amostra pequena)' : ''}<br>metade custava entre ${BRL(+l.p25)} e ${BRL(+l.p75)}<br>${tagFonte(l.fonte)}`}))
   })).map(s => ({...s, pontos: corte ? s.pontos.filter(p => p.x >= corte) : s.pontos})).filter(s => s.pontos.length);
-  const dias = new Set(D.indice.map(l => l.data)).size + new Set(D.indiceArq.map(l => l.data)).size;
-  grafico($('#br-grafico'), dias >= 2 ? series : [], {
-    fmtY: v => medida === 'por_gb' ? 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + '/GB' : 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}),
-    vazio: dias === 1
-      ? `Uma coleta até agora (${dataBR(parseData(D.indice[0].data))}). A linha aparece a partir da segunda.<br>${series.map(s => `${s.nome}: ${s.pontos[0] ? (medida === 'por_gb' ? BRL(s.pontos[0].y) + '/GB' : BRL(s.pontos[0].y)) : '—'}`).join(' · ')}`
-      : 'O índice brasileiro aparece quando o histórico do Arquivo da Internet for baixado (coleta/historico_arquivo.py) ou depois de dois dias de coleta diária. Os 5 produtos lidos à mão em 30/11 estão na tabela "Produto por produto", mas são poucos para uma mediana honesta.'
+  const inicioDiaria = D.indice.map(l => l.data).sort()[0];
+  const fmt = v => 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + (medida === 'por_gb' ? '/GB' : '');
+  grafico($('#br-grafico'), series.some(s => s.pontos.length > 1) ? series : [], {
+    fmtY: fmt, altura: 320,
+    marcos: inicioDiaria && D.indiceArq.length ? [{x: parseData(inicioDiaria), rotulo: 'leitura diária →'}] : [],
+    vazio: 'Sem pontos suficientes para esse filtro ainda.'
   });
 }
 
@@ -428,8 +503,18 @@ function desenharSpot() {
   if (pts.length === 1) $('#spot-grafico').insertAdjacentHTML('beforeend', '<p class="sub" style="margin-top:8px">Um ponto só por enquanto; a série cresce com o coletor diário.</p>');
   const ult = {};
   for (const l of D.spot) if (!ult[l.item] || l.data >= ult[l.item].data) ult[l.item] = l;
-  $('#spot-tabela').innerHTML = '<tr><th>Item</th><th class="num">Média</th><th class="num">Var.</th><th>Data</th></tr>' +
-    Object.values(ult).sort((a, b) => a.tabela.localeCompare(b.tabela) || a.item.localeCompare(b.item)).map(l => `<tr><td>${esc(l.item)}${l.tabela === 'modulo' ? ' <small>(pente)</small>' : ''}</td><td class="num">${USD(+l.media_usd)}</td><td class="num">${seta(num(l.variacao_pct))}</td><td>${dataBR(parseData(l.data))} ${tagFonte(l.fonte)}</td></tr>`).join('');
+  const todos = Object.values(ult).sort((a, b) => b.tabela.localeCompare(a.tabela) || a.item.localeCompare(b.item));
+  const outro = l => /eTT|DDR3|RDIMM/.test(l.item);
+  const datas = [...new Set(todos.map(l => l.data))].sort();
+  $('#spot-titulo').innerHTML = `Último preço spot · ${dataBR(parseData(datas.at(-1)))} ${tagFonte(todos.at(-1)?.fonte)}`;
+  const linha = l => `<tr class="clicavel ${l.item === item ? 'ativo' : ''}" tabindex="0" data-item="${esc(l.item)}"><td>${esc(l.item)} <small>${l.tabela === 'modulo' ? 'pente' : 'chip'}</small></td><td class="num">${USD(+l.media_usd)}</td><td class="num">${seta(num(l.variacao_pct))}</td></tr>`;
+  const cab = '<tr><th>Item</th><th class="num">Média</th><th class="num">Var. no dia</th></tr>';
+  $('#spot-tabela').innerHTML = cab + todos.filter(l => !outro(l)).map(linha).join('');
+  $('#spot-outros').innerHTML = cab + todos.filter(outro).map(linha).join('');
+  for (const tr of document.querySelectorAll('#spot-tabela tr.clicavel, #spot-outros tr.clicavel')) {
+    const ir = () => { $('#spot-item').value = tr.dataset.item; desenharSpot(); };
+    tr.onclick = ir; tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } };
+  }
   $('#contrato-tabela').innerHTML = '<tr><th>Item</th><th>Período</th><th class="num">Média</th><th class="num">Var.</th></tr>' +
     D.contrato.map(l => `<tr><td>${esc(l.item)}</td><td>${esc(l.periodo)}</td><td class="num">${USD(+l.media_usd)}</td><td class="num">${seta(num(l.variacao_pct))}</td></tr>`).join('');
 }
@@ -455,7 +540,7 @@ function juntarArquivo() {
     const kab = /kabum\.com\.br\/produto\/(\d+)/.exec(l.url);
     const id = kab && D.produtos[kab[1]] ? kab[1] : (kab ? kab[1] : l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, ''));
     (D.arqPorProduto[id] ||= []).push(l);
-    if (!D.produtos[id]) D.produtos[id] = {titulo: l.titulo, tipo: l.tipo, gb: +l.gb, link: l.url, loja: l.loja, visto_primeiro: l.data, soArquivo: true};
+    if (!D.produtos[id]) D.produtos[id] = {titulo: l.titulo.charAt(0).toUpperCase() + l.titulo.slice(1), tipo: l.tipo, gb: +l.gb, link: l.url, loja: l.loja, visto_primeiro: l.data, soArquivo: true};
     const p = D.produtos[id];
     if (l.data < p.visto_primeiro) p.visto_primeiro = l.data;
     if (p.soArquivo && (!p.visto_ultimo || l.data > p.visto_ultimo)) p.visto_ultimo = l.data;
@@ -465,21 +550,41 @@ function leiturasArquivo(id) { return (D.arqPorProduto?.[id] || []).slice().sort
 function historico(id) {
   return D.precos.filter(l => l.id === id).sort((a, b) => a.data.localeCompare(b.data));
 }
+function pontosProduto(id) {
+  const pts = leiturasArquivo(id).map(l => ({x: parseData(l.data), y: +l.preco}));
+  const h = historico(id);
+  for (const l of h) { const v = Math.min(...[l.pix, l.oferta].map(num).filter(Boolean)); if (isFinite(v)) pts.push({x: parseData(l.data), y: v}); }
+  pts.sort((a, b) => a.x - b.x);
+  // O coletor só grava quando o preço muda: até a última leitura, o preço é o mesmo da última mudança.
+  const vu = D.produtos[id]?.visto_ultimo;
+  if (h.length && vu && pts.length && parseData(vu) > pts.at(-1).x) pts.push({x: parseData(vu), y: pts.at(-1).y});
+  return pts;
+}
 function desenharProdutos() {
-  const tipo = $('#p-tipo').value, gb = $('#p-gb').value, busca = $('#p-busca').value.trim().toLowerCase();
+  const tipo = $('#p-tipo').value, gb = $('#p-gb').value, mkt = $('#p-mkt').checked, ordem = $('#p-ordem').value, busca = $('#p-busca').value.trim().toLowerCase();
   const linhas = Object.entries(D.produtos).map(([id, p]) => {
-    const h = historico(id), a = leiturasArquivo(id), u = h.at(-1), pri = h[0];
-    const atual = u ? Math.min(...[u.pix, u.oferta].map(num).filter(Boolean)) : a.length ? +a.at(-1).preco : null;
-    const inicio = a.length ? +a[0].preco : pri ? Math.min(...[pri.pix, pri.oferta].map(num).filter(Boolean)) : null;
-    const desde = a.length ? a[0].data : pri?.data;
-    return {id, ...p, atual, inicio, desde, u: u || (a.length ? {fonte: 'Arquivo', data: a.at(-1).data} : null), var: atual && inicio ? (atual / inicio - 1) * 100 : null};
-  }).filter(p => (!tipo || p.tipo === tipo) && (!gb || String(p.gb) === gb) && (!busca || p.titulo.toLowerCase().includes(busca)))
-    .sort((a, b) => (a.tipo || '').localeCompare(b.tipo || '') || a.gb - b.gb || (a.atual ?? 1e9) - (b.atual ?? 1e9));
-  $('#p-tabela').innerHTML = `<tr><th>Produto</th><th>Tipo</th><th class="num">GB</th><th class="num">Último preço à vista</th><th class="num">R$/GB</th><th class="num">Desde a 1ª leitura</th><th>Fonte</th></tr>` +
-    (linhas.length ? linhas.map(p => `<tr class="clicavel ${p.id === selecionado ? 'ativo' : ''}" tabindex="0" data-id="${esc(p.id)}"><td>${esc(p.titulo)}${p.marketplace ? ' <small>(marketplace)</small>' : ''}${p.loja ? ` <small>(${esc(p.loja)})</small>` : ''}${p.soArquivo && p.u ? ` <small>· último em ${dataBR(parseData(p.u.data))}</small>` : ''}</td><td>${esc(p.tipo)}</td><td class="num">${esc(p.gb)}</td><td class="num">${BRL(p.atual)}</td><td class="num">${p.atual ? BRL(p.atual / p.gb) : '—'}</td><td class="num">${seta(p.var)}${p.desde ? `<br><small>desde ${dataBR(parseData(p.desde))}</small>` : ''}</td><td>${tagFonte(p.u?.fonte)}${leiturasArquivo(p.id).length && !p.soArquivo ? ' ' + tagFonte('Arquivo') : ''}</td></tr>`).join('')
-      : '<tr><td colspan="7">Nenhum produto com esse filtro.</td></tr>');
+    const pts = pontosProduto(id), u = historico(id).at(-1);
+    const ultimo = pts.at(-1), primeiro = pts[0];
+    const quando = u ? (p.visto_ultimo || u.data) : leiturasArquivo(id).at(-1)?.data;
+    return {id, ...p, pts, atual: ultimo?.y ?? null, quando, fonte: u ? u.fonte : (pts.length ? 'Arquivo' : null),
+            var: pts.length > 1 ? (ultimo.y / primeiro.y - 1) * 100 : null, desde: primeiro ? primeiro.x : null};
+  }).filter(p => p.atual != null && (mkt || !p.marketplace) && (!tipo || p.tipo === tipo) && (!gb || String(p.gb) === gb) && (!busca || p.titulo.toLowerCase().includes(busca)));
+  const ord = {recente: (a, b) => (b.quando || '').localeCompare(a.quando || '') || a.atual / a.gb - b.atual / b.gb,
+               gb: (a, b) => a.atual / a.gb - b.atual / b.gb,
+               historico: (a, b) => b.pts.length - a.pts.length || (b.quando || '').localeCompare(a.quando || '')}[ordem];
+  linhas.sort(ord);
+  const vis = linhas.slice(0, limiteProdutos);
+  $('#p-tabela').innerHTML = `<tr><th>Produto</th><th class="num">GB</th><th class="num">Preço à vista</th><th class="num">R$/GB</th><th class="spark-c">Histórico</th><th class="num">Variação</th></tr>` +
+    (vis.length ? vis.map(p => `<tr class="clicavel ${p.id === selecionado ? 'ativo' : ''}" tabindex="0" data-id="${esc(p.id)}">
+      <td>${esc(p.titulo)}<br><small>${esc(p.tipo)} · ${esc(p.loja || 'KaBuM')}${p.marketplace ? ' (marketplace)' : ''} · ${p.quando ? dataBR(parseData(p.quando)) : ''} ${tagFonte(p.fonte)}</small></td>
+      <td class="num">${esc(p.gb)}</td><td class="num">${BRL(p.atual)}</td><td class="num">${BRL(p.atual / p.gb)}<small>/GB</small></td>
+      <td class="spark-c">${spark(p.pts, cor(p.tipo === 'DDR5' ? '--s2' : '--s1'))}</td>
+      <td class="num">${p.var != null ? seta(p.var) + `<br><small>desde ${p.desde.toLocaleDateString('pt-BR', {month: 'short', year: '2-digit', timeZone: 'UTC'})}</small>` : '<small>1ª leitura</small>'}</td></tr>`).join('')
+      : '<tr><td colspan="6">Nenhum produto com esse filtro.</td></tr>');
+  $('#p-mais').innerHTML = linhas.length > limiteProdutos ? `<button type="button">Mostrar mais (${linhas.length - limiteProdutos} restantes)</button>` : `<p class="nota">${linhas.length} produtos.</p>`;
+  const mais = $('#p-mais button'); if (mais) mais.onclick = () => { limiteProdutos += 30; desenharProdutos(); };
   for (const tr of $('#p-tabela').querySelectorAll('tr.clicavel')) {
-    const abrir = () => { selecionado = tr.dataset.id; desenharProdutos(); };
+    const abrir = () => { selecionado = selecionado === tr.dataset.id ? null : tr.dataset.id; desenharProdutos(); if (selecionado) $('#p-detalhe').scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
     tr.onclick = abrir; tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } };
   }
   desenharDetalhe();
@@ -491,13 +596,15 @@ function desenharDetalhe() {
   const ate = parseData(p.visto_ultimo || h.at(-1)?.data);
   const mk = campo => {
     const pts = h.filter(l => num(l[campo])).map(l => ({x: parseData(l.data), y: num(l[campo]), html: tagFonte(l.fonte)}));
-    if (pts.length && ate > pts.at(-1).x) pts.push({...pts.at(-1), x: ate, html: 'mesmo preço até a última coleta'});
+    if (pts.length && ate > pts.at(-1).x) pts.push({...pts.at(-1), x: ate, html: 'mesmo preço até a última leitura'});
     return pts;
   };
-  const arq = leiturasArquivo(selecionado).map(l => ({x: parseData(l.data), y: +l.preco, html: `${tagFonte('Arquivo')} <a href="${esc(l.copia)}">cópia de ${dataBR(parseData(l.data))}</a>`}));
-  const series = [{nome: 'Arquivo da Internet', cor: cor('--s3'), pontos: arq}, {nome: 'PIX', cor: cor('--s1'), degrau: true, pontos: mk('pix')}, {nome: 'Oferta', cor: cor('--s2'), degrau: true, pontos: mk('oferta')}].filter(s => s.pontos.length);
-  alvo.innerHTML = `<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--linha)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3 style="margin:0 0 6px;font-size:1rem">${esc(p.titulo)}</h3><button type="button" id="fechar" class="tema" style="position:static;flex:none">fechar</button></div><div class="g"></div><p class="sub" style="margin:6px 0 0"><a href="${esc(p.link)}" target="_blank" rel="noopener">Ver na ${esc(p.loja || 'KaBuM')}</a> · visto pela primeira vez em ${dataBR(parseData(p.visto_primeiro))}</p></div>`;
-  grafico(alvo.querySelector('.g'), series, {fmtY: v => 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}), altura: 200});
+  const arq = leiturasArquivo(selecionado).map(l => ({x: parseData(l.data), y: +l.preco, html: `${tagFonte('Arquivo')} ${esc(l.loja)} · <a href="${esc(l.copia)}" target="_blank" rel="noopener">ver cópia</a>`}));
+  const series = [{nome: 'Cópias arquivadas', cor: cor('--s3'), pontos: arq}, {nome: 'PIX (leitura diária)', cor: cor('--s1'), degrau: true, pontos: mk('pix')}, {nome: 'Oferta', cor: cor('--s2'), degrau: true, pontos: mk('oferta')}].filter(s => s.pontos.length);
+  alvo.innerHTML = `<div class="detalhe"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(p.titulo)}</h3><button type="button" id="fechar" class="tema" style="position:static;flex:none">fechar ✕</button></div>
+    <div class="g"></div>
+    <p class="nota"><a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir na ${esc(p.loja || 'KaBuM')}</a> · primeira leitura em ${dataBR(parseData(p.visto_primeiro))}${arq.length ? ` · ${arq.length} cópia(s) arquivada(s): passe o mouse nos pontos para o link de cada uma` : ''}</p></div>`;
+  grafico(alvo.querySelector('.g'), series, {fmtY: v => 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}), altura: 220});
   $('#fechar').onclick = () => { selecionado = null; desenharProdutos(); };
 }
 
