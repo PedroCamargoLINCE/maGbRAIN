@@ -222,7 +222,7 @@ td.spark-c svg{display:block;width:96px;height:26px}
   <div class="cartao">
     <dl class="fontes">
       <dt><span class="tag arquivo">arquivo</span> Arquivo da Internet, últimos dois anos</dt>
-      <dd>As lojas não mostram histórico, mas o Arquivo da Internet (web.archive.org) guarda cópias antigas das páginas de produto. O monitor procura as páginas de memória da KaBuM, Pichau e Terabyte arquivadas nos últimos dois anos, abre até uma cópia por mês de cada uma e lê o preço que a página mostrava naquele dia. O ponto do mês usa a última leitura de cada produto e só aparece com pelo menos 3 produtos. Limites: o Arquivo guarda o que alguém pediu para guardar, então a amostra muda de mês a mês e favorece produtos populares. Cada leitura tem o link da cópia, para conferir.</dd>
+      <dd>As lojas não mostram histórico, mas o Arquivo da Internet (web.archive.org) guarda cópias antigas das páginas de produto. O monitor procura as páginas de memória da KaBuM, Pichau e Terabyte arquivadas nos últimos dois anos, abre até uma cópia por mês de cada uma e lê o preço que a página mostrava naquele dia. O ponto do mês usa a última leitura de cada produto e só aparece com pelo menos 3 produtos. Cópias em que o produto estava sem estoque ficam fora, porque a loja costuma deixar o preço antigo na página, e PCs montados e kits com placa-mãe também. Limites: o Arquivo guarda o que alguém pediu para guardar, então a amostra muda de mês a mês e favorece produtos populares. Cada leitura tem o link da cópia, para conferir.</dd>
       <dt><span class="tag coletor">coletor</span> KaBuM e TrendForce, todo dia</dt>
       <dd>Todo dia às 7h, o monitor lê o catálogo público de memória da KaBuM (preço no PIX, de oferta e cheio de cada produto) e a página de preço spot da TrendForce. Memórias de notebook, servidor e DDR3 ficam de fora; anúncios de marketplace aparecem na lista, mas não entram na mediana.</dd>
       <dt><span class="tag manual">lido à mão</span> 30/11/2026</dt>
@@ -551,7 +551,7 @@ function historico(id) {
   return D.precos.filter(l => l.id === id).sort((a, b) => a.data.localeCompare(b.data));
 }
 function pontosProduto(id) {
-  const pts = leiturasArquivo(id).map(l => ({x: parseData(l.data), y: +l.preco}));
+  const pts = leiturasArquivo(id).filter(l => l.disponivel !== '0').map(l => ({x: parseData(l.data), y: +l.preco}));
   const h = historico(id);
   for (const l of h) { const v = Math.min(...[l.pix, l.oferta].map(num).filter(Boolean)); if (isFinite(v)) pts.push({x: parseData(l.data), y: v}); }
   pts.sort((a, b) => a.x - b.x);
@@ -599,11 +599,12 @@ function desenharDetalhe() {
     if (pts.length && ate > pts.at(-1).x) pts.push({...pts.at(-1), x: ate, html: 'mesmo preço até a última leitura'});
     return pts;
   };
-  const arq = leiturasArquivo(selecionado).map(l => ({x: parseData(l.data), y: +l.preco, html: `${tagFonte('Arquivo')} ${esc(l.loja)} · <a href="${esc(l.copia)}" target="_blank" rel="noopener">ver cópia</a>`}));
-  const series = [{nome: 'Cópias arquivadas', cor: cor('--s3'), pontos: arq}, {nome: 'PIX (leitura diária)', cor: cor('--s1'), degrau: true, pontos: mk('pix')}, {nome: 'Oferta', cor: cor('--s2'), degrau: true, pontos: mk('oferta')}].filter(s => s.pontos.length);
+  const ponto = l => ({x: parseData(l.data), y: +l.preco, html: `${tagFonte('Arquivo')} ${esc(l.loja)}${l.disponivel === '0' ? ' · sem estoque' : ''} · <a href="${esc(l.copia)}" target="_blank" rel="noopener">ver cópia</a>`});
+  const todasArq = leiturasArquivo(selecionado), arq = todasArq.filter(l => l.disponivel !== '0').map(ponto), semEstoque = todasArq.filter(l => l.disponivel === '0').map(ponto);
+  const series = [{nome: 'Cópias arquivadas', cor: cor('--s3'), pontos: arq}, {nome: 'Sem estoque (preço antigo da página)', cor: cor('--tinta-2'), tracejado: true, pontos: semEstoque}, {nome: 'PIX (leitura diária)', cor: cor('--s1'), degrau: true, pontos: mk('pix')}, {nome: 'Oferta', cor: cor('--s2'), degrau: true, pontos: mk('oferta')}].filter(s => s.pontos.length);
   alvo.innerHTML = `<div class="detalhe"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(p.titulo)}</h3><button type="button" id="fechar" class="tema" style="position:static;flex:none">fechar ✕</button></div>
     <div class="g"></div>
-    <p class="nota"><a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir na ${esc(p.loja || 'KaBuM')}</a> · primeira leitura em ${dataBR(parseData(p.visto_primeiro))}${arq.length ? ` · ${arq.length} cópia(s) arquivada(s): passe o mouse nos pontos para o link de cada uma` : ''}</p></div>`;
+    <p class="nota"><a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir na ${esc(p.loja || 'KaBuM')}</a> · primeira leitura em ${dataBR(parseData(p.visto_primeiro))}${todasArq.length ? ` · ${todasArq.length} cópia(s) arquivada(s): passe o mouse nos pontos para o link de cada uma` : ''}</p></div>`;
   grafico(alvo.querySelector('.g'), series, {fmtY: v => 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}), altura: 220});
   $('#fechar').onclick = () => { selecionado = null; desenharProdutos(); };
 }
