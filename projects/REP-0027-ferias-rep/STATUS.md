@@ -16,7 +16,7 @@
 PR deste protótipo.
 
 ## Próxima contribuição disponível
-1. Depois do merge, abrir `https://pedrocamargolince.github.io/maGbRAIN/ferias-rep/` e preencher `site: ferias-rep/` no IDEA.md.
+1. Depois do merge, conferir que `https://pedrocamargolince.github.io/maGbRAIN/ferias-rep/` abre (o campo `site` já aponta para lá).
 2. Criar a planilha da rep, conectar e mandar o link no grupo; anotar aqui qualquer passo do Google que tenha mudado.
 3. Ideias para depois: lembrete de quem ainda não marcou, campo de observação por dia ("chego à noite"), exportar para imagem e mandar no grupo.
 

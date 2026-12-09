@@ -3,7 +3,7 @@ id: REP-0027
 title: "Férias da rep: quem fica em casa"
 status: building
 owner: PedroCamargoLINCE
-site: ""
+site: ferias-rep/
 ---
 
 # Férias da rep: quem fica em casa
@@ -25,4 +25,4 @@ Sugestões, não decisões humanas:
 - Além de "em casa", marcar "talvez" e "fora", e destacar os dias em que ninguém fica (bom para combinar quem cuida da casa, das plantas ou de um bicho).
 
 ## Próxima contribuição (opcional)
-Protótipo em [projects/REP-0027-ferias-rep](../../projects/REP-0027-ferias-rep/README.md). Pendente: depois do merge, conferir a página em `ferias-rep/` do mapa e preencher o campo `site`; alguém da rep cria a planilha (passo a passo na aba "Planilha" do site) e manda o link no grupo.
+Protótipo em [projects/REP-0027-ferias-rep](../../projects/REP-0027-ferias-rep/README.md). Publicado em `ferias-rep/` no site do maGbRAIN (atalho no cartão da ideia). Pendente: alguém da rep cria a planilha (passo a passo na aba "Planilha" do site) e manda o link no grupo.
