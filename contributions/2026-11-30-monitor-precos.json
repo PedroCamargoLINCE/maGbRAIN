@@ -1,0 +1,31 @@
+{
+  "id": "2026-11-30-monitor-precos",
+  "date": "2026-11-30",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Registro da ideia de um monitor de preços de peças de PC e primeiro protótipo: dashboard de preço da memória RAM com coleta diária da KaBuM e do spot da TrendForce, mais pontos citados pela imprensa, todos com fonte.",
+  "types": [
+    "ideation",
+    "research",
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Proponente pediu o registro e o protótipo numa sessão com Claude Code em 30/11/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Proposta REP-0026",
+      "path": "ideas/REP-0026-monitor-precos/IDEA.md"
+    },
+    {
+      "label": "Protótipo e passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-11-30-prototipo.md"
+    }
+  ]
+}
