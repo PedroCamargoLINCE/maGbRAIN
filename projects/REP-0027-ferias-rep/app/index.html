@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias da rep · quem fica em casa</title>
+<meta name="description" content="Planilha interativa para os moradores da rep marcarem os dias em que ficam em casa durante as férias.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>
+:root{
+  --bg:#fff8ee; --card:#ffffff; --ink:#24303f; --muted:#6b7686; --line:#eadfce;
+  --accent:#ff6b4a; --accent-ink:#fff; --sea:#1f8a8a;
+  --casa:#2fb36d; --casa-bg:#c9f0d8; --talvez:#f2a516; --talvez-bg:#ffe9b0; --fora:#8b95a5; --fora-bg:#e4e8ee;
+  --vazio:#fbf6ee; --alerta:#e5484d; --alerta-bg:#ffe1e1;
+  --radius:16px; --shadow:0 2px 0 rgba(36,48,63,.06),0 8px 24px rgba(36,48,63,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141a22;--card:#1d2530;--ink:#eef2f7;--muted:#9aa6b6;--line:#2e3846;--casa-bg:#1f4d36;--talvez-bg:#59441a;--fora-bg:#323b48;--vazio:#18202a;--alerta-bg:#5a2326;--shadow:0 8px 24px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffd7a8 0%,#ffe9c9 55%,var(--bg) 100%)}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(180deg,#3a2a3f 0%,#26222f 60%,var(--bg) 100%)}}
+.hero .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:26px 16px 34px;max-width:1180px;margin:0 auto;position:relative}
+.sol{position:absolute;right:8%;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#ffcf4a 0 45%,rgba(255,207,74,.35) 46% 60%,transparent 61%)}
+.ondas{position:absolute;left:0;bottom:-1px;width:100%;height:26px;fill:var(--bg)}
+.logo{font-size:52px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.1))}
+h1{margin:0;font-size:clamp(26px,4.5vw,38px);letter-spacing:-.02em}
+.viagem{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+.trilho{position:relative;width:min(300px,50vw);height:10px;border-radius:999px;background:rgba(255,255,255,.65);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.trilho b{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#ff9b5e,var(--accent))}
+.trilho i{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:18px}
+.sync{margin-left:auto;position:relative;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;box-shadow:var(--shadow)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--fora)}
+.sync.ok .dot{background:var(--casa)} .sync.busy .dot{background:var(--talvez);animation:pulse 1s infinite} .sync.err .dot{background:var(--alerta)} .sync.local .dot{background:var(--sea)}
+@keyframes pulse{50%{opacity:.3}}
+nav.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1180px;margin:0 auto;display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+nav.tabs button{border:0;background:transparent;padding:10px 16px;border-radius:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav.tabs button:not([aria-selected=true]):hover{background:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:#e3f4f4;color:#134e4e;margin-bottom:16px;border:1px solid #bfe3e3}
+@media (prefers-color-scheme:dark){.banner{background:#173537;color:#cdeeee;border-color:#24504f}}
+.banner button{margin-left:auto}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.small{padding:6px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+h2{font-size:20px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:14px 16px;display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:inherit}
+button.stat:hover{transform:translateY(-1px)}
+.stat .ic{font-size:34px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--bg);flex:none}
+.stat .v{display:block;font-size:30px;font-weight:800;line-height:1.05}
+.stat .v small{font-size:16px;color:var(--muted);font-weight:700}
+.stat .k{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.stat.alert .ic{background:var(--alerta-bg)} .stat.alert .v{color:var(--alerta)}
+.stat.okk .ic{background:var(--casa-bg)}
+.mini-av{display:flex;margin-top:6px}
+.mini-av .av{width:22px;height:22px;font-size:12px;margin:0 0 0 -5px;border:2px solid var(--card)}
+.mini-av .av:first-child{margin-left:0}
+.mini-av .mais{font-size:12px;font-weight:700;color:var(--muted);margin-left:4px;align-self:center}
+.faltam{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)} .faltam .mini-av .av{filter:grayscale(.6);opacity:.75}
+.titulo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+.titulo h2{margin:0}
+.escala{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700}
+.escala span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center}
+.escala em{font-style:normal;color:var(--muted);margin-left:6px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:22px;height:14px;border-radius:5px;display:inline-block}
+.linha{display:inline-block;width:18px;height:2px;background:var(--fora);margin-left:-4px}
+/* mapa da casa */
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.mes-mapa h3{margin:0 0 6px;font-size:16px}
+.dm{aspect-ratio:1/1;border:0;border-radius:9px;padding:0;position:relative;display:grid;place-items:center;font-weight:800;transition:transform .08s}
+.dm:hover{transform:scale(1.1);z-index:2}
+.dm.off{visibility:hidden}
+.dm .n{position:absolute;left:4px;top:2px;font-size:9px;font-weight:700;opacity:.75}
+.dm .q{font-size:15px}
+.dm .tz{position:absolute;bottom:0;left:0;right:0;font-size:12px;line-height:9px;color:var(--talvez);letter-spacing:-1px}
+.dm.zero{outline:1.5px dashed var(--alerta);outline-offset:-1.5px}
+.dm.hoje{box-shadow:0 0 0 3px var(--accent)}
+.dm.sel{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08);z-index:1}
+.det{display:flex;gap:16px;align-items:stretch;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.det-dia{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 16px;font-weight:700;line-height:1.1;text-transform:uppercase;font-size:13px}
+.det-n{font-size:40px;font-weight:800}
+.det .grupos{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.grupo{border-radius:14px;padding:10px 12px;background:var(--vazio);border:1px solid var(--line)}
+.grupo b{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.grupo b span{background:var(--card);border-radius:999px;padding:0 8px}
+.grupo.casa{background:var(--casa-bg);border-color:transparent} .grupo.talvez{background:var(--talvez-bg);border-color:transparent} .grupo.fora{background:var(--fora-bg);border-color:transparent}
+.rostos{display:flex;flex-wrap:wrap;gap:8px}
+.rosto{display:flex;flex-direction:column;align-items:center;width:52px;text-align:center}
+.rosto small{font-size:11px;font-weight:600;line-height:1.1;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52px}
+.av.g{width:40px;height:40px;font-size:22px;margin:0;box-shadow:0 2px 0 rgba(0,0,0,.1)}
+.nada{color:var(--muted)}
+.vazias{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.vazias span{background:var(--alerta-bg);color:var(--alerta);font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
+/* Linha do tempo */
+.tl-wrap{overflow-x:auto;border-radius:12px;-webkit-overflow-scrolling:touch}
+table.tl{border-collapse:separate;border-spacing:0;font-size:12px}
+table.tl th,table.tl td{padding:0;text-align:center}
+table.tl .name{position:sticky;left:0;z-index:3;background:var(--card);text-align:left;padding:0 10px 0 0;min-width:130px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700}
+table.tl .mes th{font-size:13px;font-weight:800;text-align:left;padding:4px 0 2px;text-transform:capitalize}
+table.tl .mes th span{position:sticky;left:136px;padding:0 6px}
+@media (max-width:820px){table.tl .mes th span{left:116px}}
+table.tl .dia th{width:24px;min-width:24px;font-weight:700;color:var(--muted);padding:2px 0 6px;cursor:pointer;line-height:1.15}
+table.tl .dia th small{display:block;font-size:9px;font-weight:600;text-transform:uppercase;opacity:.7}
+table.tl .dia th.fds{color:var(--sea)}
+table.tl tbody td.c{height:34px;cursor:pointer}
+table.tl tbody td.c i{display:flex;align-items:center;justify-content:flex-start;height:22px;font-style:normal;font-size:12px}
+td.c.fora i{height:22px;background:linear-gradient(var(--fora),var(--fora)) center/100% 2px no-repeat}
+td.c.v i{background:linear-gradient(90deg,var(--line) 50%,transparent 50%) center/6px 1px repeat-x}
+td.c.ri i{border-top-left-radius:11px;border-bottom-left-radius:11px;margin-left:2px}
+td.c.rf i{border-top-right-radius:11px;border-bottom-right-radius:11px;margin-right:2px}
+.ini{border-left:2px solid var(--line)}
+.hoje{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent)}
+.sel{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:15px;margin-right:8px;vertical-align:middle;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.empty{text-align:center;padding:40px 16px}
+.empty .big{font-size:56px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:15px;margin-right:10px;flex:none}
+.passo h2{display:flex;align-items:center;margin-bottom:12px}
+.toolbar .num{margin-right:0}
+.dica{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px;font-weight:700;font-size:14px;color:var(--muted)}
+.dica .num{margin:0}
+.demo{position:relative;display:inline-flex;gap:3px;padding:4px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.demo i{width:18px;height:18px;border-radius:5px;background:var(--vazio);border:1px solid var(--line)}
+.demo i.on{background:var(--casa);border-color:var(--casa);animation:pinta 2.4s infinite}
+.demo i.on:nth-child(3){animation-delay:.2s}.demo i.on:nth-child(4){animation-delay:.4s}
+@keyframes pinta{0%,15%{background:var(--vazio);border-color:var(--line)}30%,85%{background:var(--casa);border-color:var(--casa)}100%{background:var(--vazio)}}
+.dedo{position:absolute;bottom:-12px;font-size:16px;animation:anda 2.4s infinite}
+@keyframes anda{0%,15%{left:22px}50%,100%{left:68px}}
+.sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+.d-ex{position:relative;width:24px;height:24px;border-radius:7px;background:var(--vazio);border:1px solid var(--line)}
+.d-ex .o{position:absolute;right:-6px;top:-7px;font-size:10px;line-height:15px;min-width:15px;padding:0 3px;border-radius:999px;background:var(--casa);color:#fff;border:2px solid var(--card);text-align:center}
+@media (hover:none){.so-pc{display:none}}
+/* Minhas datas */
+.quem{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.quem button{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600}
+.quem button .av{margin:0}
+.quem button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:58px;z-index:10;background:var(--card);padding:10px;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px}
+.pincel{display:flex;gap:6px;flex-wrap:wrap}
+.pincel button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.pincel button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%,transparent)}
+.pincel .casa[aria-pressed=true]{background:var(--casa-bg)} .pincel .talvez[aria-pressed=true]{background:var(--talvez-bg)} .pincel .fora[aria-pressed=true]{background:var(--fora-bg)}
+.toolbar .resumo{margin-left:auto;font-size:14px;color:var(--muted)}
+.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.mesc h3{margin:0 0 8px;text-transform:capitalize;font-size:17px}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:11px;color:var(--muted);text-align:center;font-weight:700;margin-bottom:4px;text-transform:uppercase}
+.grade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;user-select:none;-webkit-user-select:none}
+.d{aspect-ratio:1/1;border-radius:10px;border:1px solid var(--line);background:var(--vazio);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-weight:700;padding:0;transition:transform .06s}
+.d:hover{transform:scale(1.06)}
+.d.off{visibility:hidden}
+.d .n{font-size:15px}
+.d .e{font-size:13px;line-height:1;min-height:13px}
+.d .o{position:absolute;right:-5px;top:-6px;font-size:10px;line-height:16px;min-width:16px;padding:0 3px;border-radius:999px;background:var(--casa);color:#fff;font-weight:700;border:2px solid var(--card)}
+.d .o:empty{display:none}
+.d.casa{background:var(--casa);border-color:var(--casa);color:#fff}
+.d.casa .o{background:var(--sea)}
+.d.talvez{background:repeating-linear-gradient(45deg,var(--talvez-bg) 0 6px,color-mix(in srgb,var(--talvez) 45%,var(--talvez-bg)) 6px 12px);border-color:var(--talvez)}
+.d.fora{background:var(--fora-bg);color:var(--muted)}
+.d.hoje{outline:3px solid var(--accent);outline-offset:1px}
+.intervalo{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:18px}
+.intervalo label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);font-weight:600;gap:4px}
+input[type=date],input[type=text],input[type=url]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+/* Moradores */
+.pessoas{display:grid;gap:10px}
+.pessoa{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.pessoa .av{width:38px;height:38px;font-size:22px;margin:0}
+.pessoa .nm{font-weight:700;font-size:17px;flex:1;min-width:120px}
+.pessoa .mini{font-size:13px;color:var(--muted)}
+.form-p{display:grid;gap:12px;margin-top:6px}
+.opcoes{display:flex;flex-wrap:wrap;gap:6px}
+.opcoes button{border:2px solid transparent;background:var(--bg);border-radius:10px;width:40px;height:40px;font-size:20px;padding:0}
+.opcoes button[aria-pressed=true]{border-color:var(--ink)}
+.opcoes.cores button{border-radius:50%;width:32px;height:32px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}.toolbar{top:54px;padding:8px;gap:6px}.toolbar .resumo{margin-left:0;width:100%;font-size:13px}.toolbar .resumo .av{width:20px;height:20px;font-size:12px;margin-right:4px}
+  .pincel{gap:4px;width:100%}.pincel button{flex:1;padding:6px 4px;font-size:13px;justify-content:center;gap:3px;white-space:nowrap}
+  table.tl .name{min-width:112px;max-width:120px;padding:0 6px;font-size:13px}.av{margin-right:5px}
+  .meses{grid-template-columns:1fr}.wrap{padding:12px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px;gap:8px;flex-direction:column;align-items:flex-start}.stat .ic{width:40px;height:40px;font-size:24px;border-radius:12px}.stat .v{font-size:24px}
+  .det{flex-direction:column}.det-dia{align-self:flex-start;padding:8px 14px}.det-n{font-size:30px}
+  .escala span{width:18px;height:18px}.sol{right:-60px;width:150px;height:150px}
+  .hero .top{padding:16px 14px 28px;gap:8px 12px}.logo{font-size:38px}.hero .top>div:nth-child(2){flex:1}
+  .sync{margin-left:0;padding:4px 10px;font-size:12px}
+  nav.tabs .in{padding:6px 10px;gap:2px}nav.tabs button{padding:8px 10px;font-size:14px}
+  .toolbar .num{display:none}}
+ol.passos{padding-left:22px;margin:8px 0}
+ol.passos li{margin:6px 0}
+code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px}
+.linkbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.linkbox input{flex:1;min-width:220px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;transition:transform .25s;z-index:50;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 16px 40px}
+footer a{color:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="sol" aria-hidden="true"></div>
+  <div class="top">
+    <div class="logo" aria-hidden="true">🏠</div>
+    <div>
+      <h1>Férias da rep</h1>
+      <div class="viagem" id="viagem" aria-label="Período das férias"></div>
+    </div>
+    <div class="sync" id="sync" role="status"><span class="dot"></span><span id="sync-txt">Carregando…</span></div>
+  </div>
+  <svg class="ondas" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C150 0 300 40 450 22 S750 0 900 22 S1100 40 1200 20 V40 H0Z"/></svg>
+</header>
+<nav class="tabs" aria-label="Abas">
+  <div class="in" role="tablist">
+    <button role="tab" data-tab="geral" aria-selected="true">📅 Visão geral</button>
+    <button role="tab" data-tab="minhas" aria-selected="false">✍️ Minhas datas</button>
+    <button role="tab" data-tab="moradores" aria-selected="false">👥 Moradores</button>
+    <button role="tab" data-tab="planilha" aria-selected="false">🔗 Planilha</button>
+  </div>
+</nav>
+<main class="wrap">
+  <div id="banner-local" class="banner" hidden>
+    <span>💡</span>
+    <span><b>Modo teste:</b> o que você marcar fica só neste aparelho. Para a rep inteira usar junto, conecte uma planilha do Google (leva uns 3 minutos).</span>
+    <button class="btn small" data-go="planilha">Conectar</button>
+  </div>
+  <section id="tab-geral" role="tabpanel"></section>
+  <section id="tab-minhas" role="tabpanel" hidden></section>
+  <section id="tab-moradores" role="tabpanel" hidden></section>
+  <section id="tab-planilha" role="tabpanel" hidden></section>
+</main>
+<footer>Ideia <a href="https://github.com/PedroCamargoLINCE/maGbRAIN/tree/main/ideas/REP-0027-ferias-rep">REP-0027</a> do maGbRAIN · os dados ficam na planilha de vocês, não neste site.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+// ---------- utilidades ----------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEM = ['dom','seg','ter','qua','qui','sex','sáb'];
+const STATUS = {
+  casa:   {emoji:'🏠', nome:'Em casa', curto:'em casa'},
+  talvez: {emoji:'🤔', nome:'Talvez',  curto:'talvez'},
+  fora:   {emoji:'✈️', nome:'Fora',    curto:'fora'},
+};
+const CORES = ['#ff6b4a','#1f8a8a','#7b61ff','#e0a100','#2fb36d','#e5487f','#3b82f6','#a0522d','#0ea5a5','#8b5cf6','#ef4444','#64748b'];
+const EMOJIS = ['😎','🐢','🦊','🐼','🐙','🦄','🍉','🌵','🎸','⚽','🐱','🐶','🌻','🍕','🚲','🎮','📚','🏄','🦜','☕'];
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
+const iso = d => d.toISOString().slice(0,10);
+const add = (s, n) => iso(new Date(parse(s).getTime() + n*864e5));
+const hojeIso = (() => { const n = new Date(); return iso(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))); })();
+function intervalo(a, b) { const out = []; if (!a || !b || a > b) return out; for (let s = a; s <= b && out.length < 400; s = add(s,1)) out.push(s); return out; }
+const dia = s => parse(s).getUTCDate();
+const semana = s => parse(s).getUTCDay();
+const mesIdx = s => parse(s).getUTCMonth();
+function longo(s) { return `${SEM[semana(s)]}, ${dia(s)} de ${MESES[mesIdx(s)]}`; }
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function curto(s) { return `${dia(s)}/${String(mesIdx(s)+1).padStart(2,'0')}`; }
+function faixas(lista) { // agrupa dias seguidos: ["1/12–3/12", ...]
+  const out = []; let ini = null, ant = null;
+  for (const s of lista) {
+    if (ant && add(ant,1) === s) { ant = s; continue; }
+    if (ini) out.push([ini, ant]);
+    ini = ant = s;
+  }
+  if (ini) out.push([ini, ant]);
+  return out.map(([a,b]) => a === b ? curto(a) : `${curto(a)} a ${curto(b)}`);
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+const novoId = () => 'p' + Math.random().toString(36).slice(2, 9);
+function avatar(p, extra = '') { return `<span class="av ${extra}" style="background:${esc(corSegura(p.cor))}">${esc(p.emoji || '🙂')}</span>`; }
+function corSegura(c) { return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#999'; }
+
+// ---------- estado e regras ----------
+const PADRAO = { inicio: '2026-12-01', fim: '2027-03-01' };
+let state = { settings: {...PADRAO}, people: [], marks: {} };
+function aplicar(st, op) {
+  if (op.op === 'lote') { op.ops.forEach(o => aplicar(st, o)); return; }
+  if (op.op === 'periodo') { st.settings = { inicio: op.inicio, fim: op.fim }; return; }
+  if (op.op === 'pessoa') {
+    const p = { id: op.id, nome: op.pessoa.nome, cor: op.pessoa.cor, emoji: op.pessoa.emoji };
+    const i = st.people.findIndex(x => x.id === op.id);
+    if (i >= 0) st.people[i] = p; else st.people.push(p);
+    st.marks[op.id] = st.marks[op.id] || {};
+  } else if (op.op === 'remover') {
+    st.people = st.people.filter(x => x.id !== op.id); delete st.marks[op.id];
+  } else if (op.op === 'dias') {
+    if (!st.people.some(x => x.id === op.id)) return;
+    const m = st.marks[op.id] = st.marks[op.id] || {};
+    for (const [d, v] of Object.entries(op.dias)) { if (STATUS[v]) m[d] = v; else delete m[d]; }
+  }
+}
+const diasPeriodo = () => intervalo(state.settings.inicio, state.settings.fim);
+const st = (pid, d) => (state.marks[pid] || {})[d] || '';
+function quemNoDia(d) {
+  const g = { casa: [], talvez: [], fora: [], '': [] };
+  for (const p of state.people) g[st(p.id, d)].push(p);
+  return g;
+}
+
+// ---------- armazenamento ----------
+const LS = { url: 'ferias-rep:planilha', local: 'ferias-rep:local', eu: 'ferias-rep:eu' };
+const store = {
+  url: null,
+  get modo() { return this.url ? 'planilha' : 'local'; },
+  async carregar() {
+    if (!this.url) {
+      try { const s = JSON.parse(localStorage.getItem(LS.local)); if (s && s.people) return s; } catch {}
+      return { settings: {...PADRAO}, people: [], marks: {} };
+    }
+    const r = await fetch(this.url + (this.url.includes('?') ? '&' : '?') + 't=' + Date.now(), { redirect: 'follow' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (j.erro) throw new Error(j.erro);
+    return j;
+  },
+  async enviar(ops) {
+    if (!this.url) { localStorage.setItem(LS.local, JSON.stringify(state)); return null; }
+    const r = await fetch(this.url, { method: 'POST', body: JSON.stringify({ op: 'lote', ops }), redirect: 'follow' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (j.erro) throw new Error(j.erro);
+    return j;
+  }
+};
+function normalizar(j) {
+  return {
+    settings: { inicio: j.settings?.inicio || PADRAO.inicio, fim: j.settings?.fim || PADRAO.fim },
+    people: (j.people || []).map(p => ({ id: String(p.id), nome: String(p.nome || 'Sem nome'), cor: p.cor, emoji: p.emoji })),
+    marks: j.marks || {},
+    planilhaUrl: typeof j.planilhaUrl === 'string' && j.planilhaUrl.startsWith('https://docs.google.com/') ? j.planilhaUrl : null,
+  };
+}
+
+// fila de alterações: a tela muda na hora e a planilha recebe em lote
+let fila = [], enviando = false, timer = null, falhou = false;
+function mudar(op, imediato = false) {
+  if (op.op === 'lote') { op.ops.forEach(o => mudar(o, imediato)); return; }
+  aplicar(state, op);
+  // junta várias marcações seguidas da mesma pessoa num só envio
+  const ult = fila[fila.length - 1];
+  if (op.op === 'dias' && ult && ult.op === 'dias' && ult.id === op.id) Object.assign(ult.dias, op.dias);
+  else fila.push(JSON.parse(JSON.stringify(op)));
+  render();
+  clearTimeout(timer);
+  timer = setTimeout(descarregar, imediato ? 0 : 900);
+  sync();
+}
+async function descarregar() {
+  if (enviando || !fila.length) return;
+  enviando = true; sync();
+  const lote = fila; fila = [];
+  try {
+    const j = await store.enviar(lote);
+    falhou = false;
+    if (j) { state = normalizar(j); fila.forEach(o => aplicar(state, o)); }
+    render();
+  } catch (e) {
+    console.warn(e);
+    fila = lote.concat(fila); falhou = true;
+    setTimeout(descarregar, 8000);
+  } finally { enviando = false; sync(); if (fila.length && !falhou) descarregar(); }
+}
+async function recarregar(silencioso) {
+  if (enviando || fila.length || pintando) return;
+  try {
+    const j = await store.carregar();
+    if (enviando || fila.length || pintando) return;
+    state = normalizar(j); falhou = false; render();
+  } catch (e) { console.warn(e); falhou = true; if (!silencioso) toast('Não consegui ler a planilha. Confira o link na aba Planilha.'); }
+  sync();
+}
+function sync() {
+  const el = $('#sync'), tx = $('#sync-txt');
+  el.className = 'sync';
+  if (falhou) { el.classList.add('err'); tx.textContent = fila.length ? 'Sem conexão · tentando de novo' : 'Sem conexão'; }
+  else if (enviando || fila.length) { el.classList.add('busy'); tx.textContent = 'Salvando…'; }
+  else if (store.modo === 'local') { el.classList.add('local'); tx.textContent = 'Modo teste · só neste aparelho'; }
+  else { el.classList.add('ok'); tx.textContent = 'Salvo na planilha da rep'; }
+  $('#banner-local').hidden = store.modo !== 'local' || aba === 'planilha';
+}
+
+// ---------- abas ----------
+let aba = 'geral';
+function irPara(t) {
+  aba = t;
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('[role=tabpanel]').forEach(s => s.hidden = s.id !== 'tab-' + t);
+  render(); sync(); window.scrollTo({ top: 0 });
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-go]');
+  if (t) irPara(t.dataset.tab || t.dataset.go);
+});
+
+function render() {
+  const { inicio, fim } = state.settings;
+  const total = diasPeriodo().length, passou = Math.max(0, Math.min(total, intervalo(inicio, hojeIso).length));
+  const pct = total ? passou / total * 100 : 0;
+  $('#viagem').innerHTML = `<span>🌴 ${curto(inicio)}</span><span class="trilho" title="${passou ? `Dia ${passou} de ${total} das férias` : 'As férias ainda não começaram'}"><b style="width:${pct}%"></b><i style="left:${pct}%">🏃</i></span><span>${curto(fim)} 📚</span>`;
+  if (aba === 'geral') renderGeral();
+  if (aba === 'minhas') renderMinhas();
+  if (aba === 'moradores') renderMoradores();
+  if (aba === 'planilha') renderPlanilha();
+}
+
+// ---------- Visão geral ----------
+let diaSel = null;
+function corLotacao(c, n) { // 0 = vermelho; de 1 a n, verde cada vez mais forte
+  if (!c) return { bg: 'var(--alerta-bg)', fg: 'var(--alerta)' };
+  const t = n > 1 ? (c - 1) / (n - 1) : 1;
+  return { bg: `hsl(${150 - t * 8} ${48 + t * 22}% ${88 - t * 52}%)`, fg: t > .45 ? '#fff' : '#14532d' };
+}
+function renderGeral() {
+  const el = $('#tab-geral');
+  const dias = diasPeriodo();
+  const N = state.people.length;
+  if (!N) {
+    el.innerHTML = `<div class="card empty"><div class="big">🏝️</div><h2>Ninguém na lista ainda</h2>
+      <p class="hint">Coloque os moradores e cada um marca seus dias.</p>
+      <button class="btn" data-go="moradores">👥 Adicionar moradores</button></div>`;
+    return;
+  }
+  const g = Object.fromEntries(dias.map(d => [d, quemNoDia(d)]));
+  const casa = d => g[d].casa.length;
+  const vazias = dias.filter(d => !casa(d) && !g[d].talvez.length);
+  const dMax = dias.reduce((a, d) => casa(d) > casa(a) ? d : a, dias[0]);
+  const faltam = state.people.filter(p => !Object.keys(state.marks[p.id] || {}).length);
+  const dentro = hojeIso >= dias[0] && hojeIso <= dias[dias.length - 1];
+  const ref = dentro ? hojeIso : dias[0];
+  if (!diaSel || !dias.includes(diaSel)) diaSel = ref;
+  const bolinhas = (lista, max = 9) => `<span class="mini-av">${lista.slice(0, max).map(p => avatar(p)).join('')}${lista.length > max ? `<span class="mais">+${lista.length - max}</span>` : ''}</span>`;
+
+  // 1. placar
+  let h = `<div class="stats">
+    <button class="card stat" data-dia-sel="${ref}" title="${dentro ? 'Hoje' : 'Primeiro dia'}: quem está em casa">
+      <span class="ic">🏠</span><span><span class="v">${casa(ref)}<small>/${N}</small></span><span class="k">${dentro ? 'em casa hoje' : 'em casa no 1º dia'}</span>${bolinhas(g[ref].casa)}</span></button>
+    <div class="card stat ${vazias.length ? 'alert' : 'okk'}" title="Dias em que ninguém marcou em casa nem talvez">
+      <span class="ic">${vazias.length ? '🚨' : '🎉'}</span><span><span class="v">${vazias.length}</span><span class="k">dias de casa vazia</span></span></div>
+    <button class="card stat" data-dia-sel="${dMax}" title="Dia com mais gente em casa">
+      <span class="ic">🔥</span><span><span class="v">${curto(dMax)}</span><span class="k">dia mais cheio · ${casa(dMax)} 🏠</span></span></button>
+    <div class="card stat" title="${faltam.length ? 'Ainda não marcaram: ' + esc(faltam.map(p => p.nome).join(', ')) : 'Todo mundo marcou'}">
+      <span class="ic">${faltam.length ? '✍️' : '✅'}</span><span><span class="v">${N - faltam.length}<small>/${N}</small></span><span class="k">já marcaram</span>${faltam.length ? `<span class="faltam">${bolinhas(faltam)}<span>faltam</span></span>` : ''}</span></div>
+  </div>`;
+
+  // 2. mapa da casa: um calendário por mês, cor = quantos em casa
+  const escala = Array.from({ length: N + 1 }, (_, c) => corLotacao(c, N));
+  h += `<div class="card"><div class="titulo"><h2>🗓️ Mapa da casa</h2>
+      <div class="escala" aria-label="Escala de cores">${escala.map((c, i) => `<span style="background:${c.bg};color:${c.fg}">${i}</span>`).join('')}<em>pessoas em casa</em></div></div>
+    <div class="mapa">`;
+  for (const m of porMes(dias)) {
+    const primeiro = m.k + '-01', ult = fimMes(m.k);
+    h += `<div class="mes-mapa"><h3>${cap(MESES[mesIdx(primeiro)])}</h3><div class="sem">${SEM.map(s => `<span>${s[0]}</span>`).join('')}</div><div class="grade">`;
+    for (let k = 0; k < semana(primeiro); k++) h += '<span class="dm off"></span>';
+    for (const d of intervalo(primeiro, ult)) {
+      if (d > m.dias[m.dias.length - 1]) break;
+      if (!m.dias.includes(d)) { h += '<span class="dm off"></span>'; continue; }
+      const c = casa(d), t = g[d].talvez.length, cor = escala[c];
+      h += `<button class="dm ${d === hojeIso ? 'hoje' : ''} ${d === diaSel ? 'sel' : ''} ${c ? '' : 'zero'}" data-dia-sel="${d}" style="background:${cor.bg};color:${cor.fg}" title="${cap(longo(d))}: ${c} em casa${t ? `, ${t} talvez` : ''}">
+        <span class="n">${dia(d)}</span><span class="q">${c || (t ? '?' : '!')}</span>${t ? `<span class="tz">${'•'.repeat(Math.min(t, 4))}</span>` : ''}</button>`;
+    }
+    h += '</div></div>';
+  }
+  const sel = g[diaSel];
+  const pessoas = (lista, cls, ic, titulo) => `<div class="grupo ${cls}"><b>${ic} ${titulo} <span>${lista.length}</span></b><div class="rostos">${lista.length ? lista.map(p => `<span class="rosto">${avatar(p, 'g')}<small>${esc(p.nome)}</small></span>`).join('') : '<span class="nada">—</span>'}</div></div>`;
+  h += `</div>
+    <div class="det" id="det">
+      <div class="det-dia"><span class="det-n">${dia(diaSel)}</span><span>${SEM[semana(diaSel)]}<br>${MESES[mesIdx(diaSel)].slice(0, 3)}</span></div>
+      <div class="grupos">${pessoas(sel.casa, 'casa', '🏠', 'Em casa')}${pessoas(sel.talvez, 'talvez', '🤔', 'Talvez')}${pessoas(sel.fora, 'fora', '✈️', 'Fora')}${pessoas(sel[''], '', '❔', 'Não marcou')}</div>
+    </div>
+    ${vazias.length ? `<div class="vazias"><b>🚨 Casa vazia</b>${faixas(vazias).map(f => `<span>${f}</span>`).join('')}</div>` : ''}
+  </div>`;
+
+  // 3. quem fica quando: uma barra por pessoa, na cor dela
+  let mesH = '<tr class="mes"><th class="name"></th>', diaH = '<tr class="dia"><th class="name"></th>';
+  for (const m of porMes(dias)) mesH += `<th colspan="${m.dias.length}"><span>${MESES[mesIdx(m.dias[0])]}</span></th>`;
+  dias.forEach(d => {
+    const cls = [(dia(d) === 1 ? 'ini' : ''), (d === hojeIso ? 'hoje' : ''), (d === diaSel ? 'sel' : ''), ([0, 6].includes(semana(d)) ? 'fds' : '')].join(' ');
+    diaH += `<th class="${cls}" data-dia-sel="${d}" title="${cap(longo(d))}">${dia(d)}<small>${SEM[semana(d)][0]}</small></th>`;
+  });
+  let corpo = '';
+  for (const p of state.people) {
+    const cor = corSegura(p.cor);
+    corpo += `<tr><td class="name" title="${esc(p.nome)}">${avatar(p)}${esc(p.nome)}</td>`;
+    dias.forEach((d, k) => {
+      const s = st(p.id, d), ant = k ? st(p.id, dias[k - 1]) : '', prox = k < dias.length - 1 ? st(p.id, dias[k + 1]) : '';
+      const cls = ['c', s || 'v', s && s !== ant ? 'ri' : '', s && s !== prox ? 'rf' : '', dia(d) === 1 ? 'ini' : '', d === hojeIso ? 'hoje' : '', d === diaSel ? 'sel' : ''].join(' ');
+      const estilo = s === 'casa' ? `background:${cor}` : s === 'talvez' ? `background:repeating-linear-gradient(45deg,${cor} 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1.5px ${cor}` : '';
+      corpo += `<td class="${cls}" data-dia-sel="${d}" title="${esc(p.nome)} · ${cap(longo(d))}: ${s ? STATUS[s].curto : 'não marcou'}"><i style="${estilo}">${s === 'fora' && s !== ant ? '✈️' : ''}</i></td>`;
+    });
+    corpo += '</tr>';
+  }
+  h += `<div class="card" style="margin-top:16px"><div class="titulo"><h2>👥 Quem fica quando</h2>
+      <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>em casa</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--ink)"></i>talvez</span><span>✈️<i class="linha"></i>fora</span><span><i class="sw" style="border:1px dashed var(--line)"></i>não marcou</span></div></div>
+    <div class="tl-wrap" id="tl-wrap"><table class="tl"><thead>${mesH}</tr>${diaH}</tr></thead><tbody>${corpo}</tbody></table></div></div>`;
+
+  const scroll = $('#tl-wrap')?.scrollLeft;
+  el.innerHTML = h;
+  const w = $('#tl-wrap');
+  if (scroll != null) w.scrollLeft = scroll;
+  else { const hj = w.querySelector('th.hoje'); if (hj) w.scrollLeft = hj.offsetLeft - 130 - 24 * 4; }
+  el.onclick = e => {
+    const c = e.target.closest('[data-dia-sel]'); if (!c) return;
+    diaSel = c.dataset.diaSel; const doMapa = !!c.closest('.mapa,.stats'); renderGeral();
+    if (doMapa) $('#det').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+}
+function porMes(dias) {
+  const out = [];
+  dias.forEach(d => { const k = d.slice(0, 7); if (!out.length || out[out.length - 1].k !== k) out.push({ k, dias: [] }); out[out.length - 1].dias.push(d); });
+  return out;
+}
+function fimMes(k) { return add(iso(new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7), 1))), -1); }
+
+// ---------- Minhas datas ----------
+let eu = localStorage.getItem(LS.eu), pincel = 'casa', pintando = null;
+function renderMinhas() {
+  const el = $('#tab-minhas');
+  if (!state.people.length) {
+    el.innerHTML = `<div class="card empty"><div class="big">✍️</div><h2>Primeiro, coloque seu nome</h2><p class="hint">Adicione os moradores e depois volte aqui para marcar suas datas.</p><button class="btn" data-go="moradores">👥 Adicionar moradores</button></div>`;
+    return;
+  }
+  if (!state.people.some(p => p.id === eu)) eu = null;
+  const p = state.people.find(x => x.id === eu);
+  let h = `<div class="card passo" style="margin-bottom:16px"><h2><span class="num">1</span>Quem é você?</h2>
+    <div class="quem">${state.people.map(x => `<button data-eu="${esc(x.id)}" aria-pressed="${x.id === eu}">${avatar(x)}${esc(x.nome)}</button>`).join('')}
+    <button class="btn ghost small" data-go="moradores" style="padding:6px 14px">＋ Não estou na lista</button></div></div>`;
+  if (!p) { el.innerHTML = h; ligarMinhas(el); return; }
+  const dias = diasPeriodo();
+  const marcas = state.marks[p.id] || {};
+  const n = k => dias.filter(d => marcas[d] === k).length;
+  h += `<div class="toolbar" role="group" aria-label="Pincel">
+      <span class="num" title="Escolha o pincel">2</span>
+      <div class="pincel">
+        ${Object.entries(STATUS).map(([k, s]) => `<button class="${k}" data-pincel="${k}" aria-pressed="${pincel === k}">${s.emoji} ${s.nome}</button>`).join('')}
+        <button data-pincel="" aria-pressed="${pincel === ''}">🧽 Apagar</button>
+      </div>
+      <div class="resumo">${avatar(p)}<b>${esc(p.nome)}</b>: ${n('casa')} em casa · ${n('talvez')} talvez · ${n('fora')} fora · ${dias.length - n('casa') - n('talvez') - n('fora')} sem marcar</div>
+    </div>
+    <div class="dica"><span class="num">3</span><span class="demo" aria-hidden="true"><i></i><i class="on"></i><i class="on"></i><i class="on"></i><span class="dedo">👆</span></span><span>Toque nos dias<span class="so-pc"> ou arraste</span></span><span class="sep"></span><span class="d-ex"><span class="o">3</span></span><span>outros em casa</span></div>
+    <div class="meses">`;
+  const porMes = [];
+  dias.forEach(d => { const k = d.slice(0, 7); if (!porMes.length || porMes[porMes.length - 1].k !== k) porMes.push({ k, dias: [] }); porMes[porMes.length - 1].dias.push(d); });
+  for (const m of porMes) {
+    const primeiro = m.k + '-01';
+    const ult = add(iso(new Date(Date.UTC(+m.k.slice(0, 4), +m.k.slice(5, 7), 1))), -1);
+    h += `<div class="card mesc"><h3>${MESES[mesIdx(primeiro)]} ${primeiro.slice(0, 4)}</h3><div class="sem">${SEM.map(s => `<span>${s[0]}</span>`).join('')}</div><div class="grade">`;
+    for (let k = 0; k < semana(primeiro); k++) h += '<span class="d off"></span>';
+    for (const d of intervalo(primeiro, ult)) {
+      if (d > m.dias[m.dias.length - 1]) break;
+      if (!m.dias.includes(d)) { h += `<span class="d off"></span>`; continue; }
+      const s = marcas[d] || '';
+      const outros = state.people.filter(x => x.id !== p.id && st(x.id, d) === 'casa').length;
+      h += `<button class="d ${s} ${d === hojeIso ? 'hoje' : ''}" data-dia="${d}" aria-label="${longo(d)}: ${s ? STATUS[s].curto : 'sem marcar'}"><span class="o" title="${outros} outra(s) pessoa(s) em casa">${outros || ''}</span><span class="n">${dia(d)}</span><span class="e">${s ? STATUS[s].emoji : ''}</span></button>`;
+    }
+    h += '</div></div>';
+  }
+  h += `</div>
+    <div class="card" style="margin-top:16px"><h2>⚡ Marcar um período de uma vez</h2>
+      <div class="intervalo">
+        <label>De<input type="date" id="int-de" min="${dias[0]}" max="${dias[dias.length - 1]}" value="${dias[0]}"></label>
+        <label>Até<input type="date" id="int-ate" min="${dias[0]}" max="${dias[dias.length - 1]}" value="${dias[dias.length - 1]}"></label>
+        ${Object.entries(STATUS).map(([k, s]) => `<button class="btn ghost" data-int="${k}">${s.emoji} ${s.nome}</button>`).join('')}
+        <button class="btn ghost" data-int="">🧽 Apagar</button>
+      </div></div>`;
+  const y = window.scrollY;
+  el.innerHTML = h;
+  window.scrollTo({ top: y });
+  ligarMinhas(el);
+}
+function ligarMinhas(el) {
+  el.onclick = e => {
+    const b = e.target.closest('[data-eu]');
+    if (b) { eu = b.dataset.eu; localStorage.setItem(LS.eu, eu); renderMinhas(); return; }
+    const pc = e.target.closest('[data-pincel]');
+    if (pc) { pincel = pc.dataset.pincel; renderMinhas(); return; }
+    const it = e.target.closest('[data-int]');
+    if (it) {
+      const de = $('#int-de').value, ate = $('#int-ate').value;
+      const ds = intervalo(de, ate).filter(d => diasPeriodo().includes(d));
+      if (!ds.length) { toast('Confira as datas: o “de” precisa vir antes do “até”.'); return; }
+      const dias = {}; ds.forEach(d => dias[d] = it.dataset.int);
+      mudar({ op: 'dias', id: eu, dias });
+      toast(`${ds.length} dia${ds.length > 1 ? 's' : ''} marcado${ds.length > 1 ? 's' : ''} como ${it.dataset.int ? STATUS[it.dataset.int].curto : 'sem marcar'}`);
+    }
+  };
+  // clicar e arrastar: pinta do primeiro dia até onde o dedo/mouse está (como selecionar células)
+  el.onpointerdown = e => {
+    const d = e.target.closest('[data-dia]'); if (!d || !eu) return;
+    e.preventDefault();
+    const atual = st(eu, d.dataset.dia);
+    pintando = { valor: atual === pincel ? '' : pincel, ini: d.dataset.dia, orig: { ...(state.marks[eu] || {}) }, feitos: [], touch: e.pointerType === 'touch' };
+    pintar(d.dataset.dia);
+  };
+  el.onpointerover = e => {
+    if (!pintando || pintando.touch) return;
+    const d = e.target.closest('[data-dia]'); if (d) pintar(d.dataset.dia);
+  };
+}
+function pintar(ate) {
+  const [a, b] = pintando.ini <= ate ? [pintando.ini, ate] : [ate, pintando.ini];
+  const novos = new Set(intervalo(a, b));
+  const mexer = new Set([...pintando.feitos, ...novos]);
+  const m = state.marks[eu] = state.marks[eu] || {};
+  for (const d of mexer) {
+    const v = novos.has(d) ? pintando.valor : (pintando.orig[d] || '');
+    if (v) m[d] = v; else delete m[d];
+    const btn = document.querySelector(`[data-dia="${d}"]`);
+    if (btn) { btn.className = `d ${v} ${d === hojeIso ? 'hoje' : ''}`; btn.querySelector('.e').textContent = v ? STATUS[v].emoji : ''; }
+  }
+  pintando.feitos = [...novos];
+}
+window.addEventListener('pointerup', () => {
+  if (!pintando) return;
+  const dias = {}; pintando.feitos.forEach(d => dias[d] = pintando.valor);
+  pintando = null;
+  mudar({ op: 'dias', id: eu, dias });
+});
+
+// ---------- Moradores ----------
+let editando = null, form = null, removendo = null;
+function renderMoradores() {
+  const el = $('#tab-moradores');
+  const usadas = state.people.map(p => p.cor);
+  if (!form) form = { nome: '', cor: CORES.find(c => !usadas.includes(c)) || CORES[0], emoji: EMOJIS[state.people.length % EMOJIS.length] };
+  const p = editando && state.people.find(x => x.id === editando);
+  let h = `<div class="grid2"><div class="card"><h2>👥 Moradores (${state.people.length})</h2><div class="pessoas">`;
+  if (!state.people.length) h += '<p class="hint">Ninguém ainda. Use o formulário ao lado.</p>';
+  for (const x of state.people) {
+    const n = Object.keys(state.marks[x.id] || {}).length;
+    h += `<div class="pessoa">${avatar(x)}<div class="nm">${esc(x.nome)}<div class="mini">${n ? n + ' dias marcados' : 'ainda não marcou'}</div></div>
+      ${removendo === x.id
+        ? `<span class="mini">Apagar ${esc(x.nome)} e as datas?</span><button class="btn small" data-rm-sim="${esc(x.id)}">Sim, apagar</button><button class="btn ghost small" data-rm-nao>Cancelar</button>`
+        : `<button class="btn ghost small" data-edit="${esc(x.id)}">✏️ Editar</button><button class="btn ghost small" data-rm="${esc(x.id)}" aria-label="Remover ${esc(x.nome)}">🗑️</button>`}
+    </div>`;
+  }
+  h += `</div></div><div class="card"><h2>${p ? '✏️ Editar ' + esc(p.nome) : '＋ Adicionar morador'}</h2>
+    <form class="form-p" id="fp">
+      <label class="hint" style="margin:0">Nome ou apelido<br><input type="text" id="fp-nome" maxlength="40" required placeholder="Ex.: Pedro" value="${esc(form.nome)}" style="width:100%;margin-top:4px"></label>
+      <div><div class="hint" style="margin:0 0 6px">Bichinho</div><div class="opcoes">${EMOJIS.map(e => `<button type="button" data-emoji="${e}" aria-pressed="${form.emoji === e}">${e}</button>`).join('')}</div></div>
+      <div><div class="hint" style="margin:0 0 6px">Cor</div><div class="opcoes cores">${CORES.map(c => `<button type="button" data-cor="${c}" aria-pressed="${form.cor === c}" style="background:${c}" aria-label="cor ${c}"></button>`).join('')}</div></div>
+      <div style="display:flex;gap:8px;align-items:center">${avatar(form)}<button class="btn" type="submit">${p ? 'Salvar' : 'Adicionar'}</button>${p ? '<button class="btn ghost" type="button" data-cancelar>Cancelar</button>' : ''}</div>
+    </form></div></div>`;
+  el.innerHTML = h;
+  const nome = $('#fp-nome');
+  nome.oninput = () => form.nome = nome.value;
+  el.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.emoji) { form.emoji = t.dataset.emoji; renderMoradores(); }
+    else if (t.dataset.cor) { form.cor = t.dataset.cor; renderMoradores(); }
+    else if (t.dataset.edit) { const x = state.people.find(y => y.id === t.dataset.edit); editando = x.id; form = { nome: x.nome, cor: x.cor, emoji: x.emoji }; removendo = null; renderMoradores(); }
+    else if (t.dataset.rm) { removendo = t.dataset.rm; renderMoradores(); }
+    else if (t.hasAttribute('data-rm-nao')) { removendo = null; renderMoradores(); }
+    else if (t.dataset.rmSim) { const id = t.dataset.rmSim; removendo = null; if (editando === id) { editando = null; form = null; } mudar({ op: 'remover', id }, true); toast('Morador removido'); }
+    else if (t.hasAttribute('data-cancelar')) { editando = null; form = null; renderMoradores(); }
+  };
+  $('#fp').onsubmit = e => {
+    e.preventDefault();
+    const n = form.nome.trim(); if (!n) { nome.focus(); return; }
+    const id = editando || novoId();
+    mudar({ op: 'pessoa', id, pessoa: { nome: n, cor: form.cor, emoji: form.emoji } }, true);
+    if (!editando && !eu) { eu = id; localStorage.setItem(LS.eu, id); }
+    toast(editando ? 'Salvo!' : `${n} entrou na lista 🎉`);
+    editando = null; form = null; renderMoradores();
+  };
+}
+
+// ---------- Planilha ----------
+function linkCompartilhar() { return location.origin + location.pathname + '#planilha=' + encodeURIComponent(store.url); }
+function renderPlanilha() {
+  const el = $('#tab-planilha');
+  const conectado = store.modo === 'planilha';
+  const temLocal = (() => { try { return (JSON.parse(localStorage.getItem(LS.local)) || {}).people?.length; } catch { return 0; } })();
+  let h = '';
+  if (conectado) {
+    h += `<div class="card" style="margin-bottom:16px"><h2>✅ Conectado à planilha da rep</h2>
+      <p class="hint">Tudo o que vocês marcam vai para a planilha do Google e aparece para todo mundo (a página se atualiza sozinha a cada 20 segundos).</p>
+      <b>Link para mandar no grupo da rep</b>
+      <div class="linkbox"><input type="text" readonly value="${esc(linkCompartilhar())}" id="lk"><button class="btn" data-copiar-link>📋 Copiar link</button></div>
+      <p class="hint" style="margin-top:8px">Quem tiver esse link consegue ver e editar as datas. Mande só para a rep.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${state.planilhaUrl ? `<a class="btn ghost" href="${esc(state.planilhaUrl)}" target="_blank" rel="noopener">📄 Abrir no Google Planilhas</a>` : ''}
+        ${temLocal ? `<button class="btn ghost" data-levar>⬆️ Enviar o que marquei no modo teste</button>` : ''}
+        <button class="btn ghost" data-desconectar>Desconectar deste aparelho</button>
+      </div></div>`;
+  }
+  h += `<div class="grid2"><div class="card"><h2>${conectado ? '🛠️ Como foi montado' : '🔗 Ligar a uma planilha do Google'}</h2>
+    <p class="hint">As datas ficam numa planilha do Google de alguém da rep. Este site só mostra e edita. Uma pessoa faz isso uma vez e manda o link para o resto.</p>
+    <ol class="passos">
+      <li>Crie uma planilha nova: <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>.</li>
+      <li>No menu, <b>Extensões → Apps Script</b>. Apague o que estiver lá e cole o código: <button class="btn small" data-copiar-codigo>📋 Copiar código</button></li>
+      <li>Clique no 💾 para salvar e depois em <b>Implantar → Nova implantação</b>. Na engrenagem, escolha <b>App da Web</b>.</li>
+      <li>Em <b>Executar como</b> deixe <b>Eu</b>; em <b>Quem pode acessar</b> escolha <b>Qualquer pessoa</b>. Clique em Implantar e autorize com sua conta (o Google avisa que o app não é verificado: “Avançado → Acessar”, porque o código é seu).</li>
+      <li>Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>) e cole aqui embaixo.</li>
+    </ol></div>
+    <div class="card"><h2>Colar o endereço</h2>
+      <p class="hint">Começa com <code>https://script.google.com/macros/s/</code></p>
+      <div class="linkbox"><input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec" value="${conectado ? esc(store.url) : ''}"><button class="btn" data-conectar>Conectar</button></div>
+      <p class="hint" style="margin-top:14px">Na planilha, a aba <b>Férias</b> fica com uma linha por morador e uma coluna por dia (<i>casa</i>, <i>talvez</i> ou <i>fora</i>). Na aba <b>Config</b> dá para mudar o começo e o fim das férias.</p>
+      <h2 style="margin-top:18px">📆 Período das férias</h2>
+      <div class="intervalo" style="margin-top:6px">
+        <label>Começa<input type="date" id="per-ini" value="${state.settings.inicio}"></label>
+        <label>Termina<input type="date" id="per-fim" value="${state.settings.fim}"></label>
+        <button class="btn ghost" data-periodo>Salvar período</button>
+      </div>
+    </div></div>`;
+  el.innerHTML = h;
+  el.onclick = async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-copiar-link')) copiar(linkCompartilhar(), 'Link copiado! Agora é só mandar no grupo.');
+    else if (t.hasAttribute('data-copiar-codigo')) {
+      try { const r = await fetch('planilha.gs'); if (!r.ok) throw 0; copiar(await r.text(), 'Código copiado. Cole no Apps Script.'); }
+      catch { window.open('https://github.com/PedroCamargoLINCE/maGbRAIN/blob/main/projects/REP-0027-ferias-rep/app/planilha.gs', '_blank', 'noopener'); }
+    }
+    else if (t.hasAttribute('data-conectar')) conectar($('#url').value.trim());
+    else if (t.hasAttribute('data-desconectar')) { store.url = null; localStorage.removeItem(LS.url); history.replaceState(null, '', location.pathname); await recarregar(); renderPlanilha(); toast('Desconectado. Voltou ao modo teste.'); }
+    else if (t.hasAttribute('data-levar')) {
+      const loc = JSON.parse(localStorage.getItem(LS.local));
+      const ops = [];
+      loc.people.forEach(p => { if (!state.people.some(x => x.nome.toLowerCase() === p.nome.toLowerCase())) ops.push({ op: 'pessoa', id: p.id, pessoa: p }, { op: 'dias', id: p.id, dias: { ...loc.marks[p.id] } }); });
+      if (!ops.length) { toast('Esses nomes já estão na planilha.'); return; }
+      mudar({ op: 'lote', ops }, true);
+      localStorage.removeItem(LS.local);
+      toast('Enviado para a planilha!');
+    }
+    else if (t.hasAttribute('data-periodo')) {
+      const inicio = $('#per-ini').value, fim = $('#per-fim').value;
+      if (!inicio || !fim || inicio > fim || intervalo(inicio, fim).length > 366) { toast('Período inválido (até um ano).'); return; }
+      mudar({ op: 'periodo', inicio, fim }, true); toast('Período salvo');
+    }
+  };
+}
+async function conectar(url) {
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { toast('Esse endereço não parece de um App da Web do Apps Script (termina em /exec).'); return; }
+  const antes = store.url;
+  store.url = url; sync(); $('#sync-txt').textContent = 'Testando…';
+  try {
+    state = normalizar(await store.carregar());
+    localStorage.setItem(LS.url, url);
+    falhou = false; render(); sync();
+    toast('Conectado! Copie o link e mande para a rep.');
+  } catch (e) {
+    console.warn(e); store.url = antes; sync();
+    toast('Não deu para ler. Confira se escolheu “Qualquer pessoa” ao implantar.');
+  }
+}
+async function copiar(texto, msg) {
+  try { await navigator.clipboard.writeText(texto); toast(msg); }
+  catch { const ta = document.createElement('textarea'); ta.value = texto; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(msg); }
+}
+
+// ---------- início ----------
+(function iniciar() {
+  const m = location.hash.match(/planilha=([^&]+)/);
+  if (m) { try { const u = decodeURIComponent(m[1]); if (/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) { localStorage.setItem(LS.url, u); } } catch {} }
+  store.url = localStorage.getItem(LS.url);
+  sync(); render();
+  // link com #moradores=Ana,Bia,... já preenche a lista quando ela está vazia (os nomes não ficam no código)
+  const mm = location.hash.match(/moradores=([^&]+)/);
+  recarregar().then(() => {
+    if (!mm || state.people.length || falhou) return;
+    let nomes = [];
+    try { nomes = decodeURIComponent(mm[1]).split(',').map(n => n.trim().slice(0, 40)).filter(Boolean).slice(0, 30); } catch {}
+    if (!nomes.length) return;
+    mudar({ op: 'lote', ops: nomes.map((nome, i) => ({ op: 'pessoa', id: novoId(), pessoa: { nome, cor: CORES[i % CORES.length], emoji: EMOJIS[i % EMOJIS.length] } })) }, true);
+    history.replaceState(null, '', location.pathname + location.hash.replace(/[#&]?moradores=[^&]+/, '').replace(/^&/, '#'));
+    toast(`${nomes.length} moradores adicionados 🎉`);
+  });
+  setInterval(() => { if (store.modo === 'planilha' && document.visibilityState === 'visible') recarregar(true); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && store.modo === 'planilha') recarregar(true); });
+  if (!localStorage.getItem(LS.eu) && !m) {/* primeira visita: fica na visão geral */}
+})();
+})();
+</script>
+</body>
+</html>
