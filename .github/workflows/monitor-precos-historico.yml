@@ -1,7 +1,13 @@
 name: Monitor de preços (histórico do Arquivo da Internet)
 # REP-0026: baixa uma vez os preços de memória RAM dos últimos dois anos a partir de cópias
-# arquivadas das páginas da KaBuM, Pichau e Terabyte. Rodar à mão; pode ser repetido (retoma de onde parou).
+# arquivadas das páginas da KaBuM, Pichau e Terabyte. Retoma de onde parou: roda toda semana para
+# acrescentar as cópias novas, e também à mão (Run workflow) ou quando o script muda.
 on:
+  schedule:
+    - cron: '0 6 * * 0'   # domingo, 3h em Brasília
+  push:
+    branches: [main, claude/project-thread-cr71f4]
+    paths: [projects/REP-0026-monitor-precos/coleta/historico_arquivo.py, .github/workflows/monitor-precos-historico.yml]
   workflow_dispatch:
     inputs:
       desde:
@@ -15,12 +21,12 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: monitor-precos
+  group: monitor-precos-historico-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   historico:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +37,8 @@ jobs:
           DESDE: ${{ inputs.desde }}
           MAX_PRODUTOS: ${{ inputs.max_produtos || '60' }}
         run: |
-          ARGS=(--max-produtos "$MAX_PRODUTOS")
+          # Para sozinho antes do limite do job, para sempre gravar o que já leu.
+          ARGS=(--max-produtos "$MAX_PRODUTOS" --minutos 320 --paralelo 4)
           if [ -n "$DESDE" ]; then ARGS+=(--desde "$DESDE"); fi
           python projects/REP-0026-monitor-precos/coleta/historico_arquivo.py "${ARGS[@]}"
       - name: Gravar na main
@@ -42,7 +49,8 @@ jobs:
           git add projects/REP-0026-monitor-precos/app/dados
           if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
           git commit -m "REP-0026: histórico de preços do Arquivo da Internet"
-          git pull --rebase && git push
-          gh workflow run pages.yml --ref main
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+          # Push feito com GITHUB_TOKEN não dispara outros workflows; pede a republicação do mapa.
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run pages.yml --ref main; fi
         env:
           GH_TOKEN: ${{ github.token }}

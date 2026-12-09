@@ -8,7 +8,7 @@ de produto. Este script:
 4. grava cada leitura em app/dados/arquivo.csv e o índice mensal em app/dados/indice_arquivo.csv.
 
 Só biblioteca padrão. Pode ser interrompido e retomado: cópias já lidas não são baixadas de novo.
-Uso: python historico_arquivo.py [--desde 2024-11] [--max-produtos 60] [--pausa 1.0]
+Uso: python historico_arquivo.py [--desde 2024-11] [--max-produtos 60] [--paralelo 4] [--minutos 300]
 """
 import argparse, csv, datetime as dt, json, re, statistics, sys, time, urllib.parse, urllib.request
 from pathlib import Path
@@ -160,60 +160,92 @@ def indice_mensal(linhas):
     return saida
 
 
+def salvar(linhas):
+    gravar_csv(DADOS / 'arquivo.csv', sorted(linhas, key=lambda l: (l['data'], l['loja'], l['url'])), CAMPOS)
+    indice = indice_mensal(linhas)
+    gravar_csv(DADOS / 'indice_arquivo.csv', indice, ['data', 'tipo', 'gb', 'n', 'mediana', 'p25', 'p75', 'mediana_por_gb', 'fonte'])
+    return indice
+
+
+def ler_copia(loja, p, c, pausa):
+    """Baixa uma cópia e devolve a linha do CSV, None se a página não mostra preço, ou a exceção."""
+    marca = f'https://web.archive.org/web/{c["timestamp"]}/{c["original"]}'
+    copia = f'https://web.archive.org/web/{c["timestamp"]}id_/{c["original"]}'  # id_: página crua, sem a barra do Arquivo
+    time.sleep(pausa)
+    lido = ler_preco(baixar(copia, tentativas=3, pausa=pausa))
+    if not lido:
+        return marca, None
+    ts = c['timestamp']
+    return marca, {'data': f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}', 'loja': loja, 'url': p['url'],
+                   'titulo': titulo_do_endereco(p['url']), 'tipo': p['tipo'], 'gb': p['gb'],
+                   'preco': f'{lido[0]:.2f}', 'metodo': lido[1], 'copia': marca}
+
+
 def main():
+    from concurrent.futures import ThreadPoolExecutor, as_completed
     hoje = dt.date.today()
     ap = argparse.ArgumentParser()
     ap.add_argument('--desde', default=f'{hoje.year - 2}-{hoje.month:02d}')
-    ap.add_argument('--max-produtos', type=int, default=60, help='por loja')
+    ap.add_argument('--max-produtos', type=int, default=60, help='por loja e por janela')
     ap.add_argument('--lojas', default=','.join(LOJAS))
-    ap.add_argument('--pausa', type=float, default=1.0, help='segundos entre pedidos ao Arquivo')
+    ap.add_argument('--pausa', type=float, default=1.0, help='segundos entre pedidos de cada linha de execução')
+    ap.add_argument('--paralelo', type=int, default=4, help='cópias baixadas ao mesmo tempo')
+    ap.add_argument('--minutos', type=float, default=0, help='para sozinho depois desse tempo (0 = sem limite)')
     args = ap.parse_args()
+    fim = time.time() + args.minutos * 60 if args.minutos else None
     DADOS.mkdir(parents=True, exist_ok=True)
-    caminho = DADOS / 'arquivo.csv'
-    linhas = ler_csv(caminho)
-    lidas = {l['copia'] for l in linhas}
+    linhas = ler_csv(DADOS / 'arquivo.csv')
+    sem_preco_path = DADOS / 'arquivo_sem_preco.txt'  # cópias já abertas que não mostravam preço
+    sem_preco = set(sem_preco_path.read_text(encoding='utf-8').split()) if sem_preco_path.exists() else set()
+    lidas = {l['copia'] for l in linhas} | sem_preco
     novas = 0
-    for loja in args.lojas.split(','):
-        try:
-            produtos = descobrir(loja, args.desde, args.max_produtos, args.pausa)
-        except Exception as erro:  # noqa: BLE001
-            print(f'{loja}: não consegui listar as páginas arquivadas ({erro})', file=sys.stderr)
-            continue
-        print(f'{loja}: {len(produtos)} páginas de memória com cópias desde {args.desde}')
-        for p in produtos:
-            try:
-                copias = copias_mensais(p['url'], args.desde, args.pausa)
-            except Exception as erro:  # noqa: BLE001
-                print(f'  {p["url"]}: lista de cópias falhou ({erro})', file=sys.stderr)
-                continue
-            for c in copias:
-                marca = f'https://web.archive.org/web/{c["timestamp"]}/{c["original"]}'
-                copia = f'https://web.archive.org/web/{c["timestamp"]}id_/{c["original"]}'  # id_: página crua, sem a barra do Arquivo
-                if marca in lidas:
-                    continue
-                time.sleep(args.pausa)
+    # Primeiro os últimos seis meses (o que mais importa para "baixou agora?"), depois o período todo.
+    recente = (hoje.replace(day=1) - dt.timedelta(days=170)).strftime('%Y-%m')
+    janelas = [recente, args.desde] if recente > args.desde else [args.desde]
+    vistos = set()
+    with ThreadPoolExecutor(max_workers=max(1, args.paralelo)) as pool:
+        for janela in janelas:
+            for loja in args.lojas.split(','):
+                if fim and time.time() > fim:
+                    break
                 try:
-                    lido = ler_preco(baixar(copia, pausa=args.pausa))
+                    produtos = descobrir(loja, janela, args.max_produtos, args.pausa)
                 except Exception as erro:  # noqa: BLE001
-                    print(f'  {copia}: falhou ({erro})', file=sys.stderr)
+                    print(f'{loja}: não consegui listar as páginas arquivadas desde {janela} ({erro})', file=sys.stderr)
                     continue
-                lidas.add(marca)
-                if not lido:
-                    continue
-                preco, metodo = lido
-                ts = c['timestamp']
-                linhas.append({'data': f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}', 'loja': loja, 'url': p['url'],
-                               'titulo': titulo_do_endereco(p['url']), 'tipo': p['tipo'], 'gb': p['gb'],
-                               'preco': f'{preco:.2f}', 'metodo': metodo,
-                               'copia': marca})
-                novas += 1
-            # Grava a cada produto, para poder interromper e retomar.
-            gravar_csv(caminho, sorted(linhas, key=lambda l: (l['data'], l['loja'], l['url'])), CAMPOS)
-            print(f'  {p["url"]}: {len(copias)} cópias mensais; {novas} leituras novas no total')
-    gravar_csv(caminho, sorted(linhas, key=lambda l: (l['data'], l['loja'], l['url'])), CAMPOS)
-    indice = indice_mensal(linhas)
-    gravar_csv(DADOS / 'indice_arquivo.csv', indice, ['data', 'tipo', 'gb', 'n', 'mediana', 'p25', 'p75', 'mediana_por_gb', 'fonte'])
-    print(f'Pronto: {len(linhas)} leituras, {len(indice)} linhas no índice mensal.')
+                print(f'{loja}: {len(produtos)} páginas de memória com cópias desde {janela}', flush=True)
+                for p in produtos:
+                    if fim and time.time() > fim:
+                        print('Tempo esgotado; o próximo run continua de onde parou.', flush=True)
+                        break
+                    if chave(p['url']) in vistos:
+                        continue
+                    vistos.add(chave(p['url']))
+                    try:
+                        copias = copias_mensais(p['url'], args.desde, args.pausa)
+                    except Exception as erro:  # noqa: BLE001
+                        print(f'  {p["url"]}: lista de cópias falhou ({erro})', file=sys.stderr)
+                        continue
+                    pendentes = [c for c in sorted(copias, key=lambda c: c['timestamp'], reverse=True)
+                                 if f'https://web.archive.org/web/{c["timestamp"]}/{c["original"]}' not in lidas]
+                    tarefas = [pool.submit(ler_copia, loja, p, c, args.pausa) for c in pendentes]
+                    for t in as_completed(tarefas):
+                        try:
+                            marca, linha = t.result()
+                        except Exception as erro:  # noqa: BLE001
+                            print(f'  cópia falhou ({erro})', file=sys.stderr)
+                            continue
+                        lidas.add(marca)
+                        if linha:
+                            linhas.append(linha)
+                            novas += 1
+                        else:
+                            sem_preco.add(marca)
+                    sem_preco_path.write_text('\n'.join(sorted(sem_preco)) + '\n', encoding='utf-8')
+                    salvar(linhas)  # grava a cada produto: dá para interromper e retomar
+                    print(f'  {p["url"]}: {len(copias)} cópias mensais, {len(pendentes)} novas; {novas} leituras novas no total', flush=True)
+    indice = salvar(linhas)
+    print(f'Pronto: {len(linhas)} leituras ({novas} novas), {len(indice)} linhas no índice mensal.')
 
 
 if __name__ == '__main__':

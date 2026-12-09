@@ -115,3 +115,36 @@ class Arquivo(unittest.TestCase):
         self.assertEqual(indice[('2025-01-15', 'todas')]['mediana'], 160)
         self.assertEqual(indice[('2025-01-15', 'todas')]['n'], 3)
         self.assertNotIn(('2025-02-15', 'todas'), indice)  # só um produto em fevereiro
+
+
+class ArquivoExecucao(unittest.TestCase):
+    def test_main_com_rede_falsa_grava_e_retoma(self):
+        from unittest import mock
+        pagina = '<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","price":"250.00"}}</script>'
+        url = 'https://www.kabum.com.br/produto/1/memoria-kingston-8gb-3200mhz-ddr4'
+
+        def cdx_falso(params, pausa):
+            if params.get('matchType') == 'prefix':
+                return [{'original': url, 'timestamp': '20250101000000'}] if 'kabum' in params['url'] else []
+            return [{'timestamp': '20250110000000', 'original': url}, {'timestamp': '20250210000000', 'original': url}]
+
+        baixados = []
+
+        def baixar_falso(u, tentativas=4, pausa=1.0):
+            baixados.append(u)
+            return pagina if '202501' in u else '<html>sem preço</html>'
+
+        original = coletar.DADOS
+        with tempfile.TemporaryDirectory() as tmp:
+            for modulo in (coletar, historico):
+                modulo.DADOS = Path(tmp)
+            self.addCleanup(setattr, coletar, 'DADOS', original)
+            self.addCleanup(setattr, historico, 'DADOS', original)
+            with mock.patch.object(historico, 'cdx', cdx_falso), mock.patch.object(historico, 'baixar', baixar_falso), \
+                    mock.patch('sys.argv', ['x', '--pausa', '0', '--desde', '2024-12']):
+                historico.main()
+                self.assertEqual(len(baixados), 2)
+                historico.main()  # segunda vez: nada novo para baixar
+                self.assertEqual(len(baixados), 2)
+            linhas = coletar.ler_csv(Path(tmp) / 'arquivo.csv')
+            self.assertEqual([(l['data'], l['preco']) for l in linhas], [('2025-01-10', '250.00')])

@@ -4,12 +4,15 @@ name: Monitor de preços (coleta diária)
 on:
   schedule:
     - cron: '0 10 * * *'   # 7h em Brasília
+  push:
+    branches: [main, claude/project-thread-cr71f4]
+    paths: [projects/REP-0026-monitor-precos/coleta/coletar.py, .github/workflows/monitor-precos.yml]
   workflow_dispatch:
 permissions:
   contents: write
   actions: write
 concurrency:
-  group: monitor-precos
+  group: monitor-precos-diaria-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   coletar:
@@ -21,15 +24,15 @@ jobs:
           python-version: '3.12'
       - name: Coletar
         run: python projects/REP-0026-monitor-precos/coleta/coletar.py
-      - name: Gravar os dados na main
+      - name: Gravar os dados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/REP-0026-monitor-precos/app/dados
           if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
           git commit -m "REP-0026: coleta de preços de $(TZ=America/Sao_Paulo date +%F)"
-          git push
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
           # Push feito com GITHUB_TOKEN não dispara outros workflows; pede a republicação do mapa.
-          gh workflow run pages.yml --ref main
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run pages.yml --ref main; fi
         env:
           GH_TOKEN: ${{ github.token }}
