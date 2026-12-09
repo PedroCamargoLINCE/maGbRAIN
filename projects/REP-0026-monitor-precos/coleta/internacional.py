@@ -26,7 +26,8 @@ CDX = 'https://web.archive.org/cdx/search/cdx?'
 DESLOCAMENTO_US = 2251799813685248
 BUSCAS_ALI = ['ddr4-16gb-3200', 'ddr4-32gb-3200', 'ddr5-16gb-5600', 'ddr5-32gb-6000', 'ddr5-64gb-6000']
 LOJAS_EUA = {
-    'Newegg': {'url': 'www.newegg.com/', 'filtro': r'original:.*(ddr4|ddr5).*/p/N82E16820[0-9]+$'},
+    # Newegg: endereços curtos da categoria de memória (N82E16820...); o título vem da própria página.
+    'Newegg': {'url': 'www.newegg.com/p/N82E16820', 'filtro': r'original:.*/p/N82E16820[0-9]+$', 'titulo_na_pagina': True},
     'Micro Center': {'url': 'www.microcenter.com/product/', 'filtro': r'original:.*(ddr4|ddr5).*desktop-memory.*'},
 }
 FORA = re.compile(r'laptop|notebook|so-?dimm|sodimm|server|servidor|ecc|rdimm|registered|\bddr3\b|\bimac\b|\bcamm', re.I)
@@ -35,24 +36,31 @@ CAMPOS_PRECOS = ['data', 'origem', 'loja', 'id', 'titulo', 'tipo', 'gb', 'preco_
 
 
 # ------------------------------------------------------------------ rede
-def baixar(url, prazo=45, limite=6_000_000, lingua='en-US,en;q=0.9'):
-    """Texto da página ou None. Prazo é o tempo total (não só por pacote); páginas enormes são cortadas."""
-    inicio = time.monotonic()
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': lingua})
-        with urllib.request.urlopen(req, timeout=min(prazo, 30)) as r:
-            partes, total = [], 0
-            while True:
-                bloco = r.read(65536)
-                if not bloco:
-                    break
-                partes.append(bloco); total += len(bloco)
-                if total > limite or time.monotonic() - inicio > prazo:
-                    break
-            return b''.join(partes).decode('utf-8', 'replace')
-    except Exception as erro:  # noqa: BLE001
-        print(f'  falhou {url[:110]}: {str(erro)[:80]}', file=sys.stderr)
-        return None
+def baixar(url, prazo=45, limite=6_000_000, lingua='en-US,en;q=0.9', tentativas=4):
+    """Texto da página ou None. Prazo é o tempo total (não só por pacote); páginas enormes são cortadas.
+
+    O Arquivo da Internet responde 429/503 quando recebe pedidos demais: espera cada vez mais e tenta de novo."""
+    for i in range(tentativas):
+        inicio = time.monotonic()
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': lingua})
+            with urllib.request.urlopen(req, timeout=min(prazo, 30)) as r:
+                partes, total = [], 0
+                while True:
+                    bloco = r.read(65536)
+                    if not bloco:
+                        break
+                    partes.append(bloco); total += len(bloco)
+                    if total > limite or time.monotonic() - inicio > prazo:
+                        break
+                return b''.join(partes).decode('utf-8', 'replace')
+        except Exception as erro:  # noqa: BLE001
+            codigo = getattr(erro, 'code', None)
+            ultima = i == tentativas - 1 or codigo in (403, 404, 410)
+            print(f'  falhou {url[:110]}: {str(erro)[:80]}' + ('' if ultima else f'; nova tentativa em {20 * 2 ** i}s'), file=sys.stderr)
+            if ultima:
+                return None
+            time.sleep(20 * 2 ** i)
 
 
 def cdx(params, prazo=60):
@@ -243,8 +251,7 @@ def produtos_eua(loja, desde):
     contagem = {}
     for l in linhas:
         u = l['original'].split('?')[0].split('#')[0]
-        info = classificar(titulo_do_endereco(u).replace(' x ', 'x'))
-        if not info:
+        if not conf.get('titulo_na_pagina') and not classificar(titulo_do_endereco(u).replace(' x ', 'x')):
             continue
         k = re.sub(r'^https?://', '', u).lower().rstrip('/')
         contagem.setdefault(k, {'url': u, 'n': 0, 'loja': loja})['n'] += 1
@@ -252,12 +259,15 @@ def produtos_eua(loja, desde):
     return sorted(contagem.values(), key=lambda c: -c['n'])
 
 
-def copias_mensais(url, desde):
-    return cdx({'url': url, 'output': 'json', 'from': desde.replace('-', ''), 'filter': 'statuscode:200',
-                'collapse': 'timestamp:6', 'fl': 'timestamp,original'})
+def copias_mensais(url, desde, ate=None):
+    p = {'url': url, 'output': 'json', 'from': desde.replace('-', ''), 'filter': 'statuscode:200',
+         'collapse': 'timestamp:6', 'fl': 'timestamp,original'}
+    if ate:
+        p['to'] = ate
+    return cdx(p)
 
 
-def arquivo(desde, minutos, max_paginas=80, pausa=1.5):
+def arquivo(desde, minutos, max_paginas=80, pausa=3):
     fim = time.monotonic() + minutos * 60
     existentes = ler_csv('precos.csv')
     lidas = {l['copia'] for l in existentes}
@@ -271,8 +281,10 @@ def arquivo(desde, minutos, max_paginas=80, pausa=1.5):
         texto = baixar(f'https://web.archive.org/web/{ts}id_/{original}')
         time.sleep(pausa)
         lido = leitor(texto or '')
+        if texto is None:
+            return  # falha de rede: tenta de novo na próxima rodada
         if not lido:
-            sem_preco.append({'copia': copia, 'motivo': 'sem preço legível' if texto else 'falha ao baixar'}); return
+            sem_preco.append({'copia': copia, 'motivo': 'sem preço legível'}); return
         titulo, preco, estoque = lido if len(lido) == 3 else (*lido, True)
         info = classificar(titulo)
         if not info or not estoque:
@@ -297,13 +309,15 @@ def arquivo(desde, minutos, max_paginas=80, pausa=1.5):
         if time.monotonic() > fim:
             break
         for url in [f'www.aliexpress.com/item/{ident}.html', f'www.aliexpress.us/item/{int(ident) + DESLOCAMENTO_US}.html']:
-            for c in copias_mensais(url, desde):
+            # As páginas de item de 2026 já não trazem o preço no HTML (montado no navegador): só cópias até 2025.
+            for c in copias_mensais(url, desde, ate='2025'):
                 if time.monotonic() > fim:
                     break
                 ler_copia('China', 'AliExpress', ident, c['timestamp'], c['original'], ler_item_ali)
             time.sleep(pausa)
     gravar_csv('precos.csv', CAMPOS_PRECOS, sorted(existentes + novas, key=lambda l: (l['data'], l['origem'], l['id'])))
-    gravar_csv('copias_sem_preco.csv', ['copia', 'motivo'], ler_csv('copias_sem_preco.csv') + sem_preco)
+    antigas = [l for l in ler_csv('copias_sem_preco.csv') if l['motivo'] != 'falha ao baixar']
+    gravar_csv('copias_sem_preco.csv', ['copia', 'motivo'], antigas + sem_preco)
     print(f'arquivo: {len(novas)} preços novos, {len(sem_preco)} cópias sem preço aproveitável')
 
 

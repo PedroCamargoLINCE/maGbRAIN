@@ -34,7 +34,7 @@ jobs:
         run: |
           PARTES="${{ github.event.inputs.partes }}"; MIN="${{ github.event.inputs.minutos }}"
           if [ "${{ github.event_name }}" = schedule ]; then PARTES="cambio aliexpress calcular"; fi
-          if [ "${{ github.event_name }}" = push ]; then PARTES="cambio aliexpress arquivo calcular"; MIN=60; fi
+          if [ "${{ github.event_name }}" = push ]; then PARTES="arquivo calcular"; MIN=120; fi
           python projects/REP-0026-monitor-precos/coleta/internacional.py $PARTES --minutos "${MIN:-150}"
       - name: Gravar os dados
         if: always()
