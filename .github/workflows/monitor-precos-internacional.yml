@@ -1,0 +1,50 @@
+name: Monitor de preços (China e EUA)
+# REP-0026: preço da RAM no AliExpress, Newegg e Micro Center, em reais com os impostos de cada época.
+# Todo dia: câmbio do Banco Central + busca do AliExpress. À mão (Run workflow): histórico do Arquivo da Internet.
+on:
+  schedule:
+    - cron: '20 10 * * *'   # 7h20 em Brasília, depois da coleta brasileira
+  workflow_dispatch:
+    inputs:
+      partes:
+        description: 'Partes a rodar (cambio aliexpress arquivo calcular)'
+        default: 'cambio aliexpress arquivo calcular'
+      minutos:
+        description: 'Tempo máximo para o histórico'
+        default: '150'
+  push:
+    branches: [claude/project-thread-nrzxzu]
+    paths: [projects/REP-0026-monitor-precos/coleta/internacional.py, .github/workflows/monitor-precos-internacional.yml]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: monitor-precos-internacional
+  cancel-in-progress: false
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Coletar
+        run: |
+          PARTES="${{ github.event.inputs.partes }}"; MIN="${{ github.event.inputs.minutos }}"
+          if [ "${{ github.event_name }}" = schedule ]; then PARTES="cambio aliexpress calcular"; fi
+          if [ "${{ github.event_name }}" = push ]; then PARTES="cambio aliexpress arquivo calcular"; MIN=60; fi
+          python projects/REP-0026-monitor-precos/coleta/internacional.py $PARTES --minutos "${MIN:-150}"
+      - name: Gravar os dados
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/REP-0026-monitor-precos/app/dados/internacional
+          if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
+          git commit -m "REP-0026: preços da China e dos EUA de $(TZ=America/Sao_Paulo date +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_NAME}" = main ]; then gh workflow run pages.yml --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}

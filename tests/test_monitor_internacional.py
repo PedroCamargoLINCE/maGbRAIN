@@ -15,6 +15,19 @@ def carregar(nome):
 
 
 impostos = carregar('impostos')
+import sys; sys.path.insert(0, str(COLETA))
+inter = carregar('internacional')
+
+BUSCA = ('"itemList":{"content":[{"redirectedId":"3256809109139219","productId":"3256809109139219","title":{"displayTitle":'
+         '"CUSU DDR5 5600MHz 16gb 32gb 64gb Memory Ram"},"prices":{"salePrice":{"discount":40,"priceType":"sale_price",'
+         '"currencyCode":"USD","minPrice":250.47,"formattedPrice":"US $250.47"}}},'
+         '{"productId":"1005006000000001","title":{"displayTitle":"Kingbank DDR4 16GB 3200MHz Desktop Memory \\u002F heatsink"},'
+         '"prices":{"salePrice":{"currencyCode":"USD","minPrice":31.5}}}]}')
+NEWEGG = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"CORSAIR Vengeance LPX '
+          '16GB (2 x 8GB) 288-Pin PC RAM DDR4 3200 (PC4 25600) Desktop Memory Model CMK16GX4M2B3200C16","offers":{"@type":'
+          '"Offer","price":"42.99","priceCurrency":"USD","availability":"https://schema.org/InStock"}}</script>')
+ALI_ITEM = '"subject":"KingBank DDR4 32GB 3200MHz Desktop RAM","formatedActivityPrice":"US $55.10","x":1'
+
 
 
 class Regras(unittest.TestCase):
@@ -56,6 +69,49 @@ class Contas(unittest.TestCase):
         self.assertAlmostEqual(c['total_brl'], 106.5 * 5 * 1.035, places=1)
         self.assertTrue(c['dentro_da_cota'])
         self.assertEqual(impostos.nos_eua(100, 5.0, '2026-06-01', 'sem_sales_tax')['total_brl'], round(500 * 1.035, 2))
+
+
+class Leitores(unittest.TestCase):
+    def test_busca_ali(self):
+        itens = inter.ler_busca_ali(BUSCA)
+        self.assertEqual([i['id'] for i in itens], ['1005009295453971', '1005006000000001'])
+        self.assertEqual(itens[0]['preco_usd'], 250.47)
+        self.assertIsNone(inter.classificar(itens[0]['titulo']))   # várias capacidades: fica de fora
+        self.assertEqual(inter.classificar(itens[1]['titulo'])['gb'], 16)
+
+    def test_newegg_ld(self):
+        nome, preco, estoque = inter.ler_produto_ld(NEWEGG)
+        self.assertEqual((preco, estoque), (42.99, True))
+        self.assertEqual((inter.classificar(nome)['tipo'], inter.classificar(nome)['gb']), ('DDR4', 16))
+        self.assertFalse(inter.ler_produto_ld(NEWEGG.replace('InStock', 'OutOfStock'))[2])
+
+    def test_item_ali(self):
+        self.assertEqual(inter.ler_item_ali(ALI_ITEM), ('KingBank DDR4 32GB 3200MHz Desktop RAM', 55.10))
+
+    def test_classificar(self):
+        self.assertEqual(inter.classificar('G.SKILL 32GB (2 x 16GB) DDR5 6000 Non-ECC Unbuffered Desktop Memory')['gb'], 32)
+        for t in ['Crucial 16GB DDR4 3200 SODIMM Laptop Memory', 'Samsung 32GB DDR5 4800 ECC Registered Server RDIMM']:
+            self.assertIsNone(inter.classificar(t), t)
+
+
+class Calculo(unittest.TestCase):
+    def test_calcular_e_indice(self):
+        import tempfile
+        antigo = inter.DADOS
+        self.addCleanup(setattr, inter, 'DADOS', antigo)
+        with tempfile.TemporaryDirectory() as d:
+            inter.DADOS = Path(d)
+            inter.gravar_csv('cambio.csv', ['data', 'ptax_venda'], [{'data': '2024-09-02', 'ptax_venda': '5.6'}])
+            linhas = [{'data': '2024-09-1%d' % i, 'origem': 'EUA', 'loja': 'Newegg', 'id': str(i), 'titulo': 't', 'tipo': 'DDR4',
+                       'gb': 16, 'preco_usd': 40 + i, 'fonte': 'Arquivo da Internet', 'copia': 'c%d' % i} for i in range(3)]
+            inter.gravar_csv('precos.csv', inter.CAMPOS_PRECOS, linhas)
+            inter.calcular()
+            custos = inter.ler_csv('custos.csv')
+            self.assertEqual(len(custos), 3)
+            c0 = impostos.importado(40, 5.6, '2024-09-10', certificada=False, cobra_em_usd=True)['total_brl']
+            self.assertEqual(float(custos[0]['importado_brl']), c0)
+            idx = inter.ler_csv('indice.csv')
+            self.assertEqual({(i['cenario'], i['n']) for i in idx}, {('importado', '3'), ('comprado nos EUA', '3')})
 
 
 if __name__ == '__main__':
