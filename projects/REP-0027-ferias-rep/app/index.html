@@ -143,6 +143,14 @@ td.c.rf i{border-top-right-radius:11px;border-bottom-right-radius:11px;margin-ri
 .d-ex{position:relative;width:24px;height:24px;border-radius:7px;background:var(--vazio);border:1px solid var(--line)}
 .d-ex .o{position:absolute;right:-6px;top:-7px;font-size:10px;line-height:15px;min-width:15px;padding:0 3px;border-radius:999px;background:var(--casa);color:#fff;border:2px solid var(--card);text-align:center}
 @media (hover:none){.so-pc{display:none}}
+.compartilhar{text-align:center;padding:28px 18px}
+.compartilhar .big{font-size:56px;line-height:1}
+.compartilhar h2{margin:8px 0}
+.compartilhar .linkbox{justify-content:center;max-width:560px;margin:12px auto}
+.compartilhar .linkbox input{text-align:center;font-size:14px}
+.acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
+.btn.zap{background:#25d366;color:#08331a;text-decoration:none;font-size:17px;padding:12px 22px}
+.btn.grande{font-size:18px;padding:14px 26px}
 /* Minhas datas */
 .quem{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .quem button{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600}
@@ -227,21 +235,21 @@ footer a{color:inherit}
     <button role="tab" data-tab="geral" aria-selected="true">📅 Visão geral</button>
     <button role="tab" data-tab="minhas" aria-selected="false">✍️ Minhas datas</button>
     <button role="tab" data-tab="moradores" aria-selected="false">👥 Moradores</button>
-    <button role="tab" data-tab="planilha" aria-selected="false">🔗 Planilha</button>
+    <button role="tab" data-tab="planilha" aria-selected="false">📲 Compartilhar</button>
   </div>
 </nav>
 <main class="wrap">
   <div id="banner-local" class="banner" hidden>
-    <span>💡</span>
-    <span><b>Modo teste:</b> o que você marcar fica só neste aparelho. Para a rep inteira usar junto, conecte uma planilha do Google (leva uns 3 minutos).</span>
-    <button class="btn small" data-go="planilha">Conectar</button>
+    <span>📲</span>
+    <span><b>Ainda só neste aparelho.</b> Gere o link para a rep marcar junto.</span>
+    <button class="btn small" data-go="planilha">Gerar link</button>
   </div>
   <section id="tab-geral" role="tabpanel"></section>
   <section id="tab-minhas" role="tabpanel" hidden></section>
   <section id="tab-moradores" role="tabpanel" hidden></section>
   <section id="tab-planilha" role="tabpanel" hidden></section>
 </main>
-<footer>Ideia <a href="https://github.com/PedroCamargoLINCE/maGbRAIN/tree/main/ideas/REP-0027-ferias-rep">REP-0027</a> do maGbRAIN · os dados ficam na planilha de vocês, não neste site.</footer>
+<footer>Ideia <a href="https://github.com/PedroCamargoLINCE/maGbRAIN/tree/main/ideas/REP-0027-ferias-rep">REP-0027</a> do maGbRAIN · as datas ficam guardadas só no link de vocês, não no código.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -313,36 +321,69 @@ function quemNoDia(d) {
 }
 
 // ---------- armazenamento ----------
-const LS = { url: 'ferias-rep:planilha', local: 'ferias-rep:local', eu: 'ferias-rep:eu' };
+// Sem conta e sem configurar nada: a "casa" da rep é um documento JSON num serviço público gratuito.
+// O endereço dele vai só no link (#casa=...), nunca no código. Sem casa, tudo fica neste aparelho.
+const LS = { casa: 'ferias-rep:casa', local: 'ferias-rep:local', eu: 'ferias-rep:eu' };
+const aleatorio = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const SERVICOS = {
+  // jsonblob.com: POST cria, GET lê, PUT substitui
+  jb: {
+    url: id => 'https://jsonblob.com/api/jsonBlob/' + id,
+    async criar(dados) {
+      const r = await fetch('https://jsonblob.com/api/jsonBlob', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dados) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const id = r.headers.get('X-jsonblob') || (r.headers.get('Location') || '').split('/').pop();
+      if (!/^[\w-]{6,}$/.test(id || '')) throw new Error('sem id');
+      return id;
+    },
+    async ler(id) { const r = await fetch(this.url(id), { headers: { Accept: 'application/json' }, cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+    async gravar(id, dados) { const r = await fetch(this.url(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dados) }); if (!r.ok) throw new Error('HTTP ' + r.status); },
+  },
+  // mantledb.sh: um espaço com nome aleatório; POST grava, GET lê
+  md: {
+    url: id => 'https://mantledb.sh/v2/' + id + '/casa',
+    async criar(dados) { const id = 'ferias-rep-' + aleatorio(20); await this.gravar(id, dados); await this.ler(id); return id; },
+    async ler(id) { const r = await fetch(this.url(id), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); return j && !j.people && j.data ? j.data : (j && !j.people && j.value ? j.value : j); },
+    async gravar(id, dados) { const r = await fetch(this.url(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) }); if (!r.ok) throw new Error('HTTP ' + r.status); },
+  },
+};
+function casaValida(c) { const m = /^(jb|md):([\w-]{6,80})$/.exec(c || ''); return m && SERVICOS[m[1]] ? { srv: SERVICOS[m[1]], id: m[2] } : null; }
 const store = {
-  url: null,
-  get modo() { return this.url ? 'planilha' : 'local'; },
+  casa: null,
+  get modo() { return this.casa ? 'casa' : 'local'; },
   async carregar() {
-    if (!this.url) {
+    const c = casaValida(this.casa);
+    if (!c) {
       try { const s = JSON.parse(localStorage.getItem(LS.local)); if (s && s.people) return s; } catch {}
       return { settings: {...PADRAO}, people: [], marks: {} };
     }
-    const r = await fetch(this.url + (this.url.includes('?') ? '&' : '?') + 't=' + Date.now(), { redirect: 'follow' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    if (j.erro) throw new Error(j.erro);
-    return j;
+    return c.srv.ler(c.id);
   },
   async enviar(ops) {
-    if (!this.url) { localStorage.setItem(LS.local, JSON.stringify(state)); return null; }
-    const r = await fetch(this.url, { method: 'POST', body: JSON.stringify({ op: 'lote', ops }), redirect: 'follow' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    if (j.erro) throw new Error(j.erro);
-    return j;
-  }
+    const c = casaValida(this.casa);
+    if (!c) { localStorage.setItem(LS.local, JSON.stringify(state)); return null; }
+    // lê a versão mais nova, aplica só as mudanças desta pessoa e grava: duas pessoas marcando juntas não se apagam
+    const atual = normalizar(await c.srv.ler(c.id));
+    ops.forEach(o => aplicar(atual, o));
+    const dados = paraGuardar(atual);
+    await c.srv.gravar(c.id, dados);
+    return dados;
+  },
+  async criarCasa(dados) {
+    let ultimoErro;
+    for (const k of ['jb', 'md']) {
+      try { const id = await SERVICOS[k].criar(dados); return k + ':' + id; } catch (e) { console.warn(k, e); ultimoErro = e; }
+    }
+    throw ultimoErro;
+  },
 };
+function paraGuardar(s) { return { v: 1, settings: s.settings, people: s.people, marks: s.marks }; }
 function normalizar(j) {
+  j = j || {};
   return {
     settings: { inicio: j.settings?.inicio || PADRAO.inicio, fim: j.settings?.fim || PADRAO.fim },
-    people: (j.people || []).map(p => ({ id: String(p.id), nome: String(p.nome || 'Sem nome'), cor: p.cor, emoji: p.emoji })),
-    marks: j.marks || {},
-    planilhaUrl: typeof j.planilhaUrl === 'string' && j.planilhaUrl.startsWith('https://docs.google.com/') ? j.planilhaUrl : null,
+    people: (Array.isArray(j.people) ? j.people : []).map(p => ({ id: String(p.id), nome: String(p.nome || 'Sem nome'), cor: p.cor, emoji: p.emoji })),
+    marks: j.marks && typeof j.marks === 'object' ? j.marks : {},
   };
 }
 
@@ -381,7 +422,7 @@ async function recarregar(silencioso) {
     const j = await store.carregar();
     if (enviando || fila.length || pintando) return;
     state = normalizar(j); falhou = false; render();
-  } catch (e) { console.warn(e); falhou = true; if (!silencioso) toast('Não consegui ler a planilha. Confira o link na aba Planilha.'); }
+  } catch (e) { console.warn(e); falhou = true; if (!silencioso) toast('Sem conexão com a casa da rep. Tentando de novo…'); }
   sync();
 }
 function sync() {
@@ -389,9 +430,9 @@ function sync() {
   el.className = 'sync';
   if (falhou) { el.classList.add('err'); tx.textContent = fila.length ? 'Sem conexão · tentando de novo' : 'Sem conexão'; }
   else if (enviando || fila.length) { el.classList.add('busy'); tx.textContent = 'Salvando…'; }
-  else if (store.modo === 'local') { el.classList.add('local'); tx.textContent = 'Modo teste · só neste aparelho'; }
-  else { el.classList.add('ok'); tx.textContent = 'Salvo na planilha da rep'; }
-  $('#banner-local').hidden = store.modo !== 'local' || aba === 'planilha';
+  else if (store.modo === 'local') { el.classList.add('local'); tx.textContent = 'Só neste aparelho'; }
+  else { el.classList.add('ok'); tx.textContent = 'Salvo para a rep toda'; }
+  $('#banner-local').hidden = store.modo !== 'local' || aba === 'planilha' || !state.people.length;
 }
 
 // ---------- abas ----------
@@ -679,84 +720,64 @@ function renderMoradores() {
   };
 }
 
-// ---------- Planilha ----------
-function linkCompartilhar() { return location.origin + location.pathname + '#planilha=' + encodeURIComponent(store.url); }
+// ---------- Compartilhar ----------
+function linkCasa() { return location.origin + location.pathname + '#casa=' + store.casa; }
+let criando = false;
+async function criarCasa() {
+  if (criando) return;
+  criando = true; render();
+  try {
+    const casa = await store.criarCasa(paraGuardar(state));
+    store.casa = casa; localStorage.setItem(LS.casa, casa); localStorage.removeItem(LS.local);
+    history.replaceState(null, '', location.pathname + '#casa=' + casa);
+    falhou = false;
+    toast('Pronto! Agora é só mandar o link 🎉');
+    irPara('planilha');
+  } catch (e) {
+    console.warn(e); toast('Não consegui criar agora. Tente de novo em instantes.');
+  } finally { criando = false; render(); sync(); }
+}
 function renderPlanilha() {
   const el = $('#tab-planilha');
-  const conectado = store.modo === 'planilha';
-  const temLocal = (() => { try { return (JSON.parse(localStorage.getItem(LS.local)) || {}).people?.length; } catch { return 0; } })();
   let h = '';
-  if (conectado) {
-    h += `<div class="card" style="margin-bottom:16px"><h2>✅ Conectado à planilha da rep</h2>
-      <p class="hint">Tudo o que vocês marcam vai para a planilha do Google e aparece para todo mundo (a página se atualiza sozinha a cada 20 segundos).</p>
-      <b>Link para mandar no grupo da rep</b>
-      <div class="linkbox"><input type="text" readonly value="${esc(linkCompartilhar())}" id="lk"><button class="btn" data-copiar-link>📋 Copiar link</button></div>
-      <p class="hint" style="margin-top:8px">Quem tiver esse link consegue ver e editar as datas. Mande só para a rep.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${state.planilhaUrl ? `<a class="btn ghost" href="${esc(state.planilhaUrl)}" target="_blank" rel="noopener">📄 Abrir no Google Planilhas</a>` : ''}
-        ${temLocal ? `<button class="btn ghost" data-levar>⬆️ Enviar o que marquei no modo teste</button>` : ''}
-        <button class="btn ghost" data-desconectar>Desconectar deste aparelho</button>
-      </div></div>`;
+  if (store.modo === 'casa') {
+    const link = linkCasa();
+    const msg = `🏠 Férias da rep: marca aqui os dias em que você vai estar em casa (1/12 a 1/3) 👉 ${link}`;
+    h += `<div class="card compartilhar">
+      <div class="big">📲</div>
+      <h2>Link da rep pronto</h2>
+      <div class="linkbox"><input type="text" readonly value="${esc(link)}" id="lk" aria-label="Link da rep"></div>
+      <div class="acoes">
+        <a class="btn zap" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Mandar no WhatsApp</a>
+        <button class="btn ghost" data-copiar-link>📋 Copiar link</button>
+      </div>
+      <p class="hint">Quem tiver o link vê e edita as datas. Mande só no grupo da rep.</p>
+    </div>`;
+  } else {
+    h += `<div class="card compartilhar">
+      <div class="big">🏠</div>
+      <h2>Criar a casa da rep</h2>
+      <p class="hint">Um toque e sai o link para o grupo. Sem conta, sem planilha.</p>
+      <button class="btn grande" data-criar ${criando ? 'disabled' : ''}>${criando ? '⏳ Criando…' : '✨ Criar e gerar o link'}</button>
+    </div>`;
   }
-  h += `<div class="grid2"><div class="card"><h2>${conectado ? '🛠️ Como foi montado' : '🔗 Ligar a uma planilha do Google'}</h2>
-    <p class="hint">As datas ficam numa planilha do Google de alguém da rep. Este site só mostra e edita. Uma pessoa faz isso uma vez e manda o link para o resto.</p>
-    <ol class="passos">
-      <li>Crie uma planilha nova: <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>.</li>
-      <li>No menu, <b>Extensões → Apps Script</b>. Apague o que estiver lá e cole o código: <button class="btn small" data-copiar-codigo>📋 Copiar código</button></li>
-      <li>Clique no 💾 para salvar e depois em <b>Implantar → Nova implantação</b>. Na engrenagem, escolha <b>App da Web</b>.</li>
-      <li>Em <b>Executar como</b> deixe <b>Eu</b>; em <b>Quem pode acessar</b> escolha <b>Qualquer pessoa</b>. Clique em Implantar e autorize com sua conta (o Google avisa que o app não é verificado: “Avançado → Acessar”, porque o código é seu).</li>
-      <li>Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>) e cole aqui embaixo.</li>
-    </ol></div>
-    <div class="card"><h2>Colar o endereço</h2>
-      <p class="hint">Começa com <code>https://script.google.com/macros/s/</code></p>
-      <div class="linkbox"><input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec" value="${conectado ? esc(store.url) : ''}"><button class="btn" data-conectar>Conectar</button></div>
-      <p class="hint" style="margin-top:14px">Na planilha, a aba <b>Férias</b> fica com uma linha por morador e uma coluna por dia (<i>casa</i>, <i>talvez</i> ou <i>fora</i>). Na aba <b>Config</b> dá para mudar o começo e o fim das férias.</p>
-      <h2 style="margin-top:18px">📆 Período das férias</h2>
+  h += `<div class="card" style="margin-top:16px"><h2>📆 Período das férias</h2>
       <div class="intervalo" style="margin-top:6px">
         <label>Começa<input type="date" id="per-ini" value="${state.settings.inicio}"></label>
         <label>Termina<input type="date" id="per-fim" value="${state.settings.fim}"></label>
         <button class="btn ghost" data-periodo>Salvar período</button>
-      </div>
-    </div></div>`;
+      </div></div>`;
   el.innerHTML = h;
-  el.onclick = async e => {
+  el.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.hasAttribute('data-copiar-link')) copiar(linkCompartilhar(), 'Link copiado! Agora é só mandar no grupo.');
-    else if (t.hasAttribute('data-copiar-codigo')) {
-      try { const r = await fetch('planilha.gs'); if (!r.ok) throw 0; copiar(await r.text(), 'Código copiado. Cole no Apps Script.'); }
-      catch { window.open('https://github.com/PedroCamargoLINCE/maGbRAIN/blob/main/projects/REP-0027-ferias-rep/app/planilha.gs', '_blank', 'noopener'); }
-    }
-    else if (t.hasAttribute('data-conectar')) conectar($('#url').value.trim());
-    else if (t.hasAttribute('data-desconectar')) { store.url = null; localStorage.removeItem(LS.url); history.replaceState(null, '', location.pathname); await recarregar(); renderPlanilha(); toast('Desconectado. Voltou ao modo teste.'); }
-    else if (t.hasAttribute('data-levar')) {
-      const loc = JSON.parse(localStorage.getItem(LS.local));
-      const ops = [];
-      loc.people.forEach(p => { if (!state.people.some(x => x.nome.toLowerCase() === p.nome.toLowerCase())) ops.push({ op: 'pessoa', id: p.id, pessoa: p }, { op: 'dias', id: p.id, dias: { ...loc.marks[p.id] } }); });
-      if (!ops.length) { toast('Esses nomes já estão na planilha.'); return; }
-      mudar({ op: 'lote', ops }, true);
-      localStorage.removeItem(LS.local);
-      toast('Enviado para a planilha!');
-    }
+    if (t.hasAttribute('data-copiar-link')) copiar(linkCasa(), 'Link copiado!');
+    else if (t.hasAttribute('data-criar')) criarCasa();
     else if (t.hasAttribute('data-periodo')) {
       const inicio = $('#per-ini').value, fim = $('#per-fim').value;
       if (!inicio || !fim || inicio > fim || intervalo(inicio, fim).length > 366) { toast('Período inválido (até um ano).'); return; }
       mudar({ op: 'periodo', inicio, fim }, true); toast('Período salvo');
     }
   };
-}
-async function conectar(url) {
-  if (!/^https:\/\/script\.google(usercontent)?\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { toast('Esse endereço não parece de um App da Web do Apps Script (termina em /exec).'); return; }
-  const antes = store.url;
-  store.url = url; sync(); $('#sync-txt').textContent = 'Testando…';
-  try {
-    state = normalizar(await store.carregar());
-    localStorage.setItem(LS.url, url);
-    falhou = false; render(); sync();
-    toast('Conectado! Copie o link e mande para a rep.');
-  } catch (e) {
-    console.warn(e); store.url = antes; sync();
-    toast('Não deu para ler. Confira se escolheu “Qualquer pessoa” ao implantar.');
-  }
 }
 async function copiar(texto, msg) {
   try { await navigator.clipboard.writeText(texto); toast(msg); }
@@ -765,24 +786,25 @@ async function copiar(texto, msg) {
 
 // ---------- início ----------
 (function iniciar() {
-  const m = location.hash.match(/planilha=([^&]+)/);
-  if (m) { try { const u = decodeURIComponent(m[1]); if (/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) { localStorage.setItem(LS.url, u); } } catch {} }
-  store.url = localStorage.getItem(LS.url);
+  const m = location.hash.match(/casa=([^&]+)/);
+  if (m && casaValida(decodeURIComponent(m[1]))) localStorage.setItem(LS.casa, decodeURIComponent(m[1]));
+  store.casa = casaValida(localStorage.getItem(LS.casa)) ? localStorage.getItem(LS.casa) : null;
   sync(); render();
-  // link com #moradores=Ana,Bia,... já preenche a lista quando ela está vazia (os nomes não ficam no código)
+  // link com #moradores=Ana,Bia,... preenche a lista e já cria a casa compartilhada (os nomes não ficam no código)
   const mm = location.hash.match(/moradores=([^&]+)/);
-  recarregar().then(() => {
+  recarregar().then(async () => {
     if (!mm || state.people.length || falhou) return;
     let nomes = [];
     try { nomes = decodeURIComponent(mm[1]).split(',').map(n => n.trim().slice(0, 40)).filter(Boolean).slice(0, 30); } catch {}
     if (!nomes.length) return;
-    mudar({ op: 'lote', ops: nomes.map((nome, i) => ({ op: 'pessoa', id: novoId(), pessoa: { nome, cor: CORES[i % CORES.length], emoji: EMOJIS[i % EMOJIS.length] } })) }, true);
     history.replaceState(null, '', location.pathname + location.hash.replace(/[#&]?moradores=[^&]+/, '').replace(/^&/, '#'));
-    toast(`${nomes.length} moradores adicionados 🎉`);
+    const ops = nomes.map((nome, i) => ({ op: 'pessoa', id: novoId(), pessoa: { nome, cor: CORES[i % CORES.length], emoji: EMOJIS[i % EMOJIS.length] } }));
+    if (store.modo === 'casa') { mudar({ op: 'lote', ops }, true); toast(`${nomes.length} moradores adicionados 🎉`); return; }
+    ops.forEach(o => aplicar(state, o)); localStorage.setItem(LS.local, JSON.stringify(state)); render();
+    await criarCasa();
   });
-  setInterval(() => { if (store.modo === 'planilha' && document.visibilityState === 'visible') recarregar(true); }, 20000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && store.modo === 'planilha') recarregar(true); });
-  if (!localStorage.getItem(LS.eu) && !m) {/* primeira visita: fica na visão geral */}
+  setInterval(() => { if (store.modo === 'casa' && document.visibilityState === 'visible') recarregar(true); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && store.modo === 'casa') recarregar(true); });
 })();
 })();
 </script>
