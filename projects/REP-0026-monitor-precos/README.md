@@ -3,11 +3,11 @@
 Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou caindo, com a tendência geral de cada componente em primeiro lugar e o histórico de cada produto em segundo. Começa pela memória RAM. Ideia em [REP-0026](../../ideas/REP-0026-monitor-precos/IDEA.md).
 
 ## O que tem aqui
-- `app/index.html`: o dashboard, uma página estática sem dependências externas. Na publicação do mapa fica em `monitor-precos/`.
+- `app/index.html`: o dashboard, uma página estática sem dependências externas. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
 - `app/dados/`: os dados que a página lê (detalhes abaixo).
 - `coleta/coletar.py`: o coletor diário, só com a biblioteca padrão do Python.
-- `coleta/historico_arquivo.py`: baixa uma vez o histórico dos últimos dois anos a partir do Arquivo da Internet (web.archive.org).
-- `../../.github/workflows/monitor-precos-historico.yml`: roda o script acima pelo botão "Run workflow" na aba Actions.
+- `coleta/historico_arquivo.py`: monta o histórico dos últimos dois anos a partir do Arquivo da Internet (web.archive.org). Retoma de onde parou e começa pelos meses mais recentes.
+- `../../.github/workflows/monitor-precos-historico.yml`: roda o script acima todo domingo e pelo botão "Run workflow" na aba Actions (até 5h20 por rodada).
 - `../../.github/workflows/monitor-precos.yml`: roda o coletor todo dia às 7h de Brasília, grava os dados na `main` e republica o mapa.
 
 ## Usar
@@ -15,8 +15,15 @@ Para ver localmente: `cd app && python -m http.server` e abra http://localhost:8
 
 Para coletar à mão: `python coleta/coletar.py` (ou `--so kabum`, `--so trendforce`, `--data AAAA-MM-DD`). Testes: `python -m unittest tests.test_monitor_precos` na raiz do repositório.
 
+## Como ler a página
+1. **A RAM baixou mesmo?** A resposta em uma frase, calculada dos dados (nada escrito à mão), e três cartões: preço típico por GB de DDR4 e DDR5 no Brasil e o spot mundial do chip DDR4.
+2. **Como o preço chegou até aqui**: o preço típico mês a mês desde dez/2024, em R$/GB ou R$ por produto, com filtro de capacidade e período. Bolinha vazia é mês com amostra pequena (3 ou 4 produtos); linha tracejada cruza meses sem dados.
+3. **O que o mercado mundial está dizendo**: spot da TrendForce (chip e pente), que costuma virar antes do varejo. Clicar num item da tabela troca a linha do gráfico.
+4. **Produto por produto**: cada memória lida, com preço, R$/GB, minigráfico do histórico e variação. Clicar abre o gráfico do produto com o link de cada cópia arquivada.
+5. **O que a imprensa registrou** e **De onde vêm os dados**.
+
 ## Dados e fontes
-Cada linha carrega a coluna `fonte`, e a página mostra uma etiqueta para cada número: **coletor**, **lido à mão** ou **notícia**. Nada é estimado ou simulado.
+Cada linha carrega a coluna `fonte`, e a página mostra uma etiqueta para cada número: **arquivo**, **coletor**, **lido à mão** ou **notícia**. Nada é estimado ou simulado.
 
 | Arquivo | O que guarda | Fonte |
 |---|---|---|
@@ -33,6 +40,7 @@ Fica de fora do índice: memória de notebook (SO-DIMM), de servidor (ECC/RDIMM)
 
 ## Limites conhecidos
 - O histórico de dois anos depende do que o Arquivo da Internet guardou: a amostra muda de mês para mês e favorece produtos populares. Zoom, Buscapé e PCPartPicker, que têm histórico pronto, bloqueiam leitura automática.
-- `historico_arquivo.py` não rodou contra o Arquivo de verdade: o ambiente desta sessão não tinha acesso a ele. O leitor de preço tenta, em ordem, os dados schema.org da página, o JSON da loja e a meta tag de preço; os testes cobrem os três formatos.
-- Uma loja só (KaBuM). A mediana de uma loja pode refletir a política de preços dela.
-- O leitor da página da TrendForce foi escrito a partir do conteúdo lido em 30/11/2026, não do HTML bruto; a primeira coleta automática confirma se ele acerta a tabela. Se falhar, o dia fica sem spot (nada é inventado) e o workflow mostra o erro.
+- A emenda entre as duas fontes é aproximada: até novembro de 2026 o ponto do mês vem das cópias arquivadas de três lojas (poucos produtos por mês); daí em diante, da leitura diária do catálogo inteiro da KaBuM. A página avisa isso junto da resposta.
+- A leitura diária usa uma loja só (KaBuM). A mediana de uma loja pode refletir a política de preços dela.
+- O leitor de preço das cópias tenta, em ordem, os dados schema.org da página, o JSON da loja e a meta tag de preço. Cópias em que nenhum dos três aparece ficam anotadas em `coleta/arquivo_sem_preco.txt` e não são abertas de novo.
+- Se a página da TrendForce mudar de formato, o dia fica sem spot (nada é inventado) e o workflow mostra o erro.
