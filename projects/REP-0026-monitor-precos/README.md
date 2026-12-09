@@ -40,7 +40,8 @@ Fica de fora do índice: memória de notebook (SO-DIMM), de servidor (ECC/RDIMM)
 
 ## Limites conhecidos
 - O histórico de dois anos depende do que o Arquivo da Internet guardou: a amostra muda de mês para mês e favorece produtos populares. Zoom, Buscapé e PCPartPicker, que têm histórico pronto, bloqueiam leitura automática.
-- A emenda entre as duas fontes é aproximada: até novembro de 2026 o ponto do mês vem das cópias arquivadas de três lojas (poucos produtos por mês); daí em diante, da leitura diária do catálogo inteiro da KaBuM. A página avisa isso junto da resposta.
+- A emenda entre as duas fontes é aproximada: os pontos mensais vêm das cópias arquivadas de três lojas (poucos produtos por mês) e o ponto final, da leitura diária do catálogo inteiro da KaBuM. A página avisa isso junto da resposta.
+- Em 09/12/2026 o histórico vai de dezembro de 2024 a agosto de 2026. Janeiro de 2026 e setembro a novembro de 2026 ainda não têm 3 produtos em estoque nas cópias; o gráfico liga esses meses com linha tracejada. Quase metade das cópias lidas (236 de 486) era de produto sem estoque, com preço antigo na página, e fica fora do índice.
 - A leitura diária usa uma loja só (KaBuM). A mediana de uma loja pode refletir a política de preços dela.
 - O leitor de preço das cópias tenta, em ordem, os dados schema.org da página, o JSON da loja e a meta tag de preço. Cópias em que nenhum dos três aparece ficam anotadas em `coleta/arquivo_sem_preco.txt` e não são abertas de novo.
 - Se a página da TrendForce mudar de formato, o dia fica sem spot (nada é inventado) e o workflow mostra o erro.

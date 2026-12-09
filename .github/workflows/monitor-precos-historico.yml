@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: '0 6 * * 0'   # domingo, 3h em Brasília
   push:
-    branches: [main, claude/project-thread-cr71f4]
+    branches: [main]
     paths: [projects/REP-0026-monitor-precos/coleta/historico_arquivo.py, .github/workflows/monitor-precos-historico.yml]
   workflow_dispatch:
     inputs:

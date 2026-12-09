@@ -151,7 +151,7 @@ td.spark-c svg{display:block;width:96px;height:26px}
 
 <section id="brasil" aria-labelledby="t-br">
   <h2 id="t-br">Como o preço chegou até aqui</h2>
-  <p class="sub">Preço típico das memórias de desktop no Brasil, mês a mês. Até novembro de 2026 os pontos vêm de cópias antigas das páginas da KaBuM, Pichau e Terabyte; daí em diante, da leitura diária do catálogo da KaBuM.</p>
+  <p class="sub">Preço típico das memórias de desktop no Brasil, mês a mês. Os pontos mensais vêm de cópias antigas das páginas da KaBuM, Pichau e Terabyte<span id="br-ate"></span>; o ponto final, da leitura diária do catálogo da KaBuM.</p>
   <div class="cartao">
     <div class="controles">
       <div class="pilulas" role="group" aria-label="Medida">
@@ -384,8 +384,9 @@ async function carregar() {
   const ultima = D.atualizado?.ultima_coleta || coletas.at(-1);
   $('#estado-coleta').innerHTML = [
     ultima ? `Última leitura diária: <b>${dataBR(parseData(ultima))}</b>.` : 'A leitura diária ainda não rodou.',
-    meses.length ? `Histórico: ${D.arquivo.length} preços de ${new Set(D.arquivo.map(l => l.url)).size} páginas arquivadas, de ${nomeMes(meses[0].slice(0, 7))} a ${nomeMes(meses.at(-1).slice(0, 7))}.` : ''
+    meses.length ? `Histórico: ${D.arquivo.filter(l => l.disponivel !== '0').length} preços de produtos em estoque, lidos em ${new Set(D.arquivo.map(l => l.url)).size} páginas arquivadas, de ${mesExtenso(meses[0].slice(0, 7))} a ${mesExtenso(meses.at(-1).slice(0, 7))}.` : ''
   ].join(' ');
+  if (meses.length) $('#br-ate').textContent = ` (${mesExtenso(meses[0].slice(0, 7))} a ${mesExtenso(meses.at(-1).slice(0, 7))})`;
   montarSeletores();
   desenharTudo();
   addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(desenharTudo, 150); });
@@ -422,6 +423,7 @@ function serieBR(tipo, gb = 'todas') {
   return Object.entries(porMes).sort().map(([mes, l]) => ({mes, data: l.data, v: +l.mediana_por_gb, n: +l.n, fonte: l.fonte}));
 }
 const nomeMes = m => parseData(m + '-15').toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'}).replace('.', '');
+const mesExtenso = m => parseData(m + '-15').toLocaleDateString('pt-BR', {month: 'long', year: 'numeric', timeZone: 'UTC'});
 function leituraBR(tipo) {
   const s = serieBR(tipo);
   if (s.length < 4) return null;
@@ -459,7 +461,7 @@ function desenharResumo() {
     return;
   }
   const frase = r => {
-    const pico = `${BRL(r.pico.v)}/GB em ${nomeMes(r.pico.mes)}`;
+    const pico = `${BRL(r.pico.v)}/GB em ${mesExtenso(r.pico.mes)}`;
     if (r.vsPico > -5) return `<b>${r.tipo}</b> está no ponto mais caro da série (${BRL(r.u.v)}/GB${r.pico.mes !== r.u.mes ? `; pico de ${pico}` : ''})`;
     if (r.vs3 != null && r.vs3 < -3) return `<b>${r.tipo}</b> caiu ${PCT(-r.vsPico).replace('+', '')} desde o pico (${pico}) e segue caindo`;
     return `<b>${r.tipo}</b> está ${PCT(-r.vsPico).replace('+', '')} abaixo do pico (${pico}), mas parou de cair`;
@@ -468,7 +470,7 @@ function desenharResumo() {
   const titulo = caiu ? 'Baixou um pouco desde o pico, mas segue muito acima de antes da alta.'
     : algum ? 'Em parte: um tipo recuou do pico, o outro não.'
     : 'Não. No Brasil, a RAM está no ponto mais caro dos últimos dois anos.';
-  const piso = leituras.filter(r => r.vsPiso != null).map(r => `${r.tipo} ${r.vsPiso > 0 ? 'custa ' + (r.u.v / r.piso.v).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' vezes' : PCT(r.vsPiso)} o que custava em ${nomeMes(r.piso.mes)}`).join(', e ');
+  const piso = leituras.filter(r => r.vsPiso != null).map(r => `${r.tipo} ${r.vsPiso > 0 ? 'custa ' + (r.u.v / r.piso.v).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' vezes' : PCT(r.vsPiso)} o que custava em ${mesExtenso(r.piso.mes)}`).join(', e ');
   const fontes = new Set(leituras.flatMap(r => serieBR(r.tipo).slice(-4).map(p => /coletor/.test(p.fonte) ? 'coletor' : 'arquivo')));
   const misto = fontes.size > 1 ? ' Atenção: o último ponto vem da leitura diária da KaBuM e os anteriores, das cópias arquivadas de três lojas; a comparação entre os dois é aproximada.' : '';
   $('#veredito').innerHTML = `<span class="titulo">${titulo}</span>${leituras.map(frase).join('. ')}.${piso ? ` Hoje, ${piso}.` : ''} ${spotTxt}<span class="nota" style="display:block">${misto} Calculado a partir dos dados abaixo, sem ajuste manual.</span>`;

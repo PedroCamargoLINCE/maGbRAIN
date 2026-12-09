@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: '0 10 * * *'   # 7h em Brasília
   push:
-    branches: [main, claude/project-thread-cr71f4]
+    branches: [main]
     paths: [projects/REP-0026-monitor-precos/coleta/coletar.py, .github/workflows/monitor-precos.yml]
   workflow_dispatch:
 permissions:
