@@ -1,0 +1,14 @@
+name: Monitor de preços (sonda de sites de ofertas, temporária)
+on:
+  push:
+    branches: [claude/project-thread-nrzxzu]
+    paths: [projects/REP-0026-monitor-precos/coleta/sonda_ofertas.py]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 projects/REP-0026-monitor-precos/coleta/sonda_ofertas.py
