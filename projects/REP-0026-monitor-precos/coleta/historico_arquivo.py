@@ -22,7 +22,15 @@ LOJAS = {
     'Pichau': {'url': 'www.pichau.com.br/memoria', 'filtro': r'original:.*ddr[45].*'},
     'Terabyte': {'url': 'www.terabyteshop.com.br/produto/', 'filtro': r'original:.*memoria.*ddr[45].*'},
 }
-CAMPOS = ['data', 'loja', 'url', 'titulo', 'tipo', 'gb', 'preco', 'metodo', 'copia']
+CAMPOS = ['data', 'loja', 'url', 'titulo', 'tipo', 'gb', 'preco', 'disponivel', 'metodo', 'copia']
+# Endereços com "memoria" e "ddr4" que não são pentes de memória (PCs montados, kits com placa-mãe).
+NAO_MEMORIA = re.compile(r'computador|kit upgrade|placa mae|processador|pc gamer|notebook', re.I)
+# schema.org/availability: o que conta como fora de estoque. Loja sem estoque costuma manter o preço antigo na página.
+FORA_DE_ESTOQUE = re.compile(r'OutOfStock|SoldOut|Discontinued', re.I)
+
+
+def e_memoria(titulo):
+    return not NAO_MEMORIA.search(titulo)
 
 
 def baixar(url, tentativas=4, pausa=1.0):
@@ -70,8 +78,9 @@ def descobrir(loja, desde, limite, pausa):
     contagem = {}
     for l in linhas:
         k = chave(l['original'])
-        info = classificar(titulo_do_endereco(l['original']))
-        if not info:
+        titulo = titulo_do_endereco(l['original'])
+        info = classificar(titulo)
+        if not info or not e_memoria(titulo):
             continue
         c = contagem.setdefault(k, {'url': l['original'], 'n': 0, **info})
         c['n'] += 1
@@ -100,7 +109,25 @@ def _num(v):
 
 
 def ler_preco(html_texto):
-    """Menor preço à vista da página e como foi lido. None se não achar."""
+    """(menor preço à vista, como foi lido, disponível) ou None se não achar preço.
+
+    disponível: '1' em estoque, '0' fora de estoque, '?' a página não diz."""
+    preco = _ler_valor(html_texto)
+    return (*preco, ler_disponivel(html_texto)) if preco else None
+
+
+def ler_disponivel(html_texto):
+    marcas = re.findall(r'"availability"\s*:\s*"([^"]+)"', html_texto)
+    if marcas:
+        return '1' if any(re.search(r'InStock|LimitedAvailability|OnlineOnly', m, re.I) for m in marcas) else (
+            '0' if any(FORA_DE_ESTOQUE.search(m) for m in marcas) else '?')
+    m = re.search(r'"available"\s*:\s*(true|false)', html_texto)
+    if m:
+        return '1' if m.group(1) == 'true' else '0'
+    return '?'
+
+
+def _ler_valor(html_texto):
     # 1. Dados estruturados schema.org (o mais estável entre lojas e anos).
     for bloco in re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html_texto, flags=re.S | re.I):
         try:
@@ -139,6 +166,8 @@ def indice_mensal(linhas):
     """Por mês e tipo: mediana de R$/GB, usando a última leitura do mês de cada página."""
     ultima = {}
     for l in linhas:
+        if l.get('disponivel') == '0' or not e_memoria(l.get('titulo', '')):
+            continue  # fora de estoque: a página mostra preço velho
         mes = l['data'][:7]
         k = (mes, chave(l['url']))
         if k not in ultima or l['data'] > ultima[k]['data']:
@@ -161,6 +190,7 @@ def indice_mensal(linhas):
 
 
 def salvar(linhas):
+    linhas[:] = [l for l in linhas if e_memoria(l['titulo'])]
     gravar_csv(DADOS / 'arquivo.csv', sorted(linhas, key=lambda l: (l['data'], l['loja'], l['url'])), CAMPOS)
     indice = indice_mensal(linhas)
     gravar_csv(DADOS / 'indice_arquivo.csv', indice, ['data', 'tipo', 'gb', 'n', 'mediana', 'p25', 'p75', 'mediana_por_gb', 'fonte'])
@@ -178,7 +208,35 @@ def ler_copia(loja, p, c, pausa):
     ts = c['timestamp']
     return marca, {'data': f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}', 'loja': loja, 'url': p['url'],
                    'titulo': titulo_do_endereco(p['url']), 'tipo': p['tipo'], 'gb': p['gb'],
-                   'preco': f'{lido[0]:.2f}', 'metodo': lido[1], 'copia': marca}
+                   'preco': f'{lido[0]:.2f}', 'disponivel': lido[2], 'metodo': lido[1], 'copia': marca}
+
+
+def revisar(linhas, paralelo, pausa, fim):
+    """Relê as cópias gravadas antes da coluna 'disponivel' existir, para preenchê-la."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    faltam = [l for l in linhas if not l.get('disponivel')]
+    if not faltam:
+        return
+    print(f'Revisando {len(faltam)} leituras antigas para saber se o produto estava em estoque', flush=True)
+
+    def uma(l):
+        time.sleep(pausa)
+        crua = re.sub(r'/web/(\d+)/', r'/web/\1id_/', l['copia'], count=1)
+        return l, ler_preco(baixar(crua, tentativas=3, pausa=pausa))
+    with ThreadPoolExecutor(max_workers=max(1, paralelo)) as pool:
+        for i, t in enumerate(as_completed([pool.submit(uma, l) for l in faltam]), 1):
+            try:
+                l, lido = t.result()
+            except Exception as erro:  # noqa: BLE001
+                print(f'  revisão falhou ({erro})', file=sys.stderr)
+                continue
+            l['disponivel'] = lido[2] if lido else '?'
+            if i % 50 == 0:
+                print(f'  {i}/{len(faltam)} revisadas', flush=True)
+                salvar(linhas)
+            if fim and time.time() > fim:
+                break
+    salvar(linhas)
 
 
 def main():
@@ -197,6 +255,7 @@ def main():
     linhas = ler_csv(DADOS / 'arquivo.csv')
     sem_preco_path = DADOS / 'arquivo_sem_preco.txt'  # cópias já abertas que não mostravam preço
     sem_preco = set(sem_preco_path.read_text(encoding='utf-8').split()) if sem_preco_path.exists() else set()
+    revisar(linhas, args.paralelo, args.pausa, fim)
     lidas = {l['copia'] for l in linhas} | sem_preco
     novas = 0
     # Primeiro os últimos seis meses (o que mais importa para "baixou agora?"), depois o período todo.

@@ -91,12 +91,38 @@ class Arquivo(unittest.TestCase):
     def test_preco_por_schema_org(self):
         html = '''<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"X",
         "offers":{"@type":"AggregateOffer","lowPrice":"389.99","highPrice":"458.81","priceCurrency":"BRL"}}</script>'''
-        self.assertEqual(historico.ler_preco(html), (389.99, 'schema.org'))
+        self.assertEqual(historico.ler_preco(html), (389.99, 'schema.org', '?'))
 
     def test_preco_por_json_da_loja_e_meta(self):
-        self.assertEqual(historico.ler_preco('{"price":459.9,"priceWithDiscount":389.91}'), (389.91, 'priceWithDiscount'))
-        self.assertEqual(historico.ler_preco('<meta property="product:price:amount" content="1.299,90">'), (1299.9, 'meta'))
+        self.assertEqual(historico.ler_preco('{"price":459.9,"priceWithDiscount":389.91}'), (389.91, 'priceWithDiscount', '?'))
+        self.assertEqual(historico.ler_preco('<meta property="product:price:amount" content="1.299,90">'), (1299.9, 'meta', '?'))
         self.assertIsNone(historico.ler_preco('<html>sem preço</html>'))
+
+    def test_disponibilidade(self):
+        fora = '<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","price":"949.99","availability":"https://schema.org/OutOfStock"}}</script>'
+        dentro = fora.replace('OutOfStock', 'InStock')
+        self.assertEqual(historico.ler_preco(fora), (949.99, 'schema.org', '0'))
+        self.assertEqual(historico.ler_preco(dentro)[2], '1')
+        self.assertEqual(historico.ler_disponivel('{"available": false}'), '0')
+
+    def test_fora_de_estoque_e_pc_montado_ficam_fora_do_indice(self):
+        def l(url, preco, disp='1', titulo='memoria ddr4 8gb'):
+            return {'data': '2026-10-08', 'url': url, 'preco': str(preco), 'gb': '8', 'tipo': 'DDR4', 'disponivel': disp, 'titulo': titulo}
+        linhas = [l('a/1', 400), l('a/2', 420), l('a/3', 440), l('a/4', 100, disp='0'), l('a/5', 6000, titulo='computador ryzen memoria 8gb ddr4')]
+        todas = [i for i in historico.indice_mensal(linhas) if i['gb'] == 'todas'][0]
+        self.assertEqual((todas['n'], todas['mediana']), (3, 420))
+        self.assertFalse(historico.e_memoria('kit upgrade amd ryzen 5 placa mae a520 memoria ddr4 8gb'))
+
+    def test_revisar_preenche_disponivel(self):
+        from unittest import mock
+        linhas = [{'data': '2026-10-08', 'loja': 'Terabyte', 'url': 'u', 'titulo': 'memoria ddr4 8gb', 'tipo': 'DDR4', 'gb': '8', 'preco': '100.00',
+                   'metodo': 'schema.org', 'copia': 'https://web.archive.org/web/20261008000000/https://x/memoria'}]
+        pagina = '<script type="application/ld+json">{"@type":"Offer","price":"100","availability":"OutOfStock"}</script>'
+        pedidos = []
+        with mock.patch.object(historico, 'baixar', lambda u, **k: pedidos.append(u) or pagina), mock.patch.object(historico, 'salvar', lambda x: None):
+            historico.revisar(linhas, 2, 0, None)
+        self.assertEqual(linhas[0]['disponivel'], '0')
+        self.assertIn('/web/20261008000000id_/', pedidos[0])
 
     def test_titulo_e_chave_do_endereco(self):
         url = 'https://www.kabum.com.br/produto/172365/memoria-ram-kingston-fury-beast-8gb-3200mhz-ddr4-cl16-preto-kf432c16bb-8'
