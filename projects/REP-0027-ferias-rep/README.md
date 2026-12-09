@@ -4,22 +4,21 @@ Objetivo: uma planilha interativa para os moradores da rep marcarem os dias em q
 
 ## O que tem aqui
 - `app/index.html`: o site inteiro, uma página estática sem dependências externas. Na publicação do mapa fica em `ferias-rep/`.
-- `app/planilha.gs`: o código do Google Apps Script que transforma uma planilha do Google no "banco de dados" da rep. O site oferece um botão para copiar esse código.
 
 ## As abas
 - **Visão geral**: placar com ícones (em casa hoje, dias de casa vazia, dia mais cheio, quem falta marcar), o **mapa da casa** (um calendário por mês em que a cor de cada dia mostra quantos estão em casa, vermelho quando ninguém fica), os rostos de quem está em casa no dia tocado e **quem fica quando** (uma barra por pessoa, na cor dela: cheia = em casa, listrada = talvez, linha com ✈️ = fora).
 - **Minhas datas**: cada pessoa escolhe o nome, escolhe o pincel (em casa, talvez, fora, apagar) e toca nos dias de um calendário por mês. No computador dá para clicar e arrastar um período. Também há um formulário "de / até" para marcar um período de uma vez.
 - **Moradores**: adicionar, editar (nome, bichinho e cor) e remover.
-- **Planilha**: passo a passo para ligar o site a uma planilha do Google, o link para mandar no grupo e o período das férias.
+- **Compartilhar**: um botão cria a "casa da rep" e gera o link, com atalho para mandar no WhatsApp; também ajusta o período das férias.
 
 ## Onde ficam os dados
-Em nenhum lugar deste repositório. Há dois modos:
-1. **Modo teste**: sem planilha ligada, tudo fica no navegador de quem abriu (localStorage).
-2. **Planilha da rep**: alguém da rep cria uma planilha, cola `app/planilha.gs` em Extensões → Apps Script e implanta como App da Web ("Executar como: eu", "Quem pode acessar: qualquer pessoa"). O endereço `/exec` vai no link compartilhado (`ferias-rep/#planilha=...`), não no código. A aba "Férias" da planilha fica com uma linha por morador e uma coluna por dia (`casa`, `talvez`, `fora`), colorida, e pode ser editada à mão.
+Em nenhum lugar deste repositório, e ninguém precisa criar conta ou planilha.
+1. **Só neste aparelho**: antes de gerar o link, tudo fica no navegador (localStorage).
+2. **Casa da rep**: o botão "Criar e gerar o link" guarda um documento JSON num serviço público gratuito, sem conta: primeiro tenta o jsonblob.com e, se falhar, o mantledb.sh (num espaço de nome aleatório). O endereço vai só no link (`ferias-rep/#casa=jb:...` ou `#casa=md:...`). Cada gravação lê a versão mais nova, aplica só a mudança de quem marcou e grava, para duas pessoas marcando ao mesmo tempo não apagarem uma à outra. A página relê a cada 15 s.
 
-Para não precisar cadastrar um por um, o link pode levar os nomes: `ferias-rep/#moradores=Ana,Bia,Caio` preenche a lista quando ela ainda está vazia (dá para juntar com `&planilha=...`). Assim os nomes também não entram no código.
+Atalho: `ferias-rep/#moradores=Ana,Bia,Caio` já cadastra os nomes e cria a casa na hora, então os nomes também não entram no código.
 
-Quem tem o link consegue ver e editar as datas. Por isso ele deve circular só no grupo da rep.
+Quem tem o link vê e edita as datas, e os serviços são de terceiros sem garantia de prazo: servem para combinar as férias, não para guardar nada importante.
 
 ## Usar localmente
 `cd app && python -m http.server` e abra http://localhost:8000. Sem planilha, a página entra no modo teste.
