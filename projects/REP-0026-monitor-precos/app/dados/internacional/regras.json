@@ -103,6 +103,238 @@
    ]
   }
  ],
+ "exemplos": [
+  {
+   "inicio": "2018-01-01",
+   "preco_usd": 40,
+   "ptax": 5.1948,
+   "china": {
+    "regra": "Antes do Remessa Conforme",
+    "valor_brl": 207.79,
+    "ii_brl": 124.68,
+    "icms_brl": 72.98,
+    "total_brl": 405.45,
+    "aliquota_ii": 0.6,
+    "icms": 0.18
+   },
+   "eua": {
+    "regra": "Antes do Remessa Conforme",
+    "valor_brl": 221.05,
+    "ii_brl": 124.68,
+    "icms_brl": 72.98,
+    "total_brl": 418.7,
+    "aliquota_ii": 0.6,
+    "icms": 0.18
+   }
+  },
+  {
+   "inicio": "2018-01-01",
+   "preco_usd": 80,
+   "ptax": 5.1948,
+   "china": {
+    "regra": "Antes do Remessa Conforme",
+    "valor_brl": 415.58,
+    "ii_brl": 249.35,
+    "icms_brl": 145.96,
+    "total_brl": 810.9,
+    "aliquota_ii": 0.6,
+    "icms": 0.18
+   },
+   "eua": {
+    "regra": "Antes do Remessa Conforme",
+    "valor_brl": 442.1,
+    "ii_brl": 249.35,
+    "icms_brl": 145.96,
+    "total_brl": 837.41,
+    "aliquota_ii": 0.6,
+    "icms": 0.18
+   }
+  },
+  {
+   "inicio": "2023-08-01",
+   "preco_usd": 40,
+   "ptax": 4.7752,
+   "china": {
+    "regra": "Remessa Conforme",
+    "valor_brl": 191.01,
+    "ii_brl": 0.0,
+    "icms_brl": 39.12,
+    "total_brl": 230.13,
+    "aliquota_ii": 0.0,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "Remessa Conforme",
+    "valor_brl": 201.28,
+    "ii_brl": 114.6,
+    "icms_brl": 62.6,
+    "total_brl": 378.48,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  },
+  {
+   "inicio": "2023-08-01",
+   "preco_usd": 80,
+   "ptax": 4.7752,
+   "china": {
+    "regra": "Remessa Conforme",
+    "valor_brl": 382.02,
+    "ii_brl": 229.21,
+    "icms_brl": 125.19,
+    "total_brl": 736.42,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "Remessa Conforme",
+    "valor_brl": 402.57,
+    "ii_brl": 229.21,
+    "icms_brl": 125.19,
+    "total_brl": 756.97,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  },
+  {
+   "inicio": "2024-08-01",
+   "preco_usd": 40,
+   "ptax": 5.6681,
+   "china": {
+    "regra": "\"Taxa das blusinhas\" (Lei 14.902/2024)",
+    "valor_brl": 226.72,
+    "ii_brl": 45.34,
+    "icms_brl": 55.72,
+    "total_brl": 327.79,
+    "aliquota_ii": 0.2,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "\"Taxa das blusinhas\" (Lei 14.902/2024)",
+    "valor_brl": 236.65,
+    "ii_brl": 136.03,
+    "icms_brl": 74.3,
+    "total_brl": 446.99,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  },
+  {
+   "inicio": "2024-08-01",
+   "preco_usd": 80,
+   "ptax": 5.6681,
+   "china": {
+    "regra": "\"Taxa das blusinhas\" (Lei 14.902/2024)",
+    "valor_brl": 453.45,
+    "ii_brl": 158.71,
+    "icms_brl": 125.38,
+    "total_brl": 737.54,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "\"Taxa das blusinhas\" (Lei 14.902/2024)",
+    "valor_brl": 473.31,
+    "ii_brl": 272.07,
+    "icms_brl": 148.6,
+    "total_brl": 893.98,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  },
+  {
+   "inicio": "2025-04-01",
+   "preco_usd": 40,
+   "ptax": 5.7051,
+   "china": {
+    "regra": "ICMS de 20% em 10 estados",
+    "valor_brl": 228.2,
+    "ii_brl": 45.64,
+    "icms_brl": 56.09,
+    "total_brl": 329.93,
+    "aliquota_ii": 0.2,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "ICMS de 20% em 10 estados",
+    "valor_brl": 235.92,
+    "ii_brl": 136.92,
+    "icms_brl": 74.78,
+    "total_brl": 447.62,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  },
+  {
+   "inicio": "2025-04-01",
+   "preco_usd": 80,
+   "ptax": 5.7051,
+   "china": {
+    "regra": "ICMS de 20% em 10 estados",
+    "valor_brl": 456.41,
+    "ii_brl": 159.74,
+    "icms_brl": 126.2,
+    "total_brl": 742.35,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "ICMS de 20% em 10 estados",
+    "valor_brl": 471.83,
+    "ii_brl": 273.84,
+    "icms_brl": 149.57,
+    "total_brl": 895.25,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  },
+  {
+   "inicio": "2026-05-12",
+   "preco_usd": 40,
+   "ptax": 4.8977,
+   "china": {
+    "regra": "MP 1.357/2026 (fim da \"taxa das blusinhas\")",
+    "valor_brl": 195.91,
+    "ii_brl": 0.0,
+    "icms_brl": 40.13,
+    "total_brl": 236.03,
+    "aliquota_ii": 0.0,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "MP 1.357/2026 (fim da \"taxa das blusinhas\")",
+    "valor_brl": 202.76,
+    "ii_brl": 117.54,
+    "icms_brl": 64.2,
+    "total_brl": 384.51,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  },
+  {
+   "inicio": "2026-05-12",
+   "preco_usd": 80,
+   "ptax": 4.8977,
+   "china": {
+    "regra": "MP 1.357/2026 (fim da \"taxa das blusinhas\")",
+    "valor_brl": 391.82,
+    "ii_brl": 88.16,
+    "icms_brl": 98.31,
+    "total_brl": 578.28,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   },
+   "eua": {
+    "regra": "MP 1.357/2026 (fim da \"taxa das blusinhas\")",
+    "valor_brl": 405.53,
+    "ii_brl": 235.09,
+    "icms_brl": 128.4,
+    "total_brl": 769.02,
+    "aliquota_ii": 0.6,
+    "icms": 0.17
+   }
+  }
+ ],
  "iof": [
   [
    "2018-01-01",
