@@ -1,0 +1,33 @@
+{
+  "id": "2026-12-09-monitor-precos-historico",
+  "date": "2026-12-09",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços de RAM com dois anos de histórico real (cópias do Arquivo da Internet de KaBuM, Pichau e Terabyte), coleta diária rodando no GitHub Actions e painel redesenhado com a resposta direta à pergunta \"a RAM baixou?\".",
+  "types": [
+    "research",
+    "code",
+    "design",
+    "documentation"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro (PedroCamargoLINCE) pediu os dois anos de histórico e a revisão completa do site na thread do projeto em 09/12/2026; perfil já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code",
+    "GitHub Actions"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-09-historico-e-redesenho.md"
+    },
+    {
+      "label": "Página publicada",
+      "path": "projects/REP-0026-monitor-precos/app/index.html"
+    }
+  ]
+}

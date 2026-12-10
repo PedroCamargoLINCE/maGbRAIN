@@ -1,25 +1,29 @@
 # Estado atual
 
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
-- Estado: building
+- Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-11-30
+- Última atualização: 2026-12-09
 
 ## O que existe e foi verificado
-- `app/index.html` abre sem erros no Chromium (desktop e celular, tema claro e escuro) com os dados reais de 30/11/2026. O gráfico do índice brasileiro foi conferido também com uma série de teste, que não está no repositório.
-- `coleta/coletar.py`: testes de unidade em `tests/test_monitor_precos.py` (classificação de títulos, índice, gravação só quando o preço muda, leitura da tabela de spot) passam.
+- Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
+- Coleta diária rodou no GitHub Actions em 09/12/2026 (run 48290670316): mediana DDR4 R$ 85,00/GB (56 produtos), DDR5 R$ 174,69/GB (52 produtos), spot DDR4 8Gb 3200 US$ 40,696.
+- Histórico do Arquivo da Internet: rodadas no Actions em 09/12/2026 (runs 48290670268 e 48327779926). `arquivo.csv` tem 486 leituras (KaBuM 168, Pichau 164, Terabyte 154) de 240 páginas; 250 em estoque, 236 sem estoque. `indice_arquivo.csv` cobre dezembro de 2024 a agosto de 2026.
+- Ordem de grandeza conferida: DDR4 ficou entre R$ 16 e R$ 22/GB de dez/2024 a out/2025 e passou de R$ 70/GB em 2026; DDR5 foi de cerca de R$ 30/GB para mais de R$ 100/GB.
+- `python -m unittest discover -s tests` passa (13 testes do monitor).
+- `app/index.html` aberto no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros no console e sem rolagem horizontal; filtros, ordenação, busca, "mostrar mais" e detalhe do produto testados.
 
 ## O que ainda não foi verificado
-O coletor e o script do histórico não rodaram contra os sites de verdade: o ambiente desta sessão não tinha acesso de rede à KaBuM e à TrendForce. A estrutura da API da KaBuM e da página da TrendForce foi lida por um navegador de pesquisa em 30/11/2026. A primeira execução do workflow é o teste real.
+- Meses sem 3 produtos em estoque nas cópias: janeiro de 2026 e setembro a novembro de 2026. Uma rodada extra (run 48382108816, desde 2026-08, até 200 páginas por loja) estava em andamento quando o PR abriu; se achar dados, grava na mesma branch.
+- A comparação entre o último ponto (catálogo inteiro da KaBuM) e os meses anteriores (poucos produtos de três lojas) é aproximada.
 
 ## Trabalho ativo
-Nenhum.
+Revisão do PR por Pedro e mais uma pessoa. Preços da China e dos EUA estão em outro PR (#70), com página própria `internacional.html`.
 
 ## Próxima contribuição disponível
-0. Baixar o histórico de dois anos: aba Actions → "Monitor de preços (histórico do Arquivo da Internet)" → Run workflow (ou `python coleta/historico_arquivo.py` num computador com internet). Leva de 30 a 90 minutos; pode ser repetido e retoma de onde parou.
-1. Depois do merge, rodar o workflow "Monitor de preços (coleta diária)" à mão uma vez e conferir os arquivos em `app/dados/`.
-2. Preencher `site: monitor-precos/` em `ideas/REP-0026-monitor-precos/IDEA.md` quando a página estiver publicada.
-3. Acrescentar uma segunda loja à mediana e, depois, SSD.
+1. Depois do merge, rodar "Monitor de preços (coleta diária)" à mão uma vez e conferir a página publicada.
+2. Rodar o histórico com `max_produtos` maior (Run workflow) para encher os meses com poucos produtos.
+3. Acrescentar uma segunda loja à leitura diária e, depois, SSD.
 
 ## Bloqueios
 Nenhum.
