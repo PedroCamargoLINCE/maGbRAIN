@@ -17,7 +17,7 @@ const PECAS = [
   {id: 'cooler', nome: 'Cooler', curto: 'Cooler', pg: 'cpu-cooler', plural: 'os coolers'},
 ];
 const hrefPeca = p => p.href || 'peca.html?c=' + p.id;
-const MENU = [{id: 'inicio', nome: 'Visão geral', href: './'}, {id: 'importar', nome: 'Importar', href: 'internacional.html'}, {id: 'fontes', nome: 'Fontes e método', curto: 'Fontes', href: 'fontes.html'}];
+const MENU = [{id: 'inicio', nome: 'Visão geral', href: './'}, {id: 'montar', nome: 'Monte seu PC', curto: 'Montar', href: 'montar.html'}, {id: 'importar', nome: 'Importar', href: 'internacional.html'}, {id: 'fontes', nome: 'Fontes e método', curto: 'Fontes', href: 'fontes.html'}];
 const ICONES = {
   ram: '<rect x="2" y="7" width="20" height="9" rx="1.5"/><path d="M6 10.5v2M10 10.5v2M14 10.5v2M18 10.5v2M5 16v2.5M9 16v2.5M15 16v2.5M19 16v2.5"/>',
   gpu: '<path d="M2 4v16M2 7h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2"/><circle cx="9" cy="12" r="2.6"/><circle cx="16.5" cy="12" r="2.6"/>',

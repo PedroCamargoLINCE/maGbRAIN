@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte seu PC · Monitor de preços de peças</title>
+<meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
+<link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="painel.css?v=2026-12-10c">
+<style>
+/* ---------------------------------------------------------------- montador: só nesta página */
+.m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
+.m-cab h1{margin:0;font-size:clamp(2rem,5vw,3rem);font-weight:700;line-height:1.02}
+.m-cab .quando{margin:8px 0 0;color:var(--tinta-2);font-size:.95rem;max-width:62ch}
+
+/* modelos prontos */
+.prontos-t{margin:0 0 10px;font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta-2)}
+.prontos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px}
+.pronto{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px 13px;border-radius:16px;border:1px solid var(--linha);background:var(--sup);cursor:pointer;min-width:0;transition:border-color .15s,transform .15s}
+.pronto:hover{border-color:var(--tinta);transform:translateY(-2px)}
+.pronto[aria-pressed="true"]{border-color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta);background:var(--realce)}
+.pronto .p-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--grade);margin-bottom:6px}
+.pronto[aria-pressed="true"] .p-ico{background:var(--barra-ativa);color:#172850}
+.pronto .p-ico svg{width:18px;height:18px}
+.pronto b{font-family:var(--display);font-size:1.05rem;letter-spacing:-.01em;line-height:1.2}
+.pronto .uso{font-size:.8rem;color:var(--tinta-2);line-height:1.35}
+.pronto .v{margin-top:auto;padding-top:8px;font-weight:700;font-variant-numeric:tabular-nums;font-size:.95rem}
+.pronto .v small{font-weight:500;color:var(--tinta-2);font-size:.78rem}
+.pronto.zero{align-items:center;justify-content:center;text-align:center;border-style:dashed;background:transparent;min-width:120px}
+.pronto.zero .p-ico{background:transparent;border:1.5px dashed var(--linha)}
+
+/* peças + resumo */
+.montagem{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start;margin-top:26px}
+.bloco-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.bloco-t h2{margin:0;font-size:1.25rem}
+.bloco-t span{font-size:.85rem;color:var(--tinta-2)}
+.slots{list-style:none;margin:0;padding:0;background:var(--sup);border:1px solid var(--linha);border-radius:18px;overflow:hidden}
+.slot{border-top:1px solid var(--grade);position:relative}
+.slot:first-child{border-top:0}
+.slot-b{width:100%;display:grid;grid-template-columns:46px minmax(0,1fr) auto 18px;gap:2px 14px;align-items:center;padding:14px 16px;border:0;background:none;text-align:left;cursor:pointer;border-radius:0}
+.slot-b:hover{background:var(--realce)}
+.slot-b:focus-visible{outline-offset:-3px}
+.ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.ico svg{width:23px;height:23px}
+.slot-txt{min-width:0;display:flex;flex-direction:column}
+.slot-rot{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta-2)}
+.slot-nome{font-weight:700;font-size:1.02rem;line-height:1.28;overflow-wrap:anywhere}
+.slot-det{font-size:.83rem;color:var(--tinta-2);line-height:1.35;margin-top:1px}
+.slot-pr{text-align:right;font-weight:700;font-size:1.08rem;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.slot-pr small{display:block;font-size:.72rem;font-weight:600;color:var(--tinta-2)}
+.chev{width:18px;height:18px;color:var(--tinta-2)}
+.slot-pe{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:0 16px 13px 76px;margin-top:-7px;font-size:.8rem;color:var(--tinta-2)}
+.slot-pe a{font-weight:600;color:var(--tinta)}
+.slot.livre .slot-nome{color:var(--tinta-2);font-weight:600}
+.slot.livre .ico{background:transparent;border:1.5px dashed var(--linha);color:var(--tinta-2)}
+.escolher{display:inline-block;font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid var(--tinta);color:var(--tinta)}
+.slot.proximo .escolher{background:var(--tinta);color:var(--papel)}
+.slot.proximo{background:var(--realce)}
+.slot.erro{box-shadow:inset 4px 0 0 var(--sobe)}
+.slot.aviso{box-shadow:inset 4px 0 0 var(--s5)}
+.alerta{display:flex;gap:8px;align-items:flex-start;margin:0 16px 13px 76px;padding:8px 11px;border-radius:10px;font-size:.84rem;line-height:1.4;background:var(--sobe-f);color:var(--tinta)}
+.alerta.aviso{background:var(--aviso-f)}
+.alerta svg{width:16px;height:16px;flex:none;margin-top:2px}
+.extras-t{margin:22px 0 10px}
+
+.resumo{position:sticky;top:62px}
+.resumo .painel{padding:20px 20px 18px;border-radius:18px}
+.tot-r{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta-2)}
+.tot{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,5vw,3rem);line-height:1.02;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.tot-s{margin:0;font-size:.84rem;color:var(--tinta-2)}
+.pilha{display:flex;gap:2px;height:14px;margin:16px 0 10px;border-radius:7px;overflow:hidden;background:var(--grade)}
+.pilha span{display:block;height:100%;min-width:3px;background:var(--c);transition:flex-basis .3s}
+.pilha-leg{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:.84rem}
+.pilha-leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:9px;align-items:center}
+.pilha-leg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.pilha-leg .pct{color:var(--tinta-2);font-variant-numeric:tabular-nums;width:3.2em;text-align:right}
+.pilha-leg b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.r-sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--grade)}
+.r-sec h3{margin:0 0 9px;font-size:.98rem}
+.checagens{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.86rem;line-height:1.4}
+.checagens li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
+.checagens .si{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;margin-top:-1px}
+.checagens .si svg{width:12px;height:12px}
+.checagens .ok .si{background:var(--desce-f);color:var(--desce)}
+.checagens .aviso .si{background:var(--aviso-f);color:var(--tinta)}
+.checagens .erro .si{background:var(--sobe-f);color:var(--sobe)}
+.checagens .info .si{background:var(--neutro-f);color:var(--tinta-2)}
+.antes{display:block;text-decoration:none;padding:12px 14px;border-radius:12px;background:var(--realce);font-size:.88rem;line-height:1.4}
+.antes:hover{box-shadow:inset 0 0 0 1px var(--tinta)}
+.antes b{font-variant-numeric:tabular-nums}
+.antes .ir{display:block;margin-top:4px;font-weight:700;font-size:.82rem}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acoes .botao{flex:1 1 auto;text-align:center}
+.botao.leve{border-color:var(--linha)}
+.botao.leve:hover{border-color:var(--tinta);background:var(--sup);color:var(--tinta)}
+.botao.cheio{background:var(--tinta);color:var(--papel)}
+.botao.cheio:hover{opacity:.9}
+
+/* quanto custava */
+.custos{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:0;background:var(--sup);border:1px solid var(--linha);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.custo{padding:16px 20px;border-left:1px solid var(--linha)}
+.custo:first-child{border-left:0}
+.custo .rot{font-size:.84rem;font-weight:600;color:var(--tinta-2)}
+.custo .val{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0 6px;white-space:nowrap}
+.custo.hoje{background:var(--realce)}
+.custo .ficha{justify-self:start}
+.pesos{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.pesos li{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 110px;gap:12px;align-items:center;font-size:.88rem}
+.pesos .tr{height:10px;border-radius:5px;background:var(--grade);position:relative;overflow:hidden}
+.pesos .tr span{position:absolute;top:0;bottom:0;border-radius:5px}
+.pesos .vv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* janela de escolha */
+dialog.escolha{padding:0;border:0;border-radius:20px;width:min(780px,calc(100vw - 32px));max-height:min(88vh,920px);background:var(--papel);color:var(--tinta);box-shadow:0 30px 80px rgb(10 16 32/.4);overflow:hidden}
+dialog.escolha[open]{display:flex;flex-direction:column}
+dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
+.esc-cab{padding:18px 20px 14px;background:var(--sup);border-bottom:1px solid var(--linha)}
+.esc-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.esc-topo h2{margin:0;font-size:1.45rem;display:flex;align-items:center;gap:10px}
+.esc-topo h2 svg{width:24px;height:24px;color:var(--tinta-2)}
+.esc-sub{margin:4px 0 12px;font-size:.86rem;color:var(--tinta-2);max-width:66ch}
+.esc-ctrl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.esc-ctrl input{flex:1 1 220px;padding:9px 12px;border-radius:11px;font-size:.95rem}
+.esc-lista{overflow-y:auto;padding:0 20px 22px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.esc-g h3{position:sticky;top:-1px;z-index:1;margin:0;padding:14px 2px 6px;background:var(--papel);display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-family:var(--texto);font-size:.84rem;letter-spacing:0}
+.esc-g h3 small{font-weight:500;color:var(--tinta-2);text-align:right}
+.esc-g.fora h3{color:var(--tinta-2)}
+.op{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;text-align:left;padding:11px 14px;margin-top:6px;border:1px solid var(--linha);border-radius:13px;background:var(--sup);cursor:pointer}
+.op:hover{border-color:var(--tinta-2)}
+.op[aria-pressed="true"]{border-color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.op-n{min-width:0}
+.op-n b{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.op-d{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.op-d span{font-size:.74rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--grade);color:var(--tinta-2);white-space:nowrap}
+.op-d span.marca{background:var(--barra-ativa);color:#172850}
+.op-m{display:block;margin-top:5px;font-size:.8rem;font-weight:600}
+.op-m.erro{color:var(--sobe)} .op-m.aviso{color:var(--tinta)} .op-m.info{color:var(--tinta-2);font-weight:500}
+.op-p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:1.02rem}
+.op-p small{display:block;font-weight:500;font-size:.74rem;color:var(--tinta-2)}
+.op.fora{background:transparent;border-style:dashed}
+.op.fora .op-n b,.op.fora .op-p{color:var(--tinta-2)}
+.op.atual-sel::after{content:none}
+.esc-vazio{padding:30px 10px;text-align:center;color:var(--tinta-2)}
+
+/* barra do total no celular e aviso flutuante */
+.barra-total{position:fixed;left:0;right:0;bottom:0;z-index:15;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--barra);color:var(--barra-tinta);box-shadow:0 -6px 20px rgb(10 16 32/.2);transform:translateY(110%);transition:transform .2s}
+.barra-total.mostra{transform:none}
+.barra-total .bt-r{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--barra-2)}
+.barra-total .bt-v{font-family:var(--display);font-size:1.45rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.barra-total .bt-a{font-size:.78rem;color:var(--barra-ativa);font-weight:600}
+.barra-total button{border:0;background:var(--barra-ativa);color:#172850;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;max-width:min(600px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:14px;background:var(--tinta);color:var(--papel);box-shadow:0 10px 30px rgb(10 16 32/.3);font-size:.9rem;line-height:1.4;transition:opacity .2s,transform .2s}
+.toast.mostra{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{flex:none;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;padding:6px 13px;border-radius:999px;cursor:pointer}
+
+@media (max-width:1020px){
+  .prontos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pronto.zero{grid-column:1/-1;flex-direction:row;gap:10px;padding:11px}
+  .pronto.zero .p-ico{margin:0}
+}
+@media (max-width:900px){
+  .montagem{grid-template-columns:minmax(0,1fr)}
+  .resumo{position:static}
+  .barra-total{display:flex}
+  main{padding-bottom:110px}
+  .toast{bottom:84px}
+}
+@media (max-width:640px){
+  .prontos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:none}
+  .prontos::-webkit-scrollbar{display:none}
+  .pronto{flex:0 0 72%;scroll-snap-align:start}
+  .pronto.zero{flex:0 0 44%;flex-direction:column}
+  .slot-b{grid-template-columns:40px minmax(0,1fr) auto;padding:13px 12px;gap:2px 11px}
+  .ico{width:40px;height:40px;border-radius:11px}
+  .ico svg{width:20px;height:20px}
+  .chev{display:none}
+  .slot-pe{padding:0 12px 12px 63px}
+  .alerta{margin:0 12px 12px 63px}
+  .slot-nome{font-size:.97rem}
+  .slot-pr{font-size:1rem}
+  .custos{grid-template-columns:minmax(0,1fr)}
+  .custo{border-left:0;border-top:1px solid var(--linha);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:12px 16px}
+  .custo:first-child{border-top:0}
+  .custo .val{grid-row:1/3;grid-column:2;font-size:1.45rem;margin:0}
+  .pesos li{grid-template-columns:96px minmax(0,1fr) 92px;gap:8px;font-size:.82rem}
+  dialog.escolha{width:100vw;max-width:100vw;height:94dvh;max-height:94dvh;margin:auto 0 0;border-radius:20px 20px 0 0}
+  .esc-cab{padding:16px 14px 12px}
+  .esc-lista{padding:0 12px 24px}
+  .op{padding:11px 12px;gap:2px 10px}
+}
+</style>
+</head>
+<body>
+<header class="barra" id="barra"></header>
+<script src="painel.js?v=2026-12-10c"></script>
+<script>barra('montar');</script>
+<main>
+<div class="m-cab">
+  <div>
+    <h1>Monte seu PC</h1>
+    <p class="quando" id="estado">Escolha cada peça e veja quanto o computador sai hoje, se tudo encaixa e quanto ele custava antes da alta.</p>
+  </div>
+</div>
+
+<div id="sem-dados" class="vazio" hidden>Não consegui ler a pasta <code>dados/</code>. Se abriu o arquivo direto do disco, rode <code>python -m http.server</code> dentro de <code>app/</code> e abra http://localhost:8000/montar.html.</div>
+<div id="carregando" class="vazio">Carregando os preços…</div>
+
+<div id="conteudo" hidden>
+<section aria-labelledby="t-prontos" style="margin-top:0">
+  <h2 id="t-prontos" class="prontos-t">Comece por um PC pronto e troque o que quiser</h2>
+  <div class="prontos" id="prontos"></div>
+</section>
+
+<div class="montagem">
+  <section aria-labelledby="t-pecas" style="margin-top:0">
+    <div class="bloco-t"><h2 id="t-pecas">Peças</h2><span>Toque numa peça para trocar</span></div>
+    <ol class="slots" id="slots"></ol>
+    <div class="bloco-t extras-t"><h2>Se precisar</h2><span>Fica fora do total se não escolher</span></div>
+    <ol class="slots" id="extras"></ol>
+  </section>
+
+  <aside class="resumo" id="resumo" aria-labelledby="t-resumo">
+    <div class="painel">
+      <h2 id="t-resumo" class="tot-r" style="margin:0;font-family:var(--texto)">Total do PC</h2>
+      <div class="tot" id="total" aria-live="polite">—</div>
+      <p class="tot-s" id="total-s"></p>
+      <div class="pilha" id="pilha" role="img"></div>
+      <ul class="pilha-leg" id="pilha-leg"></ul>
+      <div class="r-sec">
+        <h3>Tudo encaixa?</h3>
+        <ul class="checagens" id="checagens"></ul>
+      </div>
+      <div class="r-sec" id="r-antes" hidden></div>
+      <div class="acoes">
+        <button type="button" class="botao cheio" id="copiar">Copiar link deste PC</button>
+        <button type="button" class="botao leve" id="zerar">Começar do zero</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<section id="tempo" aria-labelledby="t-tempo">
+  <h2 id="t-tempo">Esse PC ficou mais caro?</h2>
+  <p class="sub" id="tempo-sub"></p>
+  <div id="tempo-corpo"></div>
+</section>
+
+<section id="como" aria-labelledby="t-como">
+  <h2 id="t-como">Como as contas são feitas</h2>
+  <div class="sanfona" style="margin-top:12px">
+    <details><summary>De onde vem cada preço</summary>
+      <p>Processador, placa de vídeo, memória e SSD são produtos de verdade, vendidos e entregues pela própria KaBuM, com o preço à vista lido todo dia pelo monitor (anúncios de parceiros do marketplace ficam de fora). Placa-mãe, fonte, gabinete, cooler, monitor e HD não têm leitura diária por modelo: para eles vale o preço médio da categoria no Pangoly (por exemplo, a média das placas-mãe B650 à venda no Brasil na última semana), com o menor e o maior preço vistos. Na loja, o preço exato depende do modelo que você escolher.</p></details>
+    <details><summary>Como o montador confere se as peças encaixam</summary>
+      <p>Processador e placa-mãe precisam do mesmo encaixe (AM4, AM5, LGA1700 ou LGA1851). A memória precisa ser do tipo que a placa aceita: AM4 usa DDR4; AM5 e LGA1851 usam DDR5; LGA1700 tem placas das duas, então confira a versão na hora de comprar. Processador sem vídeo integrado precisa de placa de vídeo. Quando você troca uma peça e outra deixa de encaixar, o montador troca a outra pela opção parecida mais barata e avisa, com um botão para desfazer.</p></details>
+    <details><summary>Como a fonte recomendada é calculada</summary>
+      <p>O consumo estimado soma o pico do processador (o limite de potência do fabricante), a potência da placa de vídeo e 60 W para placa-mãe, memória, SSD e ventoinhas. A fonte recomendada tem 40% de folga sobre isso, arredondada para cima, com no mínimo 400 W. É uma conta de segurança, parecida com a recomendação dos fabricantes das placas de vídeo; o PC não consome isso o tempo todo.</p></details>
+    <details><summary>Como sai o "quanto custava antes"</summary>
+      <p>Cada peça acompanha a variação de preço da categoria dela no Pangoly, semana a semana desde 2022: um Ryzen 5 7600 segue a média dos Ryzen 7000, uma memória de 32 GB DDR5 segue a média das memórias de 32 GB DDR5, e assim por diante. O preço de hoje de cada peça é multiplicado pela razão entre a média da categoria na época e a média das últimas 4 semanas. Peças sem categoria no Pangoly ficam com o preço de hoje em todas as datas, e o gráfico só começa quando todas as peças escolhidas já existiam. É uma estimativa da tendência, não o preço que estava na etiqueta.</p></details>
+  </div>
+</section>
+</div>
+
+<footer>
+  Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Preços são referência, não oferta: confira sempre na loja antes de comprar.
+</footer>
+</main>
+
+<dialog class="escolha" id="escolha" aria-labelledby="esc-t">
+  <div class="esc-cab">
+    <div class="esc-topo">
+      <h2 id="esc-t"></h2>
+      <button type="button" class="fechar" id="esc-fechar" aria-label="Fechar"></button>
+    </div>
+    <p class="esc-sub" id="esc-sub"></p>
+    <div class="esc-ctrl">
+      <input type="search" id="esc-busca" placeholder="Buscar" aria-label="Buscar" autocomplete="off">
+      <div class="pilulas" role="group" aria-label="Filtro" id="esc-filtro"></div>
+    </div>
+  </div>
+  <div class="esc-lista" id="esc-lista"></div>
+</dialog>
+
+<div class="barra-total" id="barra-total" aria-hidden="true">
+  <div><div class="bt-r">Total do PC</div><div class="bt-v" id="bt-v">—</div><div class="bt-a" id="bt-a"></div></div>
+  <button type="button" id="bt-ver">Ver resumo</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button type="button" id="toast-b">Desfazer</button></div>
+
+<script>
+'use strict';
+// Monte seu PC (REP-0026). Lê os mesmos arquivos do resto do site, sem dados novos:
+//   KaBuM (leitura diária, só produtos vendidos pela própria loja e em estoque): processador, placa de vídeo, SSD e memória;
+//   Pangoly (média semanal por categoria, desde 2022): placa-mãe, fonte, gabinete, cooler, monitor e HD, e o histórico de todas.
+
+// ------------------------------------------------------------------ peças do PC
+// cor: identidade fixa de cada peça no gráfico de barras (as menores dividem o cinza "outras").
+const SLOTS = [
+  {id: 'cpu', nome: 'Processador', min: 'processador', icone: 'cpu', cor: '--s1', busca: 'Buscar: 7600, i5, X3D…'},
+  {id: 'mb', nome: 'Placa-mãe', min: 'placa-mãe', icone: 'placa-mae', cor: '--s4', busca: 'Buscar: B650, AM5…'},
+  {id: 'ram', nome: 'Memória RAM', min: 'memória', icone: 'ram', cor: '--s2', busca: 'Buscar: 32 GB, Kingston, 6000…'},
+  {id: 'gpu', nome: 'Placa de vídeo', min: 'placa de vídeo', icone: 'gpu', cor: '--s3', busca: 'Buscar: 5060, 9070, Asus…'},
+  {id: 'ssd', nome: 'SSD', min: 'SSD', icone: 'ssd', cor: '--s5', busca: 'Buscar: 1 TB, NV3, Gen4…'},
+  {id: 'psu', nome: 'Fonte', min: 'fonte', icone: 'fonte', cor: '--neutro', busca: 'Buscar: 650, Gold…'},
+  {id: 'case', nome: 'Gabinete', min: 'gabinete', icone: 'gabinete', cor: '--neutro', busca: 'Buscar: ATX, mini…'},
+  {id: 'cooler', nome: 'Cooler', min: 'cooler', icone: 'cooler', cor: '--neutro', busca: 'Buscar: 240, air…'},
+];
+const EXTRAS = [
+  {id: 'monitor', nome: 'Monitor', min: 'monitor', icone: 'monitor', cor: '--neutro', extra: true, busca: 'Buscar: 27, 1440p, OLED…'},
+  {id: 'hd', nome: 'HD para guardar arquivos', curto: 'HD', min: 'HD', icone: 'hd', cor: '--neutro', extra: true, busca: 'Buscar: 2 TB…'},
+];
+const TODOS = [...SLOTS, ...EXTRAS];
+const ARTIGO = {cpu: 'o', mb: 'a', ram: 'a', gpu: 'a', ssd: 'o', psu: 'a', case: 'o', cooler: 'o', monitor: 'o', hd: 'o'};
+const SLOT = Object.fromEntries(TODOS.map(s => [s.id, s]));
+const ESSENCIAIS = ['cpu', 'mb', 'ram', 'ssd', 'psu', 'case', 'cooler'];
+
+const SOQUETES = {
+  AM5: {nome: 'AMD AM5', desc: 'Ryzen 7000, 8000 e 9000', ddr: 'DDR5'},
+  AM4: {nome: 'AMD AM4', desc: 'Ryzen 3000 e 5000', ddr: 'DDR4'},
+  LGA1700: {nome: 'Intel LGA1700', desc: 'Core de 12ª a 14ª geração', ddr: 'DDR4 ou DDR5'},
+  LGA1851: {nome: 'Intel LGA1851', desc: 'Core Ultra 200S', ddr: 'DDR5'},
+};
+// Potência da placa de vídeo (W), pelos dados dos fabricantes do chip.
+const WATTS_GPU = {
+  'RTX 3050': 130, 'RTX 3060': 170, 'RTX 3060 Ti': 200, 'RTX 3070': 220, 'RTX 3080': 320, 'RTX 4060': 115, 'RTX 4060 Ti': 160,
+  'RTX 4070': 200, 'RTX 4070 Super': 220, 'RTX 4070 Ti': 285, 'RTX 4080': 320, 'RTX 4090': 450, 'RTX 5050': 130, 'RTX 5060': 145,
+  'RTX 5060 Ti': 180, 'RTX 5070': 250, 'RTX 5070 Ti': 300, 'RTX 5080': 360, 'RTX 5090': 575, 'RX 580': 185, 'RX 6500 XT': 107,
+  'RX 6600': 132, 'RX 7600': 165, 'RX 7600 XT': 190, 'RX 7700 XT': 245, 'RX 7800 XT': 263, 'RX 7900 XT': 315, 'RX 7900 XTX': 355,
+  'RX 9060 XT': 160, 'RX 9070': 220, 'RX 9070 GRE': 220, 'RX 9070 XT': 304, 'Arc B580': 190, 'Arc A750': 225,
+};
+const NOME_GABINETE = {
+  'atx-full-tower': ['ATX grande (full tower)', 'atx', 'Cabe qualquer placa-mãe e placas de vídeo enormes'],
+  'atx-mid-tower': ['ATX médio (mid tower)', 'atx', 'O mais comum: cabe qualquer placa-mãe'],
+  'microatx-mid-tower': ['Micro-ATX médio', 'matx', 'Pede placa-mãe micro-ATX ou mini-ITX'],
+  'microatx-mini-tower': ['Micro-ATX compacto', 'matx', 'Pede placa-mãe micro-ATX ou mini-ITX'],
+  'mini-itx-tower': ['Mini-ITX torre', 'itx', 'Pequeno: só placa-mãe mini-ITX'],
+  'mini-itx-desktop': ['Mini-ITX de mesa', 'itx', 'Bem pequeno: só placa-mãe mini-ITX'],
+};
+
+// PCs prontos: listas de preferência, resolvidas contra o que existe hoje (o primeiro que estiver à venda ganha).
+const PRONTOS = [
+  {id: 'estudo', nome: 'Estudo e escritório', uso: 'Navegar, estudar, planilhas e vídeos, com o vídeo do processador.', icone: '<path d="M4 5h16v11H4z"/><path d="M2 19h20"/>',
+   cpu: ['Core i5-12400', 'Core i3-12100', 'Ryzen 5 8500G'], mb: ['lga1700-intel-b760', 'am5-amd-a620'], ddr: 'DDR4', ram: 16, gpu: null,
+   ssd: ['NVMe 480-512 GB', 'NVMe 1 TB'], selo: ['bronze'], case: ['microatx-mid-tower', 'microatx-mini-tower'], cooler: ['box', 'air-cooler']},
+  {id: 'fullhd', nome: 'Jogos em Full HD', uso: 'Jogos atuais em 1080p com qualidade alta.', icone: '<path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/><path d="M7 6h10a5 5 0 0 1 4.9 6l-.7 3.5a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-1.9 1.7a2.5 2.5 0 0 1-4.3-1.2L2.1 12A5 5 0 0 1 7 6z"/>',
+   cpu: ['Ryzen 7 5700X', 'Ryzen 5 5600XT', 'Ryzen 7 5700', 'Ryzen 5 5500'], mb: ['am4-amd-b550'], ram: 16, gpu: ['RTX 5060', 'RX 9060 XT', 'RTX 5060 Ti'],
+   ssd: ['NVMe 1 TB'], selo: ['bronze', 'gold'], case: ['atx-mid-tower', 'microatx-mid-tower'], cooler: ['air-cooler']},
+  {id: 'qhd', nome: 'Jogos em 2K', uso: '1440p com folga, streaming e jogos pesados.', icone: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>',
+   cpu: ['Ryzen 7 7800X3D', 'Ryzen 5 7600X3D', 'Ryzen 7 9700X', 'Ryzen 5 7600'], mb: ['am5-amd-b650', 'am5-amd-b850'], ram: 32, gpu: ['RTX 5070', 'RX 9070', 'RX 9070 XT'],
+   ssd: ['NVMe 1 TB'], ssdGen: 4, selo: ['gold'], case: ['atx-mid-tower'], cooler: ['air-cooler']},
+  {id: 'topo', nome: 'Topo de linha', uso: '4K, edição de vídeo e IA no próprio PC.', icone: '<path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z"/>',
+   cpu: ['Ryzen 7 9800X3D', 'Ryzen 9 9950X3D'], mb: ['am5-amd-x870', 'am5-amd-x870e'], ram: 64, gpu: ['RTX 5080', 'RTX 5090'],
+   ssd: ['NVMe 2 TB'], ssdGen: 4, selo: ['gold', 'platinum'], case: ['atx-full-tower', 'atx-mid-tower'], cooler: ['360mm-aio', '240mm-aio']},
+];
+
+const IC = {
+  ok: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  erro: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  aviso: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="9.3" r="1.1" fill="currentColor"/></svg>',
+  info: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3" r="1.1" fill="currentColor"/><path d="M6 5.6v3.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  alerta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17.2v.1"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  externo: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+};
+const svgP = (paths, w = 18) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+const D = {opts: {}, por: {}, pg: {}, esc: {}, pronto: null};
+const sem = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const reais = v => BRL(v);
+const reais0 = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const capTexto = gb => gb >= 1000 ? `${(gb / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 1})} TB` : `${gb} GB`;
+const lista = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v.at(-1);
+
+// ------------------------------------------------------------------ leitura dos dados
+// Produtos da KaBuM ainda à venda na última leitura, vendidos pela própria loja, com o menor preço à vista do dia.
+async function kabum(pasta) {
+  const [prod, precos] = await Promise.all([pegar(pasta + 'produtos.json', 'json'), pegar(pasta + 'precos.csv')]);
+  if (!prod || !precos) return {itens: [], data: null};
+  const ult = {};
+  for (const l of precos) if (!ult[l.id] || l.data >= ult[l.id].data) ult[l.id] = l;
+  const visto = Object.values(prod).map(p => p.visto_ultimo).sort().at(-1);
+  const itens = [];
+  for (const [id, p] of Object.entries(prod)) {
+    const l = ult[id];
+    if (p.marketplace || p.visto_ultimo !== visto || !l || l.disponivel !== '1') continue;
+    const v = [num(l.pix), num(l.oferta)].filter(x => x > 0);
+    if (v.length) itens.push({...p, id, preco: Math.min(...v)});
+  }
+  return {itens, data: visto};
+}
+
+// Nome curto a partir do título do anúncio: sem o tipo da peça na frente, até a primeira vírgula.
+function nomeCurto(t, prefixo) {
+  let n = t.replace(prefixo, '').trim();
+  n = (n.includes(',') ? n.split(',')[0] : n.split(' - ')[0]).trim();
+  return n.replace(/\s+/g, ' ');
+}
+
+// ---- processador
+function soqueteCPU(p) {
+  const m = /\b(AM4|AM5)\b/i.exec(p.titulo) || /LGA\s*(\d{4})/i.exec(p.titulo);
+  if (m) return /^\d/.test(m[1]) ? 'LGA' + m[1] : m[1].toUpperCase();
+  const g = p.grupo;
+  if (/^Ryzen \d [35]\d{3}/.test(g)) return 'AM4';
+  if (/^Ryzen \d [789]\d{3}/.test(g)) return 'AM5';
+  if (/Ultra/.test(g)) return 'LGA1851';
+  if (/i\d-1[234]\d{3}/.test(g)) return 'LGA1700';
+  return null;
+}
+function wattsCPU(g) {
+  const sfx = g.split(/[ -]/).at(-1);
+  if (/^Ryzen/.test(g)) {
+    if (/X3D$/.test(sfx)) return /^Ryzen 9/.test(g) ? 230 : 162;
+    if (/^Ryzen 9/.test(g)) return /^Ryzen 9 9/.test(g) ? 162 : 230;
+    return /X/.test(sfx) ? 142 : 88;
+  }
+  const k = /\dKF?$/.test(g);
+  if (/Ultra/.test(g)) return /Ultra 5/.test(g) ? (k ? 159 : 121) : (k ? 250 : 182);
+  const nivel = +(/i(\d)/.exec(g) || [])[1];
+  if (k) return nivel >= 7 ? 253 : 181;
+  return {3: 89, 5: 148, 7: 180, 9: 219}[nivel] || 150;
+}
+// Caixa com cooler: Ryzen sem X no nome e Intel sem K costumam trazer um cooler simples.
+const coolerNaCaixa = g => /^Ryzen/.test(g) ? !/X/.test(g.split(' ').at(-1)) : !/\dKF?$/.test(g);
+function familiaCPU(g) {
+  let m = /^Ryzen \d (\d)\d{3}(G?)/.exec(g);
+  if (m) return {2: 'am4-pinnacle-ridge', 3: m[2] ? null : 'am4-matisse', 5: m[2] ? 'am4-cezanne' : 'am4-vermeer', 7: 'am5-raphael', 8: 'am5-phoenix', 9: 'am5-granite-ridge'}[m[1]] || null;
+  if (/Ultra/.test(g)) return 'lga1851-arrow-lake';
+  m = /i\d-(\d{2})\d{3}/.exec(g);
+  return m ? {10: 'lga1200-comet-lake', 11: 'lga1200-rocket-lake', 12: 'lga1700-alder-lake', 13: 'lga1700-raptor-lake', 14: 'lga1700-raptor-lake'}[m[1]] || null : null;
+}
+function opcoesCPU(itens) {
+  return itens.map(p => {
+    const soq = soqueteCPU(p);
+    if (!SOQUETES[soq]) return null;     // plataformas antigas: não há placa-mãe nova para elas
+    const nuc = /(\d+)\s*N[úu]cleos/i.exec(p.titulo);
+    const video = /com v[íi]deo integ/i.test(p.titulo) ? true : /sem v[íi]deo integ/i.test(p.titulo) ? false
+      : /^Ryzen/.test(p.grupo) ? /G/.test(p.grupo.split(' ').at(-1)) || soq === 'AM5' : !/F$/.test(p.grupo);
+    const marca = /^Ryzen/.test(p.grupo) ? 'AMD' : 'Intel';
+    const caixa = coolerNaCaixa(p.grupo);
+    return {id: p.id, slot: 'cpu', nome: `${marca} ${p.grupo}`, curto: p.grupo, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo,
+      grupo: soq, marca, det: [nuc ? `${nuc[1]} núcleos` : null, soq, video ? 'vídeo integrado' : 'sem vídeo integrado', caixa ? 'cooler na caixa' : null].filter(Boolean),
+      p: {soq, video, watts: wattsCPU(p.grupo), caixa}, hist: {pg: 'cpu', cat: familiaCPU(p.grupo)}};
+  }).filter(Boolean);
+}
+// ---- placa de vídeo
+function opcoesGPU(itens) {
+  return itens.map(p => {
+    let cat = p.grupo.toLowerCase().replace(/ /g, '-');
+    if (cat === 'rtx-5060-ti' && p.vram === 8) cat += '-8gb';
+    const nome = nomeCurto(p.titulo, /^Placa\s+de\s+V[íi]deo\s+/i).replace(/\b(NVIDIA|Nvidia|GeForce|Geforce|AMD|Radeon)\b\s*/g, '').replace(/\s+/g, ' ').trim();
+    return {id: p.id, slot: 'gpu', nome, curto: p.grupo, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo, grupo: p.grupo, marca: p.marca,
+      det: [p.grupo, p.vram ? `${p.vram} GB` : null, p.fabricante && !nome.toLowerCase().includes(p.fabricante.toLowerCase()) ? p.fabricante : null].filter(Boolean),
+      p: {watts: WATTS_GPU[p.grupo] || 180}, hist: {pg: 'vga', cat}};
+  });
+}
+// ---- SSD
+function catSSD(tipo, gb, gen, existe) {
+  const cap = gb <= 130 ? (gb >= 128 ? '128gb' : '120gb') : gb <= 260 ? (gb === 240 ? '240gb' : gb === 250 ? '250gb' : '256gb')
+    : gb <= 520 ? (gb === 480 ? '480gb' : gb === 512 ? '512gb' : '500gb') : gb <= 1030 ? '1tb' : gb <= 2100 ? '2tb' : gb <= 4200 ? '4tb' : null;
+  if (!cap) return null;
+  const cands = tipo === 'SATA' ? [cap, cap === '512gb' ? '480gb' : cap === '250gb' ? '240gb' : cap].map(c => `${c}-sata-6-gbs`)
+    : [gen, 4, 3, 5].map(g => `${cap}-pcie-gen${g}-x4`);
+  return cands.find(c => existe.has(c)) || null;
+}
+function opcoesSSD(itens, existe) {
+  return itens.map(p => {
+    const gen = +(/PCIe\s*(?:Gen\s*)?(\d)(?:\.0)?/i.exec(p.titulo) || [])[1] || 4;
+    const le = /Leitura:?\s*([\d.]+)\s*MB/i.exec(p.titulo);
+    const forma = /M\.2\s*2230/i.test(p.titulo) ? 'M.2 curto (2230)' : null;
+    return {id: p.id, slot: 'ssd', nome: nomeCurto(p.titulo, /^SSD\s+(PCIe\s+)?(SATA\s+III\s+)?/i), curto: `${capTexto(p.gb)} ${p.tipo}`, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo,
+      grupo: p.grupo, marca: p.tipo,
+      det: [capTexto(p.gb), p.tipo === 'NVMe' ? `NVMe PCIe ${gen}.0` : 'SATA', le ? `lê ${(+le[1].replace('.', '')).toLocaleString('pt-BR')} MB/s` : null, forma].filter(Boolean),
+      p: {gb: p.gb, tipo: p.tipo, gen: p.tipo === 'NVMe' ? gen : 0}, hist: {pg: 'ssd', cat: catSSD(p.tipo, p.gb, gen, existe)}};
+  });
+}
+// ---- memória
+function opcoesRAM(itens) {
+  return itens.filter(p => p.tipo && p.gb).map(p => {
+    const nome = nomeCurto(p.titulo, /^Mem[óo?]ria\s+(RAM\s+)?/i).replace(/^(Ddr[45]\s+)/i, '');
+    const pentes = p.kit ? p.kit.replace('x', ' × ').replace(/GB/i, ' GB') : /kit\s*2x|2x\d+gb/i.test(p.titulo) ? 'kit com 2' : '1 pente';
+    return {id: p.id, slot: 'ram', nome, curto: `${p.gb} GB ${p.tipo}`, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo,
+      grupo: `${p.tipo} · ${p.gb} GB`, marca: p.tipo,
+      det: [`${p.gb} GB`, p.tipo, p.mhz ? `${p.mhz} MHz` : null, pentes].filter(Boolean),
+      p: {gb: p.gb, ddr: p.tipo}, hist: {pg: 'ram', cat: `${p.gb}gb-${p.tipo.toLowerCase()}`}};
+  });
+}
+// ---- categorias do Pangoly (preço médio da última semana)
+function opcaoPangoly(slot, pg, o) {
+  const u = o.u, faixa = u.minimo && u.maximo && u.maximo - u.minimo > 1 ? [u.minimo, u.maximo] : null;
+  const parado = o.paradoDesde ? `preço igual desde ${nomeMes(o.paradoDesde)}` : null;
+  const base = {id: o.id, slot, preco: u.media, fonte: 'pangoly', faixa, unico: !faixa, parado, semana: u.semana, hist: {pg, cat: o.id}};
+  if (pg === 'motherboard') {
+    const [s, , ch] = o.id.split('-'), soq = s.toUpperCase(), chip = ch.toUpperCase();
+    const nivel = /^(A|H)/.test(chip) ? 'de entrada' : /^(X|Z)/.test(chip) ? 'topo, para overclock' : 'intermediária';
+    return {...base, nome: `Placa-mãe ${chip}`, curto: `${chip} (${soq})`, grupo: soq, det: [soq, SOQUETES[soq]?.ddr, nivel], p: {soq, ddr: SOQUETES[soq]?.ddr}, busca: `placa mae ${chip}`};
+  }
+  if (pg === 'psu') {
+    const w = parseInt(o.id), selo = (/80plus-(\w+)/.exec(o.id) || [])[1] || '';
+    const Selo = selo.charAt(0).toUpperCase() + selo.slice(1);
+    return {...base, nome: `Fonte ${w} W`, curto: `${w} W ${Selo}`, grupo: w < 700 ? 'Até 650 W' : w < 1000 ? '700 a 850 W' : '1000 W ou mais', det: [`${w} W`, `80 Plus ${Selo}`], p: {w, selo}, busca: `fonte ${w}w 80 plus ${selo}`};
+  }
+  if (pg === 'case') {
+    const [nome, forma, dica] = NOME_GABINETE[o.id] || [nomeCategoria('case', o.id), 'atx', ''];
+    return {...base, nome: `Gabinete ${nome}`, curto: nome, grupo: forma === 'atx' ? 'ATX' : forma === 'matx' ? 'Micro-ATX' : 'Mini-ITX', det: [dica], p: {forma}, busca: `gabinete ${o.id.replace(/-/g, ' ')}`};
+  }
+  if (pg === 'cpu-cooler') {
+    const ar = o.id === 'air-cooler', mm = parseInt(o.id);
+    return {...base, nome: ar ? 'Air cooler (a ar)' : `Water cooler ${mm} mm`, curto: ar ? 'Air cooler' : `Water cooler ${mm} mm`, grupo: ar ? 'A ar' : 'Water cooler',
+      det: [ar ? 'Dissipador com ventoinha, segura bem quase todo processador' : mm >= 360 ? 'Para os processadores mais quentes' : 'Mais silêncio e folga para processador forte'], p: {ar, mm}, busca: ar ? 'air cooler' : `water cooler ${mm}mm`};
+  }
+  if (pg === 'monitor') {
+    const pol = parseInt(o.id);
+    return {...base, nome: `Monitor ${nomeCategoria('monitor', o.id)}`, curto: nomeCategoria('monitor', o.id), grupo: `${pol} polegadas`, det: [`${pol}"`, o.id.split('-')[1].replace('p', 'p').toUpperCase().replace('P', 'p'), o.id.split('-').slice(2).join(' ').toUpperCase()], p: {}, busca: `monitor ${pol} ${o.id.split('-')[1]}`};
+  }
+  if (pg === 'hdd') {
+    const n = nomeCategoria('hdd', o.id);
+    return {...base, nome: `HD ${n}`, curto: `HD ${n}`, grupo: 'HD', det: [n], p: {}, busca: `hd ${n.replace(' ', '')}`};
+  }
+}
+
+async function carregar() {
+  const info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
+  const [cpu, gpu, ssd, ram, ...pgs] = await Promise.all([
+    kabum('dados/componentes/cpu/'), kabum('dados/componentes/gpu/'), kabum('dados/componentes/ssd/'), kabum('dados/'),
+    ...['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].map(pg => info ? pangolyTipo(pg, info.ate) : [])]);
+  $('#carregando').hidden = true;
+  if (!info || !cpu.itens.length) { $('#sem-dados').hidden = false; return; }
+  ['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].forEach((pg, i) => { D.pg[pg] = pgs[i]; });
+  D.info = info; D.diaLoja = [cpu.data, gpu.data, ssd.data, ram.data].filter(Boolean).sort().at(-1);
+  const existeSSD = new Set(D.pg.ssd.map(o => o.id));
+  const pangoly = (slot, pg) => D.pg[pg].filter(o => o.atual).map(o => opcaoPangoly(slot, pg, o));
+  D.opts = {
+    cpu: opcoesCPU(cpu.itens), gpu: opcoesGPU(gpu.itens), ssd: opcoesSSD(ssd.itens, existeSSD), ram: opcoesRAM(ram.itens),
+    mb: pangoly('mb', 'motherboard').filter(o => SOQUETES[o.p.soq]), psu: pangoly('psu', 'psu'), case: pangoly('case', 'case'),
+    cooler: [{id: 'box', slot: 'cooler', nome: 'O que vem com o processador', curto: 'cooler da caixa', preco: 0, fonte: null, grupo: 'Sem gastar', det: ['Só para processadores que trazem um na caixa'], p: {caixa: true}}, ...pangoly('cooler', 'cpu-cooler')],
+    monitor: pangoly('monitor', 'monitor'), hd: pangoly('hd', 'hdd'),
+  };
+  D.opts.gpu.unshift({id: 'nenhuma', slot: 'gpu', nome: 'Sem placa de vídeo', curto: 'vídeo do processador', preco: 0, fonte: null, grupo: 'Sem placa', det: ['Usa o vídeo integrado do processador: serve para estudo, trabalho e jogos leves'], p: {watts: 0}});
+  for (const s of TODOS) {
+    for (const o of D.opts[s.id]) o.texto = sem([o.nome, o.curto, ...(o.det || []), o.grupo, o.titulo || ''].join(' '));
+    D.por[s.id] = new Map(D.opts[s.id].map(o => [o.id, o]));
+  }
+  const ultPg = D.pg.motherboard.map(o => o.u.semana).sort().at(-1);
+  $('#estado').innerHTML = `Escolha cada peça e veja quanto o computador sai hoje, se tudo encaixa e quanto ele custava antes da alta. Preços da KaBuM de <b>${dataBR(parseData(D.diaLoja))}</b> e médias do Pangoly da semana de <b>${dataBR(parseData(ultPg))}</b>.`;
+  ligar();
+  // Começa pelo PC do link, depois pelo último montado neste navegador e, sem nenhum, pelo de jogos em Full HD.
+  const doLink = lerLink(location.hash.slice(1));
+  let salvo = null;
+  try { salvo = lerLink(localStorage.getItem('monitor-montar') || ''); } catch {}
+  const inicio = doLink || salvo;
+  if (inicio && Object.keys(inicio.esc).length) {
+    D.esc = inicio.esc; D.pronto = inicio.pronto;
+    if (inicio.faltou) mostrarToast(`${inicio.faltou === 1 ? 'Uma peça' : inicio.faltou + ' peças'} do PC salvo saíram da loja. Escolha outra no lugar.`);
+  } else aplicarPronto('fullhd', true);
+  $('#conteudo').hidden = false;
+  desenhar();
+}
+
+// ------------------------------------------------------------------ estado, link e PCs prontos
+function lerLink(s) {
+  if (!s) return null;
+  const q = new URLSearchParams(s), esc = {};
+  let faltou = 0;
+  for (const t of TODOS) {
+    const v = q.get(t.id);
+    if (!v) continue;
+    if (D.por[t.id].has(v)) esc[t.id] = v; else faltou++;
+  }
+  return {esc, pronto: q.get('pronto'), faltou};
+}
+function salvar() {
+  const q = new URLSearchParams();
+  if (D.pronto) q.set('pronto', D.pronto);
+  for (const t of TODOS) if (D.esc[t.id]) q.set(t.id, D.esc[t.id]);
+  const s = q.toString();
+  history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
+  try { localStorage.setItem('monitor-montar', s); } catch {}
+}
+const opc = id => D.esc[id] ? D.por[id].get(D.esc[id]) : null;
+const opcDe = (esc, id) => esc[id] ? D.por[id].get(esc[id]) : null;
+const maisBarato = v => v.reduce((a, b) => (!a || b.preco < a.preco ? b : a), null);
+
+function ddrDe(esc) {
+  const mb = opcDe(esc, 'mb'), cpu = opcDe(esc, 'cpu');
+  const soq = mb ? mb.p.soq : cpu ? cpu.p.soq : null;
+  return soq ? SOQUETES[soq].ddr : null;
+}
+function consumo(esc) {
+  const cpu = opcDe(esc, 'cpu'), gpu = opcDe(esc, 'gpu');
+  if (!cpu && !gpu) return null;
+  const pico = (cpu ? cpu.p.watts : 100) + (gpu ? gpu.p.watts : 0) + 60;
+  return {pico, rec: Math.max(400, Math.ceil(pico * 1.4 / 50) * 50)};
+}
+// Fonte: a menor potência que atende a recomendação, de preferência com o selo pedido e com preço vivo (não parado há meses).
+function escolherFonte(esc, selos) {
+  const c = consumo(esc), cands = D.opts.psu.filter(o => !c || o.p.w >= c.rec).sort((a, b) => a.p.w - b.p.w || a.preco - b.preco);
+  const doSelo = o => !selos || selos.includes(o.p.selo);
+  return cands.find(o => doSelo(o) && !o.parado) || cands.find(o => !o.parado) || cands.find(doSelo) || cands[0] || maisBarato(D.opts.psu);
+}
+function resolverPronto(P) {
+  const esc = {}, porGrupo = (slot, grupos) => {
+    for (const g of grupos) { const o = maisBarato(D.opts[slot].filter(x => x.grupo === g || x.curto === g)); if (o) return o; }
+    return null;
+  };
+  const cpu = porGrupo('cpu', P.cpu) || maisBarato(D.opts.cpu);
+  esc.cpu = cpu.id;
+  const mbs = D.opts.mb.filter(o => o.p.soq === cpu.p.soq);
+  esc.mb = (P.mb.map(id => mbs.find(o => o.id === id)).find(Boolean) || maisBarato(mbs.filter(o => /intermediária/.test(o.det[2]))) || maisBarato(mbs))?.id;
+  const tipo = (ddrDe(esc) || 'DDR5').includes('ou') ? (P.ddr || 'DDR5') : ddrDe(esc);
+  const rams = D.opts.ram.filter(o => o.p.ddr === tipo);
+  esc.ram = (maisBarato(rams.filter(o => o.p.gb === P.ram)) || maisBarato(rams.filter(o => o.p.gb >= P.ram)) || maisBarato(rams))?.id;
+  esc.gpu = P.gpu ? (porGrupo('gpu', P.gpu) || maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma')))?.id : 'nenhuma';
+  if (!P.gpu && !cpu.p.video) esc.gpu = maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma'))?.id;
+  const rapidos = P.ssdGen ? D.opts.ssd.filter(o => o.p.gen >= P.ssdGen) : [];
+  esc.ssd = (P.ssd.map(g => maisBarato(rapidos.filter(o => o.grupo === g))).find(Boolean) || porGrupo('ssd', P.ssd) || maisBarato(D.opts.ssd))?.id;
+  esc.psu = escolherFonte(esc, P.selo)?.id;
+  esc.case = (P.case.map(id => D.por.case.get(id)).find(Boolean) || maisBarato(D.opts.case))?.id;
+  esc.cooler = P.cooler.map(id => D.por.cooler.get(id)).find(o => o && (o.id !== 'box' || cpu.p.caixa))?.id || 'air-cooler';
+  for (const k of Object.keys(esc)) if (!esc[k]) delete esc[k];
+  return esc;
+}
+function aplicarPronto(id, calado) {
+  const P = PRONTOS.find(p => p.id === id);
+  const antes = {...D.esc}, prontoAntes = D.pronto;
+  const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id]).map(e => [e.id, D.esc[e.id]]));
+  D.esc = {...resolverPronto(P), ...extras}; D.pronto = id;
+  if (!calado) { desenhar(); mostrarToast(`Montei o PC "${P.nome}". Troque qualquer peça tocando nela.`, () => { D.esc = antes; D.pronto = prontoAntes; desenhar(); }); }
+}
+
+// ------------------------------------------------------------------ encaixe
+// Problema de uma opção diante das outras peças escolhidas: {nivel: 'erro'|'aviso'|'info', texto} ou null.
+// 'info' não impede nada: o montador troca a peça dependente junto (placa-mãe, memória, fonte, cooler).
+function problema(o, esc) {
+  const cpu = opcDe(esc, 'cpu'), mb = opcDe(esc, 'mb');
+  if (o.slot === 'cpu' && mb && o.p.soq !== mb.p.soq) return {nivel: 'info', texto: `Encaixe ${o.p.soq}: troco a placa-mãe junto`};
+  if (o.slot === 'mb' && cpu && o.p.soq !== cpu.p.soq) return {nivel: 'info', texto: `Não encaixa no ${cpu.curto} (${cpu.p.soq}): troco o processador junto`};
+  if (o.slot === 'ram') {
+    const ddr = ddrDe(esc);
+    if (ddr && !ddr.includes(o.p.ddr)) return {nivel: 'erro', texto: `A placa-mãe ${mb ? mb.curto : (cpu.p.soq)} só aceita ${ddr}`};
+  }
+  if (o.slot === 'gpu' && o.id === 'nenhuma' && cpu && !cpu.p.video) return {nivel: 'erro', texto: `O ${cpu.curto} não tem vídeo integrado: sem placa de vídeo, o PC não dá imagem`};
+  if (o.slot === 'psu') {
+    const c = consumo(esc);
+    if (c && o.p.w < c.pico * 1.1) return {nivel: 'erro', texto: `Fraca demais: as peças chegam a ~${c.pico} W`};
+    if (c && o.p.w < c.rec) return {nivel: 'aviso', texto: `Abaixo dos ${c.rec} W recomendados`};
+  }
+  if (o.slot === 'cooler' && cpu) {
+    if (o.id === 'box' && !cpu.p.caixa) return {nivel: 'erro', texto: `O ${cpu.curto} não vem com cooler na caixa`};
+    if (cpu.p.watts >= 180 && (o.id === 'box' || o.p.ar)) return {nivel: 'aviso', texto: `O ${cpu.curto} esquenta muito: water cooler de 240 mm ou mais segura melhor`};
+  }
+  return null;
+}
+// Depois de uma troca, ajusta as peças que deixaram de encaixar e devolve o que mudou.
+function ajustar(mudou) {
+  const ditos = [];
+  const trocar = (slot, nova, porque) => { if (nova && nova.id !== D.esc[slot]) { D.esc[slot] = nova.id; ditos.push(`${SLOT[slot].min} para ${nova.curto}${porque ? ' ' + porque : ''}`); } };
+  let cpu = opc('cpu'), mb = opc('mb');
+  if (cpu && mb && cpu.p.soq !== mb.p.soq) {
+    if (mudou === 'mb') {
+      const perto = D.opts.cpu.filter(o => o.p.soq === mb.p.soq).sort((a, b) => Math.abs(a.preco - cpu.preco) - Math.abs(b.preco - cpu.preco))[0];
+      trocar('cpu', perto); cpu = opc('cpu');
+    } else {
+      const mbs = D.opts.mb.filter(o => o.p.soq === cpu.p.soq);
+      const mesmoNivel = mbs.filter(o => o.det[2] === mb.det[2]);
+      trocar('mb', maisBarato(mesmoNivel.length ? mesmoNivel : mbs)); mb = opc('mb');
+    }
+  }
+  const ram = opc('ram'), ddr = ddrDe(D.esc);
+  if (ram && ddr && !ddr.includes(ram.p.ddr) && mudou !== 'ram') {
+    const tipo = ddr.includes('ou') ? ram.p.ddr : ddr, rams = D.opts.ram.filter(o => o.p.ddr === tipo);
+    trocar('ram', maisBarato(rams.filter(o => o.p.gb === ram.p.gb)) || maisBarato(rams.filter(o => o.p.gb >= ram.p.gb)) || maisBarato(rams));
+  }
+  const cooler = opc('cooler');
+  if (cooler && cooler.id === 'box' && cpu && !cpu.p.caixa && mudou !== 'cooler') trocar('cooler', D.por.cooler.get(cpu.p.watts >= 180 ? '240mm-aio' : 'air-cooler') || D.por.cooler.get('air-cooler'));
+  const psu = opc('psu'), c = consumo(D.esc);
+  if (psu && c && psu.p.w < c.rec && mudou !== 'psu') trocar('psu', escolherFonte(D.esc, [psu.p.selo]), `(as peças pedem ${c.rec} W)`);
+  return ditos;
+}
+// Lista de conferências do resumo.
+function conferir(esc) {
+  const out = [], cpu = opcDe(esc, 'cpu'), mb = opcDe(esc, 'mb'), ram = opcDe(esc, 'ram'), gpu = opcDe(esc, 'gpu'), psu = opcDe(esc, 'psu'), cs = opcDe(esc, 'case'), cooler = opcDe(esc, 'cooler');
+  const falta = ESSENCIAIS.filter(id => !esc[id]).map(id => SLOT[id].min);
+  if (!esc.gpu && cpu && !cpu.p.video) falta.splice(3, 0, 'placa de vídeo');
+  if (falta.length) out.push({nivel: 'erro', slot: null, texto: `Falta escolher ${lista(falta)}.`});
+  if (cpu && mb) out.push(cpu.p.soq === mb.p.soq ? {nivel: 'ok', texto: `Processador e placa-mãe usam o mesmo encaixe (${cpu.p.soq}).`}
+    : {nivel: 'erro', slot: 'mb', texto: `O processador é ${cpu.p.soq} e a placa-mãe é ${mb.p.soq}: não encaixam.`});
+  if (ram && (mb || cpu)) {
+    const ddr = ddrDe(esc);
+    if (!ddr.includes(ram.p.ddr)) out.push({nivel: 'erro', slot: 'ram', texto: `A memória é ${ram.p.ddr}, mas a placa-mãe ${mb ? mb.curto : ''} só aceita ${ddr}.`});
+    else if (ddr.includes('ou')) out.push({nivel: 'info', slot: 'mb', texto: `Placas LGA1700 existem com DDR4 e com DDR5: na loja, escolha a versão ${ram.p.ddr}.`});
+    else out.push({nivel: 'ok', texto: `Memória ${ram.p.ddr}, como a placa-mãe pede.`});
+  }
+  if (cpu && gpu && gpu.id === 'nenhuma') out.push(cpu.p.video ? {nivel: 'info', texto: `Sem placa de vídeo: a imagem sai pelo vídeo do ${cpu.curto}, bom para estudo e trabalho, fraco para jogos.`}
+    : {nivel: 'erro', slot: 'gpu', texto: `O ${cpu.curto} não tem vídeo integrado: escolha uma placa de vídeo.`});
+  const c = consumo(esc);
+  if (psu && c) {
+    const t = `O PC chega a ~${c.pico} W; recomendo fonte de ${c.rec} W ou mais.`;
+    out.push(psu.p.w < c.pico * 1.1 ? {nivel: 'erro', slot: 'psu', texto: `Fonte fraca demais. ${t}`} : psu.p.w < c.rec ? {nivel: 'aviso', slot: 'psu', texto: `Fonte no limite. ${t}`}
+      : {nivel: 'ok', texto: `Fonte de ${psu.p.w} W dá conta: o PC chega a ~${c.pico} W.`});
+  }
+  if (cooler && cpu) {
+    if (cooler.id === 'box' && !cpu.p.caixa) out.push({nivel: 'erro', slot: 'cooler', texto: `O ${cpu.curto} não traz cooler na caixa: escolha um.`});
+    else if (cpu.p.watts >= 180 && (cooler.id === 'box' || cooler.p.ar)) out.push({nivel: 'aviso', slot: 'cooler', texto: `O ${cpu.curto} esquenta bastante: um water cooler de 240 mm ou mais segura melhor.`});
+    else if (cooler.id === 'box') out.push({nivel: 'info', texto: `O ${cpu.curto} costuma vir com cooler na caixa; confira no anúncio.`});
+  }
+  if (cs && cs.p.forma !== 'atx') out.push({nivel: 'info', slot: 'case', texto: `Gabinete ${cs.p.forma === 'itx' ? 'mini-ITX: a placa-mãe precisa ser mini-ITX' : 'micro-ATX: a placa-mãe precisa ser micro-ATX ou mini-ITX'}.`});
+  return out;
+}
+
+// ------------------------------------------------------------------ desenho
+function preco(o) {
+  if (!o) return '';
+  if (o.preco === 0) return 'R$ 0<small>já incluso</small>';
+  return o.fonte === 'kabum' ? `${reais(o.preco)}<small>à vista</small>` : `${reais0(o.preco)}<small>preço médio</small>`;
+}
+function linkLoja(o) {
+  if (o.fonte === 'kabum') return `<a href="${esc(o.link)}" target="_blank" rel="noopener">Ver na KaBuM ${IC.externo}</a>`;
+  if (o.fonte === 'pangoly') return `<span>${o.faixa ? `De ${reais0(o.faixa[0])} a ${reais0(o.faixa[1])}` : 'Poucos anúncios'}${o.parado ? ` · ${o.parado}` : ''}</span><a href="https://www.kabum.com.br/busca/${encodeURIComponent(o.busca.replace(/\s+/g, '-'))}" target="_blank" rel="noopener">Procurar na KaBuM ${IC.externo}</a>`;
+  return '';
+}
+function desenhar() {
+  const conf = conferir(D.esc);
+  const porSlot = {};
+  for (const c of conf) if (c.slot && c.nivel !== 'ok' && c.nivel !== 'info' && !porSlot[c.slot]) porSlot[c.slot] = c;
+  const proximo = SLOTS.find(s => !D.esc[s.id] && !(s.id === 'gpu' && opc('cpu')?.p.video))?.id;
+  const linha = s => {
+    const o = opc(s.id), alerta = porSlot[s.id];
+    const cls = ['slot', !o && 'livre', s.id === proximo && 'proximo', alerta && alerta.nivel].filter(Boolean).join(' ');
+    const det = o ? (o.det || []).join(' · ') : s.extra ? 'Opcional' : s.id === 'gpu' ? 'Opcional se o processador tiver vídeo integrado' : '';
+    return `<li class="${cls}" style="--c:var(${s.cor === '--neutro' ? '--tinta-2' : s.cor})">
+      <button type="button" class="slot-b" data-slot="${s.id}" aria-label="${esc(s.nome)}: ${esc(o ? o.nome : 'escolher')}. Trocar.">
+        <span class="ico">${icone(s.icone)}</span>
+        <span class="slot-txt"><span class="slot-rot">${esc(s.curto || s.nome)}</span><span class="slot-nome">${esc(o ? o.nome : s.extra ? 'Nenhum' : 'Escolher ' + s.min)}</span>${det ? `<span class="slot-det">${esc(det)}</span>` : ''}</span>
+        <span class="slot-pr">${o ? preco(o) : `<span class="escolher">${s.extra ? 'Adicionar' : 'Escolher'}</span>`}</span>${IC.chev}
+      </button>
+      ${o && o.fonte ? `<div class="slot-pe">${linkLoja(o)}</div>` : ''}
+      ${alerta ? `<p class="alerta ${alerta.nivel}">${IC.alerta}<span>${esc(alerta.texto)}</span></p>` : ''}
+    </li>`;
+  };
+  $('#slots').innerHTML = SLOTS.map(linha).join('');
+  $('#extras').innerHTML = EXTRAS.map(linha).join('');
+  for (const b of document.querySelectorAll('.slot-b')) b.onclick = () => abrir(b.dataset.slot);
+  desenharProntos();
+  desenharResumo(conf);
+  desenharTempo();
+  salvar();
+}
+function totalDe(esc) { return TODOS.reduce((t, s) => t + (opcDe(esc, s.id)?.preco || 0), 0); }
+function desenharProntos() {
+  $('#prontos').innerHTML = PRONTOS.map(P => {
+    const t = totalDe(resolverPronto(P));
+    return `<button type="button" class="pronto" data-p="${P.id}" aria-pressed="${D.pronto === P.id}"><span class="p-ico">${svgP(P.icone)}</span><b>${esc(P.nome)}</b><span class="uso">${esc(P.uso)}</span><span class="v"><small>hoje </small>${reais0(t)}</span></button>`;
+  }).join('') + `<button type="button" class="pronto zero" id="do-zero"><span class="p-ico">${svgP('<path d="M12 5v14M5 12h14"/>')}</span><b>Do zero</b><span class="uso">Escolho cada peça</span></button>`;
+  for (const b of document.querySelectorAll('.pronto[data-p]')) b.onclick = () => aplicarPronto(b.dataset.p);
+  $('#do-zero').onclick = zerar;
+}
+function zerar() {
+  const antes = {...D.esc}, prontoAntes = D.pronto;
+  D.esc = {}; D.pronto = null; desenhar();
+  document.querySelector('.slot-b')?.focus({preventScroll: true});
+  $('#slots').scrollIntoView({behavior: 'smooth', block: 'start'});
+  mostrarToast('PC zerado. Comece pelo processador.', () => { D.esc = antes; D.pronto = prontoAntes; desenhar(); });
+}
+function desenharResumo(conf) {
+  const partes = TODOS.map(s => ({s, o: opc(s.id)})).filter(x => x.o && x.o.preco > 0);
+  const total = partes.reduce((t, x) => t + x.o.preco, 0);
+  $('#total').textContent = total ? reais0(total) : 'R$ 0';
+  $('#bt-v').textContent = total ? reais0(total) : 'R$ 0';
+  const nK = partes.filter(x => x.o.fonte === 'kabum').length, nP = partes.filter(x => x.o.fonte === 'pangoly').length;
+  $('#total-s').textContent = !partes.length ? 'Escolha as peças ou comece por um PC pronto.'
+    : `${partes.length} ${partes.length === 1 ? 'peça' : 'peças'}: ${[nK && `${nK} com preço à vista na KaBuM`, nP && `${nP} pelo preço médio no Brasil`].filter(Boolean).join(' e ')}.`;
+  // Barra: as cinco peças principais com cor própria; o resto junto, em cinza.
+  const grupos = [];
+  for (const x of partes) {
+    const outra = x.s.cor === '--neutro';
+    const g = outra ? (grupos.find(g => g.outra) || (grupos.push({outra: true, nome: 'Fonte, gabinete e outras', cor: '--neutro', v: 0, itens: []}), grupos.at(-1))) : (grupos.push({nome: x.s.curto || x.s.nome, cor: x.s.cor, v: 0, itens: []}), grupos.at(-1));
+    g.v += x.o.preco; g.itens.push(x.s.curto || x.s.nome);
+  }
+  const outra = grupos.find(g => g.outra);
+  if (outra) outra.nome = lista(outra.itens.map((n, i) => i ? n.toLowerCase() : n));
+  const ord = grupos.sort((a, b) => (a.outra - b.outra) || b.v - a.v);
+  $('#pilha').innerHTML = ord.map(g => `<span style="--c:var(${g.cor});flex:${g.v} 1 0" data-n="${esc(g.nome)}" data-v="${g.v}"></span>`).join('');
+  $('#pilha').setAttribute('aria-label', 'Divisão do preço: ' + ord.map(g => `${g.nome} ${Math.round(g.v / total * 100)}%`).join(', '));
+  $('#pilha-leg').innerHTML = ord.map(g => `<li style="--c:var(${g.cor})"><i></i><span>${esc(g.nome)}</span><b>${reais0(g.v)}</b><span class="pct">${Math.round(g.v / total * 100)}%</span></li>`).join('');
+  for (const sp of document.querySelectorAll('#pilha span')) {
+    const dica = ev => mostrarDica(`${esc(sp.dataset.n)}<br><b>${reais0(+sp.dataset.v)}</b> · ${Math.round(+sp.dataset.v / total * 100)}% do PC`, ev);
+    sp.onpointermove = dica; sp.onpointerdown = dica; sp.onpointerleave = esconderDica;
+  }
+  const ordem = {erro: 0, aviso: 1, info: 2, ok: 3};
+  $('#checagens').innerHTML = conf.length ? [...conf].sort((a, b) => ordem[a.nivel] - ordem[b.nivel]).map(c => `<li class="${c.nivel}"><span class="si">${IC[c.nivel]}</span><span>${esc(c.texto)}</span></li>`).join('')
+    : '<li class="info"><span class="si">' + IC.info + '</span><span>Escolha o processador para começar.</span></li>';
+  const ruins = conf.filter(c => c.nivel === 'erro').length;
+  $('#bt-a').textContent = ruins ? `${ruins} ${ruins === 1 ? 'coisa a resolver' : 'coisas a resolver'}` : conf.length ? 'Tudo encaixa' : '';
+}
+
+// ------------------------------------------------------------------ quanto custava
+function serieDe(o) {
+  if (!o.hist || !o.hist.cat) return null;
+  const cat = (D.pg[o.hist.pg] || []).find(c => c.id === o.hist.cat);
+  if (!cat || cat.pontos.length < 8) return null;
+  const fim = cat.pontos.at(-1).x, agora = media4(cat.pontos, fim, 'media');
+  return agora ? {cat, agora} : null;
+}
+function calcularTempo() {
+  const partes = TODOS.map(s => opc(s.id)).filter(o => o && o.preco > 0);
+  if (!partes.length) return null;
+  const com = partes.map(o => ({o, s: serieDe(o)}));
+  const comSerie = com.filter(x => x.s);
+  if (!comSerie.length) return null;
+  const fim = parseData(D.info.ate), ini = new Date(+fim - 2 * 365 * DIA);
+  // Semanas (segundas-feiras) dos últimos dois anos, na grade do Pangoly.
+  const semanas = comSerie[0].s.cat.pontos.map(q => q.x).filter(x => x >= ini);
+  const pontos = [];
+  for (const x of semanas) {
+    let tot = 0, ok = true;
+    const por = [];
+    for (const {o, s} of com) {
+      if (!s) { tot += o.preco; por.push(o.preco); continue; }
+      const m = media4(s.cat.pontos, x, 'media');
+      if (!m) { ok = false; break; }
+      const v = o.preco * m / s.agora; tot += v; por.push(v);
+    }
+    if (ok) pontos.push({x, y: tot, por});
+  }
+  if (pontos.length < 4) return {partes: com, pontos: []};
+  const media = v => v.reduce((a, b) => a + b, 0) / v.length;
+  const base = pontos.filter(q => BASE_MESES.includes(q.x.toISOString().slice(0, 7)));
+  const perto = dias => { const alvo = +fim - dias * DIA; const q = pontos.reduce((a, b) => Math.abs(b.x - alvo) < Math.abs(a.x - alvo) ? b : a); return Math.abs(q.x - alvo) < 21 * DIA ? q : null; };
+  const hoje = partes.reduce((t, o) => t + o.preco, 0);
+  const antes = base.length ? {y: media(base.map(q => q.y)), por: com.map((_, i) => media(base.map(q => q.por[i])))} : null;
+  return {partes: com, pontos, hoje, antes, ano: perto(364), tri: perto(91)};
+}
+function desenharTempo() {
+  const T = calcularTempo(), corpo = $('#tempo-corpo'), sub = $('#tempo-sub'), r = $('#r-antes');
+  D.tempo = T;
+  if (!T || !T.pontos.length) {
+    sub.textContent = 'O preço de cada peça desde 2024, pela variação da categoria dela no Pangoly.';
+    corpo.innerHTML = `<div class="vazio">${T ? 'Algumas das peças escolhidas são novas demais para ter histórico. Troque por modelos mais antigos para ver a comparação.' : 'Escolha as peças para ver quanto esse PC custava antes.'}</div>`;
+    r.hidden = true; return;
+  }
+  const {hoje, antes, ano} = T, ref = antes || ano;
+  const dif = ref ? hoje - ref.y : null, pct = ref ? (hoje / ref.y - 1) * 100 : null;
+  const sem = T.partes.filter(x => !x.s).map(x => x.o.slot === 'cooler' || x.o.slot === 'case' || x.o.slot === 'psu' ? SLOT[x.o.slot].min : x.o.curto);
+  // Quem mais pesou na diferença.
+  const contrib = ref ? T.partes.map((x, i) => ({o: x.o, d: x.o.preco - (antes ? antes.por[i] : ano.por[i])})).filter(c => Math.abs(c.d) >= 1).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)) : [];
+  const nomeP = o => SLOT[o.slot].curto || SLOT[o.slot].nome;
+  const quando = antes ? 'em julho e agosto de 2025, antes da alta da memória' : 'há um ano';
+  const maior = contrib[0];
+  sub.innerHTML = ref ? `Com as peças de hoje, ${quando}, esse PC sairia por volta de <b>${reais0(ref.y)}</b>. Hoje sai <b>${reais0(hoje)}</b>, ${dif >= 0 ? `<b class="sobe">${reais0(dif)} a mais</b> (${PCT(pct)})` : `<b class="desce">${reais0(-dif)} a menos</b> (${PCT(pct)})`}.${maior && Math.abs(dif) > 50 ? ` A peça que mais pesou foi ${ARTIGO[maior.o.slot]} ${SLOT[maior.o.slot].min} (${maior.d >= 0 ? '+' : '−'}${reais0(Math.abs(maior.d))}).` : ''}` : 'Estimativa pela variação de cada categoria no Pangoly.';
+  const tile = (rot, q, cls) => `<div class="custo ${cls || ''}"><span class="rot">${rot}</span><div class="val">${reais0(q)}</div>${cls === 'hoje' ? '<span class="ficha">preço de hoje</span>' : ficha((hoje / q - 1) * 100, 'até hoje')}</div>`;
+  const tiles = [antes && tile('Antes da alta (jul–ago/2025)', antes.y), ano && tile('Há um ano', ano.y), tile('Hoje', hoje, 'hoje')].filter(Boolean);
+  const maxAbs = Math.max(...contrib.map(c => Math.abs(c.d)), 1);
+  corpo.innerHTML = `<div class="custos" style="--n:${tiles.length}">${tiles.join('')}</div>
+    <div class="painel"><div id="graf-tempo"></div>
+      ${contrib.length ? `<h3 style="margin:18px 0 0;font-size:1rem">O que mudou ${antes ? 'desde antes da alta' : 'em um ano'}, peça por peça</h3><ul class="pesos">${contrib.slice(0, 6).map(c => `<li><span>${esc(nomeP(c.o))}</span><span class="tr"><span style="left:0;width:${Math.abs(c.d) / maxAbs * 100}%;background:var(${c.d >= 0 ? '--sobe' : '--desce'})"></span></span><span class="vv ${c.d >= 0 ? 'sobe' : 'desce'}">${c.d >= 0 ? '+' : '−'}${reais0(Math.abs(c.d))}</span></li>`).join('')}</ul>` : ''}
+      <p class="nota">Estimativa: cada peça segue a média da categoria dela no Pangoly (por exemplo, todos os ${esc(opc('cpu')?.hist?.cat ? nomeCategoria('cpu', opc('cpu').hist.cat).replace(/ \(.*/, '') : 'processadores da mesma família')}), aplicada ao preço de hoje.${sem.length ? ` Sem categoria no Pangoly, ${lista(sem)} ${sem.length === 1 ? 'fica' : 'ficam'} com o preço de hoje.` : ''} O gráfico começa em ${dataBR(T.pontos[0].x)}${T.pontos[0].x > new Date(+parseData(D.info.ate) - 700 * DIA) ? ', quando todas as peças escolhidas já estavam à venda' : ''}.</p></div>`;
+  grafico($('#graf-tempo'), [{nome: 'Este PC', cor: cor('--s1'), semPontos: true, pontos: T.pontos.map(q => ({x: q.x, y: q.y, rotuloX: 'Semana de ' + dataBR(q.x)}))}],
+    {fmtY: reais0, fmtEixo: v => v >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mil' : reais0(v), altura: 260,
+     marcos: antes ? [{x: parseData('2025-08-31'), rotulo: 'antes da alta', lado: 'esq'}] : []});
+  r.hidden = !ref;
+  if (ref) r.innerHTML = `<a class="antes" href="#tempo">${antes ? 'Antes da alta da memória (jul–ago/2025)' : 'Há um ano'}, as mesmas peças sairiam por <b>${reais0(ref.y)}</b>: hoje são <b class="${dif >= 0 ? 'sobe' : 'desce'}">${dif >= 0 ? '+' : '−'}${reais0(Math.abs(dif))}</b> (${PCT(pct)}).<span class="ir">Ver a conta peça por peça ↓</span></a>`;
+}
+
+// ------------------------------------------------------------------ janela de escolha
+const FILTROS = {cpu: ['AMD', 'Intel'], gpu: ['NVIDIA', 'AMD'], ram: ['DDR4', 'DDR5'], ssd: ['NVMe', 'SATA']};
+const SUB = {
+  cpu: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}. Separados pelo encaixe (soquete): a placa-mãe precisa ser do mesmo.`,
+  mb: () => 'Preço médio de cada chipset no Brasil (Pangoly, última semana). Cada chipset tem dezenas de modelos; na loja, o preço vai do menor ao maior mostrado.',
+  ram: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}. DDR4 e DDR5 não se misturam: quem decide é a placa-mãe. Dois pentes (kit) rendem mais que um.`,
+  gpu: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}, agrupado pelo chip. Placas com o mesmo chip rendem quase igual; muda o tamanho, o barulho e o visual.`,
+  ssd: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}. NVMe encaixa direto na placa-mãe e é bem mais rápido que SATA.`,
+  psu: () => { const c = consumo(D.esc); return `Preço médio no Brasil (Pangoly).${c ? ` Para as peças escolhidas, recomendo <b>${c.rec} W ou mais</b>.` : ''} O selo (Bronze, Gold, Platinum) diz o quanto ela desperdiça em calor.`; },
+  case: () => 'Preço médio no Brasil (Pangoly). Gabinete ATX aceita qualquer placa-mãe; os menores pedem placa micro-ATX ou mini-ITX.',
+  cooler: () => 'Preço médio no Brasil (Pangoly). Processador que esquenta mais pede water cooler.',
+  monitor: () => 'Preço médio no Brasil (Pangoly), por tamanho, resolução e tipo de tela.',
+  hd: () => 'Preço médio no Brasil (Pangoly). HD é lento para o sistema, mas barato para guardar fotos, vídeos e backups.',
+};
+const J = {slot: null, filtro: null, foco: null};
+function abrir(slot) {
+  J.slot = slot; J.filtro = null; J.foco = document.activeElement;
+  const s = SLOT[slot];
+  $('#esc-t').innerHTML = `${icone(s.icone)}${esc(s.nome)}`;
+  $('#esc-sub').innerHTML = SUB[slot]();
+  $('#esc-busca').value = '';
+  $('#esc-busca').placeholder = s.busca;
+  const f = FILTROS[slot];
+  $('#esc-filtro').hidden = !f;
+  if (f) {
+    // Na memória, já abre no tipo que a placa-mãe aceita.
+    const ddr = slot === 'ram' ? ddrDe(D.esc) : null;
+    if (ddr && !ddr.includes('ou')) J.filtro = ddr;
+    $('#esc-filtro').innerHTML = [null, ...f].map(v => `<button type="button" data-f="${v || ''}" aria-pressed="${J.filtro === v}">${v || 'Todos'}</button>`).join('');
+    for (const b of $('#esc-filtro').querySelectorAll('button')) b.onclick = () => { J.filtro = b.dataset.f || null; for (const o of $('#esc-filtro').querySelectorAll('button')) o.setAttribute('aria-pressed', String(o === b)); listar(); };
+  }
+  listar();
+  $('#escolha').showModal();
+  $('#esc-lista').scrollTop = 0;
+  const atual = $('#esc-lista .op[aria-pressed="true"]');
+  const lst = $('#esc-lista');
+  if (atual) lst.scrollTop = atual.offsetTop - lst.offsetTop - lst.clientHeight / 2 + atual.offsetHeight / 2;
+  (matchMedia('(pointer:fine)').matches ? $('#esc-busca') : (atual || $('#esc-lista .op')))?.focus({preventScroll: true});
+}
+function listar() {
+  const slot = J.slot, termos = sem($('#esc-busca').value).split(/\s+/).filter(Boolean);
+  let opts = D.opts[slot].filter(o => termos.every(t => o.texto.includes(t)));
+  if (J.filtro) opts = opts.filter(o => o.marca === J.filtro || o.p.ddr === J.filtro || !o.fonte);
+  const atual = D.esc[slot];
+  const avaliadas = opts.map(o => ({o, pr: problema(o, D.esc)}));
+  const boas = avaliadas.filter(x => !x.pr || x.pr.nivel === 'info'), ruins = avaliadas.filter(x => x.pr && x.pr.nivel !== 'info');
+  const grupos = {};
+  for (const x of boas) (grupos[x.o.grupo] ||= []).push(x);
+  let ordem = Object.entries(grupos).map(([g, v]) => ({g, v: v.sort((a, b) => a.o.preco - b.o.preco), min: Math.min(...v.map(x => x.o.preco))}));
+  // Processador e placa-mãe: o encaixe do que já está escolhido vem primeiro.
+  const soqAtual = (opc('cpu') || opc('mb'))?.p.soq;
+  ordem.sort((a, b) => (slot === 'cpu' || slot === 'mb') && soqAtual ? (b.g === soqAtual) - (a.g === soqAtual) || a.min - b.min : a.min - b.min);
+  const cab = g => {
+    if (slot === 'cpu' || slot === 'mb') return SOQUETES[g] ? `${SOQUETES[g].nome} <small>${SOQUETES[g].desc} · ${SOQUETES[g].ddr}</small>` : esc(g);
+    return esc(g);
+  };
+  const botao = ({o, pr}, fora) => `<button type="button" class="op${fora ? ' fora' : ''}" data-id="${esc(o.id)}" aria-pressed="${o.id === atual}">
+      <span class="op-n"><b>${esc(o.nome)}</b>${o.det && o.det.length ? `<span class="op-d">${o.det.map(d => `<span>${esc(d)}</span>`).join('')}${o.unico && o.fonte === 'pangoly' ? '<span>poucos anúncios</span>' : ''}${o.parado ? `<span>${esc(o.parado)}</span>` : ''}</span>` : ''}${pr ? `<span class="op-m ${pr.nivel}">${esc(pr.texto)}</span>` : ''}</span>
+      <span class="op-p">${o.preco === 0 ? 'R$ 0' : o.fonte === 'kabum' ? reais(o.preco) : reais0(o.preco)}<small>${o.preco === 0 ? 'nada a mais' : o.fonte === 'kabum' ? 'à vista' : o.faixa ? `${reais0(o.faixa[0])} a ${reais0(o.faixa[1])}` : 'preço médio'}</small></span></button>`;
+  let html = ordem.map(({g, v, min}) => `<div class="esc-g"><h3><span>${cab(g)}</span><small>${v.length > 1 ? `${v.length} opções · a partir de ${min ? reais0(min) : 'R$ 0'}` : ''}</small></h3>${v.map(x => botao(x)).join('')}</div>`).join('');
+  if (ruins.length) html += `<div class="esc-g fora"><h3><span>Não combinam com as outras peças</span><small>${ruins.length}</small></h3>${ruins.sort((a, b) => a.o.preco - b.o.preco).map(x => botao(x, true)).join('')}</div>`;
+  if (SLOT[slot].extra && atual) html = `<div class="esc-g"><h3><span>Tirar do PC</span></h3><button type="button" class="op" data-id=""><span class="op-n"><b>Sem ${esc(SLOT[slot].min)}</b></span><span class="op-p">R$ 0</span></button></div>` + html;
+  $('#esc-lista').innerHTML = html || `<p class="esc-vazio">Nada com "${esc($('#esc-busca').value)}". Tente outro termo.</p>`;
+  for (const b of $('#esc-lista').querySelectorAll('.op')) b.onclick = () => escolher(slot, b.dataset.id);
+}
+function escolher(slot, id) {
+  const antes = {...D.esc}, prontoAntes = D.pronto;
+  if (id) D.esc[slot] = id; else delete D.esc[slot];
+  if (!SLOT[slot].extra) D.pronto = null;
+  const ditos = ajustar(slot);
+  fechar();
+  desenhar();
+  const li = document.querySelector(`.slot-b[data-slot="${slot}"]`);
+  li?.focus({preventScroll: true});
+  if (ditos.length) mostrarToast(`Para tudo encaixar, troquei também ${lista(ditos)}.`, () => { D.esc = antes; D.pronto = prontoAntes; desenhar(); });
+}
+function fechar() { if ($('#escolha').open) $('#escolha').close(); }
+
+// ------------------------------------------------------------------ aviso flutuante, barra do celular e botões
+let tempoToast;
+function mostrarToast(texto, desfazer) {
+  $('#toast-t').textContent = texto;
+  $('#toast-b').hidden = !desfazer;
+  $('#toast-b').onclick = () => { $('#toast').classList.remove('mostra'); desfazer(); };
+  $('#toast').classList.add('mostra');
+  clearTimeout(tempoToast); tempoToast = setTimeout(() => $('#toast').classList.remove('mostra'), desfazer ? 7000 : 4500);
+}
+function ligar() {
+  $('#esc-fechar').innerHTML = icone('fechar');
+  $('#esc-fechar').onclick = fechar;
+  $('#escolha').addEventListener('click', ev => { if (ev.target === $('#escolha')) fechar(); });
+  $('#escolha').addEventListener('close', () => { esconderDica(); });
+  $('#esc-busca').oninput = listar;
+  $('#esc-busca').onkeydown = ev => { if (ev.key === 'Enter') { const b = $('#esc-lista .op:not(.fora)'); if (b) b.click(); } };
+  $('#zerar').onclick = zerar;
+  $('#copiar').onclick = async () => {
+    salvar();
+    try { await navigator.clipboard.writeText(location.href); mostrarToast('Link copiado. Quem abrir vê este mesmo PC, com os preços do dia.'); }
+    catch { prompt('Copie o link deste PC:', location.href); }
+  };
+  $('#bt-ver').onclick = () => $('#resumo').scrollIntoView({behavior: 'smooth', block: 'start'});
+  // A barra do total aparece no celular quando o resumo não está na tela.
+  const bt = $('#barra-total');
+  new IntersectionObserver(([e]) => { const m = !e.isIntersecting && e.boundingClientRect.top > 0; bt.classList.toggle('mostra', m); bt.setAttribute('aria-hidden', String(!m)); }, {threshold: 0}).observe($('#resumo'));
+  addEventListener('hashchange', () => {
+    const l = lerLink(location.hash.slice(1));
+    if (l && Object.keys(l.esc).length && new URLSearchParams(location.hash.slice(1)).toString() !== new URLSearchParams(Object.entries({...(D.pronto ? {pronto: D.pronto} : {}), ...D.esc})).toString()) { D.esc = l.esc; D.pronto = l.pronto; desenhar(); }
+  });
+  aoTrocarTema = () => desenharTempo();
+  addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(desenharTempo, 150); });
+}
+carregar();
+</script>
+</body>
+</html>
