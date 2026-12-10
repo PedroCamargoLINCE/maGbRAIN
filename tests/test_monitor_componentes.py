@@ -44,6 +44,11 @@ class Classificar(unittest.TestCase):
         self.assertIsNone(c('Kit Upgrade Placa Mãe B550 + Processador AMD Ryzen 5 5600'))
         self.assertIsNone(c('Water Cooler para processador Intel Core i9'))
         self.assertIsNone(c('Processador Intel Pentium Gold G7400'))
+        self.assertEqual(c('Processador Intel Ultra 5 245k Arrow Lake 4.2ghz LGA 1851')['grupo'], 'Core Ultra 5 245K')
+        self.assertEqual(c('Processador Amd Am4 Ryzen 5 R5 9600 3,8ghz 38mb Box')['grupo'], 'Ryzen 5 9600')
+        self.assertEqual(c('Processador Intel 1700p Core i5 G12 12400f 2,5ghz - Oem')['grupo'], 'Core i5-12400F')
+        self.assertEqual(c('Processador i3-10105f 3.7ghz 6mb LGA 1200')['grupo'], 'Core i3-10105F')
+        self.assertIsNone(c('Processador Intel Xeon E5-2650 V4'))
 
     def test_ssd(self):
         s = comp.classificar_ssd
@@ -54,6 +59,8 @@ class Classificar(unittest.TestCase):
         self.assertEqual(s('ssd kingston nv3 2tb m 2 2280 pcie 4 0 x4 nvme')['grupo'], 'NVMe 2 TB')
         self.assertIsNone(s('SSD Externo Samsung T7, 1TB, USB 3.2'))
         self.assertIsNone(s('HD WD Red Plus, 8TB, 3.5", SATA'))
+        self.assertEqual(s('Hd SSD 480GB 2.5" Msi Spatium')['grupo'], 'SATA 480-512 GB')
+        self.assertIsNone(s('Dissipador De Calor SSD M.2 Nvme 2280 10GB'))
         self.assertIsNone(s('SSD 1TB'))  # sem dizer se é NVMe ou SATA
 
 

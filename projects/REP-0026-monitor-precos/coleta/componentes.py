@@ -26,7 +26,7 @@ KABUM = ('https://servicespub.prod.api.aws.grupokabum.com.br/catalog/v2/products
 # Anúncios que caem na categoria mas não são a peça avulsa.
 NAO_E_PECA = re.compile(r'\bkit\b|pc gamer|computador|notebook|placa[ -]m[aã]e|combo|upgrade|water ?cooler|'
                         r'cooler (?:para|p/)|suporte (?:de|para) (?:placa|gpu|vga)|\bcabo\b|adaptador|riser|gabinete|'
-                        r'externo|port[aá]til|\bcase\b|enclosure|\bdock', re.I)
+                        r'externo|port[aá]til|\bcase\b|enclosure|\bdock|gaveta|dissipador|heatsink|\bxeon\b|servidor', re.I)
 
 
 # ---------------------------------------------------------------- reconhecer o modelo pelo título
@@ -61,14 +61,14 @@ def classificar_cpu(titulo):
     t = _limpo(titulo)
     if NAO_E_PECA.search(t):
         return None
-    m = re.search(r'\bRyzen\s*([3579])\s*(?:PRO\s*)?(\d{4}[A-Z0-9]{0,4})\b', t, re.I)
+    m = re.search(r'\bRyzen\s*([3579])\s*(?:PRO\s*)?(?:R[3579]\s*)?(\d{4}[A-Z0-9]{0,4})\b', t, re.I)
     if m:
         return {'grupo': f'Ryzen {m.group(1)} {m.group(2).upper()}', 'marca': 'AMD'}
-    m = re.search(r'\bCore\s*Ultra\s*([3579])\s*(\d{3}[A-Z]{0,2})\b', t, re.I)
+    m = re.search(r'\b(?:Core\s*)?Ultra\s*([3579])\s*(\d{3}[A-Z]{0,2})\b', t, re.I)
     if m:
         return {'grupo': f'Core Ultra {m.group(1)} {m.group(2).upper()}', 'marca': 'Intel'}
-    m = re.search(r'\b(?:Core\s*)?i([3579])\s*(\d{4,5}[A-Z]{0,3})\b', t, re.I)
-    if m and (re.search(r'\bCore\b|\bIntel\b', t, re.I)):
+    m = re.search(r'\b(?:Core\s*)?i([3579])\s*(?:G\d{1,2}\s*)?(\d{4,5}[A-Z]{0,3})\b', t, re.I)
+    if m and re.search(r'\bCore\b|\bIntel\b|processador', t, re.I):
         return {'grupo': f'Core i{m.group(1)}-{m.group(2).upper()}', 'marca': 'Intel'}
     return None
 
@@ -81,7 +81,7 @@ FAIXAS_SSD = [(100, 130, '120 GB'), (230, 260, '240-256 GB'), (470, 520, '480-51
 def classificar_ssd(titulo):
     """Tipo (NVMe ou SATA), capacidade em GB e faixa ('NVMe 1 TB')."""
     t = _limpo(titulo)
-    if NAO_E_PECA.search(t) or re.search(r'\bHD\b|\bHDD\b|pen ?drive|cart[aã]o|micro ?sd|\bSSHD\b', t, re.I):
+    if NAO_E_PECA.search(t) or re.search(r'pen ?drive|cart[aã]o|micro ?sd|\bSSHD\b', t, re.I) or not re.search(r'\bSSD\b', t, re.I):
         return None
     cap = re.search(r'(\d+(?:[.,]\d+)?)\s*(TB|GB)\b', t, re.I)
     if not cap:
@@ -335,10 +335,12 @@ def main():
     ap.add_argument('--minutos', type=float, default=0, help='histórico: para sozinho depois desse tempo')
     args = ap.parse_args()
     comps = [c for c in args.so.split(',') if c]
-    fim = time.time() + args.minutos * 60 if args.minutos else None
+    fim_geral = time.time() + args.minutos * 60 if args.minutos else None
     falhas = 0
-    for comp in comps:
+    for i, comp in enumerate(comps):
         if args.historico:
+            # Divide o tempo que sobra entre os componentes que faltam, para um não gastar o tempo de todos.
+            fim = time.time() + (fim_geral - time.time()) / (len(comps) - i) if fim_geral else None
             historico(comp, args, fim)
             continue
         try:
