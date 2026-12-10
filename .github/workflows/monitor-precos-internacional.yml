@@ -12,9 +12,6 @@ on:
       minutos:
         description: 'Tempo máximo para o histórico'
         default: '150'
-  push:
-    branches: [claude/project-thread-nrzxzu]
-    paths: [projects/REP-0026-monitor-precos/coleta/internacional.py, .github/workflows/monitor-precos-internacional.yml]
 permissions:
   contents: write
   actions: write
@@ -34,7 +31,6 @@ jobs:
         run: |
           PARTES="${{ github.event.inputs.partes }}"; MIN="${{ github.event.inputs.minutos }}"
           if [ "${{ github.event_name }}" = schedule ]; then PARTES="cambio aliexpress calcular"; fi
-          if [ "${{ github.event_name }}" = push ]; then PARTES="arquivo calcular"; MIN=120; fi
           python projects/REP-0026-monitor-precos/coleta/internacional.py $PARTES --minutos "${MIN:-150}"
       - name: Gravar os dados
         if: always()
