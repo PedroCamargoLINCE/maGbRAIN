@@ -2963,6 +2963,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "1075411": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Ddr4 Corsair Vengeance RGB Pro Sl, 16gb (2x8GB) 3200mhz, Black, Cmh16gx4m2e3200c16",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": "2x8GB",
+  "link": "https://www.kabum.com.br/produto/1075411/memoria-ddr4-corsair-vengeance-rgb-pro-sl-16gb-2x8gb-3200mhz-black-cmh16gx4m2e3200c16",
+  "fabricante": "Corsair",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "1076025": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Kingston 16gb Ddr4, 3200mhz - Kvr32n22s8/16",
@@ -4967,6 +4979,42 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "1097402": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Ram Crucial 4gb (1x4gb) Ddr4 2666mhz Udimm Desktop Verde - Ct4g4dfs8266",
+  "tipo": "DDR4",
+  "gb": 4,
+  "mhz": 2666,
+  "kit": "1x4GB",
+  "link": "https://www.kabum.com.br/produto/1097402/memoria-ram-crucial-4gb-1x4gb-ddr4-2666mhz-udimm-desktop-verde-ct4g4dfs8266",
+  "fabricante": "Crucial",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "1097403": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Ram Samsung 8GB (1x8GB) Ddr4 2666mhz Udimm Desktop Verde - M378a1k43cb2-ctd",
+  "tipo": "DDR4",
+  "gb": 8,
+  "mhz": 2666,
+  "kit": "1x8GB",
+  "link": "https://www.kabum.com.br/produto/1097403/memoria-ram-samsung-8gb-1x8gb-ddr4-2666mhz-udimm-desktop-verde-m378a1k43cb2-ctd",
+  "fabricante": "Samsung",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "1097705": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Desktop Ddr4 16gb Kingston Oem 2666mhz",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 2666,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/1097705/memoria-desktop-ddr4-16gb-kingston-oem-2666mhz",
+  "fabricante": "OEM",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "110765": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória RAM Corsair Vengeance LPX 16GB 3000Mhz DDR4 C16 Black - CMK16GX4M1D3000C16",
@@ -5179,6 +5227,18 @@
   "mhz": 2666,
   "kit": null,
   "link": "https://www.kabum.com.br/produto/175119/memoria-kingston-16gb-2666mhz-ddr4-cl19-kvr26n19d8-16",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "175260": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória RAM Kingston 4GB, 2666MHz, DDR4, CL19 - KVR26N19S6/4",
+  "tipo": "DDR4",
+  "gb": 4,
+  "mhz": 2666,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/175260/memoria-ram-kingston-4gb-2666mhz-ddr4-cl19-kvr26n19s6-4",
   "fabricante": "Kingston",
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
@@ -5711,6 +5771,18 @@
   "marketplace": false,
   "visto_ultimo": "2026-12-09"
  },
+ "458950": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memoria Desktop DDR4, 16GB, 3200mhz 1.2v Crucial - CT16G4DFRA32A",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/458950/memoria-desktop-ddr4-16gb-3200mhz-1-2v-crucial-ct16g4dfra32a",
+  "fabricante": "Crucial",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "461206": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Kingston Fury Beast, 8GB, 5200MHz, DDR5, CL40, 1.25V - Kf552c40bb-8",
@@ -5767,6 +5839,18 @@
   "mhz": null,
   "kit": null,
   "link": "https://www.kabum.com.br/produto/464052/memoria-8gb-note-hyperx-kingston-ddr4-2666-hx426s15ib2-8",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "464105": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memoria Kingston Fury Beast, RGB, 8GB, DDR5, 5600mhz 1.25v, Black Desktop - KF556C40BBA-8",
+  "tipo": "DDR5",
+  "gb": 8,
+  "mhz": 5600,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/464105/memoria-kingston-fury-beast-rgb-8gb-ddr5-5600mhz-1-25v-black-desktop-kf556c40bba-8",
   "fabricante": "Kingston",
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
@@ -6251,6 +6335,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "505706": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória 8GB, DDR5 5600mhz Kingston Fury Beast, Preto - Kf556c40bb-8",
+  "tipo": "DDR5",
+  "gb": 8,
+  "mhz": 5600,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/505706/memoria-8gb-ddr5-5600mhz-kingston-fury-beast-preto-kf556c40bb-8",
+  "fabricante": "Kingston FURY",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "506124": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória RAM Corsair Vengeance, 32GB (2X16GB), 6000MHz, DDR5, CL36, Preto - CMK32GX5M2E6000C36",
@@ -6261,6 +6357,18 @@
   "link": "https://www.kabum.com.br/produto/506124/memoria-ram-corsair-vengeance-32gb-2x16gb-6000mhz-ddr5-cl36-preto-cmk32gx5m2e6000c36",
   "fabricante": "Corsair",
   "marketplace": false,
+  "visto_ultimo": "2026-12-09"
+ },
+ "507645": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória RAM Kingston Fury Beast, DDR4, 16GB 3200mhz RGB, Preto - kf432c16bb2a/16",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/507645/memoria-ram-kingston-fury-beast-ddr4-16gb-3200mhz-rgb-preto-kf432c16bb2a-16",
+  "fabricante": "Kingston",
+  "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
  "507757": {
@@ -6983,6 +7091,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "619743": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória 32gb Kingston Fury Beast Kf560c36bbea-32 6000mhz Ddr5 RGB",
+  "tipo": "DDR5",
+  "gb": 32,
+  "mhz": 6000,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/619743/memoria-32gb-kingston-fury-beast-kf560c36bbea-32-6000mhz-ddr5-rgb",
+  "fabricante": "Outros",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "624534": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Ram Para Desktop 16gb Ddr4 3200mhz Hiker - Hiksemi",
@@ -7016,6 +7136,30 @@
   "kit": null,
   "link": "https://www.kabum.com.br/produto/624544/memoria-fnx-gamer-note-16gb-ddr4-3200-fnx32s22s8-16g",
   "fabricante": "Outros",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "625544": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Ddr5 Kingston Fury Beast, RGB, 16gb, 5600mhz, Preta, Intel Xmp E Amd Expo - Kf556c40bba-16",
+  "tipo": "DDR5",
+  "gb": 16,
+  "mhz": 5600,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/625544/memoria-ddr5-kingston-fury-beast-rgb-16gb-5600mhz-preta-intel-xmp-e-amd-expo-kf556c40bba-16",
+  "fabricante": "Kingston FURY",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "626311": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Ram PC Hawking Ddr4 16gb 3200mhz",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/626311/memoria-ram-pc-hawking-ddr4-16gb-3200mhz",
+  "fabricante": "Hawking",
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
@@ -7175,6 +7319,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "665209": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Corsair Vengeance, 32GB DDR5 6000, RGB, De 288 Pinos - Cmh32gx5m2e6000c36.",
+  "tipo": "DDR5",
+  "gb": 32,
+  "mhz": null,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/665209/memoria-corsair-vengeance-32gb-ddr5-6000-rgb-de-288-pinos-cmh32gx5m2e6000c36-",
+  "fabricante": "Corsair",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "674293": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memoria 16gb Ddr4 Hiksemi Armor 3200mhz Preta",
@@ -7268,6 +7424,18 @@
   "kit": null,
   "link": "https://www.kabum.com.br/produto/679203/memoria-ddr4-8gb-pc3200-upgamer-up3200",
   "fabricante": "Up Gamer",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "689591": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Adata Xpg 32gb Ddr5 5600mhz - Ad5u560032g-s",
+  "tipo": "DDR5",
+  "gb": 32,
+  "mhz": 5600,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/689591/memoria-32gb-adata-ad5u560032g-s-5600mhz-ddr5-desktop",
+  "fabricante": "Adata",
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
@@ -7451,6 +7619,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "703387": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memoria Ram Kingston Fury Beast Ddr5 16gb 6000mhz RGB - Preto (kf560c36bbe2a-16)",
+  "tipo": "DDR5",
+  "gb": 16,
+  "mhz": 6000,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/703387/memoria-kingston-fury-beast-rgb-16gb-6000mhz-ddr5-cl36-kf560c36bbe2a-16",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "706371": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória 16gb Ddr4 3200mhz Corsair Vengeance Lpx, Black - Cmk16gx4m1e3200c16.",
@@ -7571,6 +7751,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "731034": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memoria Kingston Fury Beast RGB 16gb Ddr5 6000mt/s 1.35v Black Desktop - Kf560c36bbe2a-16.",
+  "tipo": "DDR5",
+  "gb": 16,
+  "mhz": 6000,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/731034/memoria-kingston-fury-beast-rgb-16gb-ddr5-6000mt-s-1-35v-black-desktop-kf560c36bbe2a-16-",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "739157": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memoria 8GB Ddr4 3200mhz Redragon Rage Branco Gm-711",
@@ -7580,6 +7772,18 @@
   "kit": null,
   "link": "https://www.kabum.com.br/produto/739157/memoria-8gb-ddr4-3200mhz-redragon-rage-branco-gm-711",
   "fabricante": "Redragon",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "752468": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memoria Corsair Vengeance Ddr5 RGB 16x1 16gb 5600mhz",
+  "tipo": "DDR5",
+  "gb": 16,
+  "mhz": 5600,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/752468/memoria-corsair-vengeance-ddr5-rgb-16x1-16gb-5600mhz",
+  "fabricante": "Corsair",
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
@@ -7607,6 +7811,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
  },
+ "833807": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Kit De Memória Para PC Corsair Vengeance 32gb (2x16gb) 5600mhz Ddr5 - 6797.",
+  "tipo": "DDR5",
+  "gb": 32,
+  "mhz": 5600,
+  "kit": "2x16GB",
+  "link": "https://www.kabum.com.br/produto/833807/kit-de-memoria-para-pc-corsair-vengeance-32gb-2x16gb-5600mhz-ddr5-6797",
+  "fabricante": "Corsair",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
  "833811": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Para PC Kingston Fury Beast 8GB 6000mhz RGB Ddr5 - Kf560c36bbea-8 - 6653.",
@@ -7615,6 +7831,30 @@
   "mhz": 6000,
   "kit": null,
   "link": "https://www.kabum.com.br/produto/833811/memoria-para-pc-kingston-fury-beast-8gb-6000mhz-rgb-ddr5-kf560c36bbea-8-6653-",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "833815": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Para PC Kingston Fury Beast 8GB 6000mhz Ddr5 - Kf560c36bbe-8 - 6599.",
+  "tipo": "DDR5",
+  "gb": 8,
+  "mhz": 6000,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/833815/memoria-para-pc-kingston-fury-beast-8gb-6000mhz-ddr5-kf560c36bbe-8-6599-",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "833832": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória Para PC Kingston Fury Renegade 16gb 3200mhz Ddr4 - Kf432c16rb12/16 - 6361.",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/833832/memoria-para-pc-kingston-fury-renegade-16gb-3200mhz-ddr4-kf432c16rb12-16-6361-",
   "fabricante": "Kingston",
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
@@ -7903,6 +8143,18 @@
   "mhz": 3200,
   "kit": null,
   "link": "https://www.kabum.com.br/produto/908999/memoria-rise-mode-venon-16gb-3200mhz-ddr4-rgb-rm-d4-16g-3200-rgb",
+  "fabricante": "Rise Mode",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-09"
+ },
+ "909000": {
+  "visto_primeiro": "2026-12-09",
+  "titulo": "Memória RAM Rise Mode Diamond 8GB, 3200MHz, DDR4, CL19, Branco - RM-D4-8G-3200DW",
+  "tipo": "DDR4",
+  "gb": 8,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/909000/memoria-rise-mode-diamond-series-8gb-3200mhz-ddr4-rm-d4-8g-3200dw",
   "fabricante": "Rise Mode",
   "marketplace": true,
   "visto_ultimo": "2026-12-09"
