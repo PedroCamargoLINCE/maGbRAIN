@@ -3,7 +3,10 @@
 Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou caindo, com a tendência geral de cada componente em primeiro lugar e o histórico de cada produto em segundo. Começa pela memória RAM. Ideia em [REP-0026](../../ideas/REP-0026-monitor-precos/IDEA.md).
 
 ## O que tem aqui
-- `app/index.html`: o dashboard, uma página estática sem dependências externas. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
+- `app/index.html`: o painel da memória RAM no Brasil, uma página estática sem dependências externas. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
+- `app/internacional.html`: a visão "Trazer de fora" (China e EUA, com impostos). Detalhes em [INTERNACIONAL.md](INTERNACIONAL.md).
+- `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `COMPONENTES` no começo de `painel.js` define as abas; placa de vídeo, processador e SSD aparecem como "em breve" até terem coleta.
+- `app/fontes/`: as duas fontes da página (Bricolage Grotesque e Figtree, licença SIL OFL), servidas pelo próprio site.
 - `app/dados/`: os dados que a página lê (detalhes abaixo).
 - `coleta/coletar.py`: o coletor diário, só com a biblioteca padrão do Python.
 - `coleta/historico_arquivo.py`: monta o histórico dos últimos dois anos a partir do Arquivo da Internet (web.archive.org). Retoma de onde parou e começa pelos meses mais recentes.
@@ -16,11 +19,14 @@ Para ver localmente: `cd app && python -m http.server` e abra http://localhost:8
 Para coletar à mão: `python coleta/coletar.py` (ou `--so kabum`, `--so trendforce`, `--data AAAA-MM-DD`). Testes: `python -m unittest tests.test_monitor_precos` na raiz do repositório.
 
 ## Como ler a página
-1. **A RAM baixou mesmo?** A resposta em uma frase, calculada dos dados (nada escrito à mão), e três cartões: preço típico por GB de DDR4 e DDR5 no Brasil e o spot mundial do chip DDR4.
-2. **Como o preço chegou até aqui**: o preço típico mês a mês desde dez/2024, em R$/GB ou R$ por produto, com filtro de capacidade e período. Bolinha vazia é mês com amostra pequena (3 ou 4 produtos); linha tracejada cruza meses sem dados.
-3. **O que o mercado mundial está dizendo**: spot da TrendForce (chip e pente), que costuma virar antes do varejo. Clicar num item da tabela troca a linha do gráfico.
-4. **Produto por produto**: cada memória lida, com preço, R$/GB, minigráfico do histórico e variação. Clicar abre o gráfico do produto com o link de cada cópia arquivada.
-5. **O que a imprensa registrou** e **De onde vêm os dados**.
+A barra do topo troca de componente (por enquanto só a memória RAM tem dados) e o seletor ao lado do título troca entre **No Brasil** e **Trazer de fora**.
+
+1. **A resposta**: uma frase calculada dos dados (nada escrito à mão) e três leituras grandes: preço típico por GB de DDR4 e DDR5 no Brasil e o spot mundial do chip DDR4, cada uma com a variação e a forma da série.
+2. **Como o preço chegou até aqui**: o preço típico mês a mês desde dez/2024, em R$/GB ou R$ por produto, com filtro de capacidade e período. Bolinha vazia é mês com amostra pequena (3 ou 4 produtos); linha pontilhada cruza meses sem dados; os triângulos na base são notícias datadas.
+3. **Quanto custa um pente hoje**: por capacidade, a faixa onde está metade dos produtos e o preço típico, na leitura diária mais recente.
+4. **O mercado mundial de chips**: spot da TrendForce (chip e pente), que costuma virar antes do varejo. Clicar num item da tabela troca a linha do gráfico.
+5. **Produto por produto**: cada memória lida, com preço, R$/GB, minigráfico do histórico e variação. Clicar abre o gráfico do produto e a lista das cópias arquivadas, com link.
+6. **O que a imprensa registrou** e **De onde vêm os dados** (recolhido; clicar abre cada explicação).
 
 ## Dados e fontes
 Cada linha carrega a coluna `fonte`, e a página mostra uma etiqueta para cada número: **arquivo**, **coletor**, **lido à mão** ou **notícia**. Nada é estimado ou simulado.
