@@ -9,13 +9,32 @@ jobs:
   sonda:
     runs-on: ubuntu-latest
     steps:
-      - name: DNS e conexões
+      - name: Common Crawl
+        shell: python
         run: |
-          getent ahosts web.archive.org | head; dig +short web.archive.org A || true
-          U='https://web.archive.org/cdx/search/cdx?url=kabum.com.br/produto/&matchType=prefix&limit=3&output=json'
-          echo "== padrão"; curl -sS -m 30 -o /dev/null -w '%{http_code} %{remote_ip}\n' "$U" || true
-          for ip in 207.241.237.2 207.241.237.3 207.241.224.2 207.241.225.2 207.241.226.2 207.241.227.2 207.241.228.2 207.241.229.2 207.241.230.2 207.241.231.2 207.241.232.2 207.241.233.2 207.241.234.2 207.241.235.2 207.241.236.2 207.241.237.4 207.241.237.5; do
-            echo "== $ip"; curl -sS -m 30 --resolve web.archive.org:443:$ip -o /dev/null -w '%{http_code} %{time_total}s\n' "$U" || true
-          done
-          echo "== cópia crua via 207.241.237.2"
-          curl -sS -m 40 --resolve web.archive.org:443:207.241.237.2 -o /tmp/p.html -w '%{http_code} %{size_download}\n' 'https://web.archive.org/web/2025id_/https://www.kabum.com.br/' || true
+          import json, urllib.request, gzip, io, re, time
+          UA={'User-Agent':'magbrain-monitor-precos/1.0 (research)'}
+          def get(u, h=None, t=60):
+              r=urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **(h or {})}), timeout=t); return r.read()
+          col=json.loads(get('https://index.commoncrawl.org/collinfo.json'))
+          print('crawls:', [c['id'] for c in col[:30]])
+          for cid in [c['id'] for c in col[:26]][::5]:
+              for pat in ['www.kabum.com.br/produto/*', 'www.pichau.com.br/placa-de-video*', 'www.terabyteshop.com.br/produto/*']:
+                  try:
+                      t=time.time(); txt=get(f'https://index.commoncrawl.org/{cid}-index?url={pat}&output=json&limit=2000&filter=status:200', t=120).decode()
+                      linhas=[json.loads(l) for l in txt.splitlines() if l.strip()]
+                      gpu=[l for l in linhas if re.search(r'placa-de-video|rtx|ryzen|processador|ssd', l['url'])]
+                      print(cid, pat, len(linhas), 'rel', len(gpu), f'{time.time()-t:.1f}s', gpu[0]['url'][:100] if gpu else '')
+                  except Exception as e:
+                      print(cid, pat, 'ERRO', e)
+          # baixa um registro WARC e procura preço
+          cid=col[2]['id']
+          txt=get(f'https://index.commoncrawl.org/{cid}-index?url=www.kabum.com.br/produto/*&output=json&limit=300&filter=status:200', t=120).decode()
+          for l in [json.loads(x) for x in txt.splitlines()][:300]:
+              if 'placa-de-video' not in l['url'] and 'processador' not in l['url']: continue
+              off, ln = int(l['offset']), int(l['length'])
+              raw=get('https://data.commoncrawl.org/'+l['filename'], {'Range': f'bytes={off}-{off+ln-1}'})
+              html=gzip.decompress(raw).decode('utf-8','replace')
+              m=re.findall(r'"price"\s*:\s*"?([\d.,]+)', html)[:3]; a=re.findall(r'"availability"\s*:\s*"([^"]+)"', html)[:2]
+              print('WARC', l['timestamp'], l['url'][:90], len(html), m, a)
+              break
