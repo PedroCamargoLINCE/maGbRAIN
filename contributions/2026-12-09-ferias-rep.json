@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-09-ferias-rep",
+  "date": "2026-12-09",
+  "ideas": [
+    "REP-0027"
+  ],
+  "summary": "Registro da ideia de uma planilha interativa de férias da rep e primeiro protótipo: calendário geral de quem fica em casa, aba para cada morador marcar suas datas e ligação com uma planilha do Google.",
+  "types": [
+    "ideation",
+    "design",
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Proponente pediu o registro e o protótipo numa sessão com Claude Code em 09/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Proposta REP-0027",
+      "path": "ideas/REP-0027-ferias-rep/IDEA.md"
+    },
+    {
+      "label": "Protótipo e passagem de trabalho",
+      "path": "projects/REP-0027-ferias-rep/handoffs/2026-12-09-prototipo.md"
+    }
+  ]
+}
