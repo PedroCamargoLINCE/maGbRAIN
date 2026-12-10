@@ -1,1 +1,4 @@
 data,grupo,n,mediana,p25,p75,mediana_por_tb,fonte
+2024-12-15,Core i5-12400F,3,849.9,799.99,849.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
+2025-04-15,Core i7-12700K,3,1799.99,1784.9,1899.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
+2025-07-15,Core i9-12900K,3,2379.9,2349.99,2449.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
