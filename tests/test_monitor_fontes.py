@@ -41,6 +41,13 @@ class Zoom(unittest.TestCase):
         self.assertAlmostEqual(out['2026-02'][0], 50 * (2 * 1 * 3) ** (1 / 3), places=1)
 
 
+class Pangoly(unittest.TestCase):
+    def test_linhas(self):
+        d = {'avg': [[1657497600000.0, 242.67]], 'min': [[1657497600000.0, 200.0]], 'max': [[1657497600000.0, 300.0]]}
+        self.assertEqual(of.linhas_pangoly('8gb-ddr4', d),
+                         [{'categoria': '8gb-ddr4', 'data': '2022-07-11', 'media': 242.67, 'minimo': 200.0, 'maximo': 300.0}])
+
+
 class Indice(unittest.TestCase):
     def test_base100(self):
         self.assertEqual(of.base100({'2025-07': 10, '2025-08': 30, '2026-01': 80}),
@@ -50,7 +57,7 @@ class Indice(unittest.TestCase):
     def test_dados_do_repositorio(self):
         linhas = list(csv.DictReader((of.FONTES / 'indice.csv').open(encoding='utf-8')))
         fontes = {(l['fonte'], l['serie']) for l in linhas}
-        for f in [('arquivo', 'DDR4'), ('comex', '84733042'), ('pcpartpicker', 'DDR5'), ('zoom', 'DDR4')]:
+        for f in [('pangoly', 'DDR5'), ('arquivo', 'DDR4'), ('comex', '84733042'), ('pcpartpicker', 'DDR5'), ('zoom', 'DDR4')]:
             self.assertIn(f, fontes)
         for l in linhas:
             self.assertGreater(float(l['indice']), 0)

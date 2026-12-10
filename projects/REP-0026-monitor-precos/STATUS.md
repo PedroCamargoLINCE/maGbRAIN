@@ -13,7 +13,7 @@
 - `python -m unittest discover -s tests` passa (13 testes do monitor).
 - `app/index.html` aberto no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros no console e sem rolagem horizontal; filtros, ordenação, busca, "mostrar mais" e detalhe do produto testados.
 
-- Seção "Outras fontes contam a mesma história?" (`#outras`) com índice comum (jul–ago/2025 = 100) em `app/dados/fontes/indice.csv`: Comex Stat de 2019 a nov/2026 (lido pela API pública em 10/12/2026), Zoom de dez/2025 a dez/2026 (19 memórias DDR4, lidas em 10/12/2026), PCPartPicker de jun/2025 a 10/12/2026 (13 kits, lidos das imagens salvas por Pedro). Página aberta no Chromium em 1280 px e 390 px sem erros no console nem rolagem horizontal.
+- Seção "Outras fontes contam a mesma história?" (`#outras`) com índice comum (jul–ago/2025 = 100) em `app/dados/fontes/indice.csv`: Comex Stat de 2019 a nov/2026 (lido pela API pública em 10/12/2026), Zoom de dez/2025 a dez/2026 (19 memórias DDR4, lidas em 10/12/2026), PCPartPicker de jun/2025 a 10/12/2026 (13 kits, lidos das imagens salvas por Pedro), Pangoly de jul/2022 a 09/12/2026 (5 capacidades, em reais, arquivos baixados por Pedro). Página aberta no Chromium em 1280 px e 390 px sem erros no console nem rolagem horizontal.
 
 ## O que ainda não foi verificado
 - `coleta/outras_fontes.py comex zoom` e o workflow `monitor-precos-fontes.yml` não rodaram no GitHub Actions: os dados de 10/12/2026 foram lidos pelo navegador do computador do Pedro, com as mesmas consultas. O ambiente das sessões não alcança essas APIs.

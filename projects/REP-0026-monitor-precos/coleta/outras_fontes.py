@@ -14,6 +14,10 @@ Partes (rode uma ou várias):
                 salva a página com Ctrl+S e passa a pasta "_files" aqui). Precisa de --pasta,
                 --data (dia em que a página foi salva) e --topos (valor do rótulo mais alto do
                 eixo de cada gráfico, na ordem alfabética dos arquivos).
+  pangoly       Lê os arquivos JSON do Pangoly (média, mínimo e máximo diários em reais, região
+                Brasil, desde jul/2022) que uma pessoa baixou pelo próprio navegador, de
+                /en/price-trends/data/ram/<categoria> (ver handoffs/2026-12-10-outras-fontes.md).
+                Precisa de --pasta; os arquivos se chamam pangoly-<categoria>*.json.
   indice        Junta tudo num índice comparável (média de julho e agosto de 2025 = 100) em
                 dados/fontes/indice.csv, que a página lê.
 
@@ -175,6 +179,35 @@ def pcpartpicker(pasta, salvo_em, topos):
     gravar('pcpartpicker_memoria.csv', ['serie', 'data', 'preco_medio_usd'], [todas[k] for k in sorted(todas)])
 
 
+# ---------------------------------------------------------------- Pangoly (arquivos baixados à mão)
+def linhas_pangoly(categoria, dados):
+    """JSON {avg, min, max: [[ms, R$], ...]} -> linhas de pangoly.csv."""
+    dia = lambda ms: dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).date().isoformat()
+    mini = {dia(t): v for t, v in dados.get('min', [])}
+    maxi = {dia(t): v for t, v in dados.get('max', [])}
+    return [{'categoria': categoria, 'data': dia(t), 'media': v, 'minimo': mini.get(dia(t), ''),
+             'maximo': maxi.get(dia(t), '')} for t, v in dados['avg']]
+
+
+def pangoly(pasta):
+    todas = {(l['categoria'], l['data']): l for l in ler('pangoly.csv')}
+    lidos = 0
+    for arq in sorted(Path(pasta).glob('pangoly-*.json')):
+        categoria = arq.stem.split(' ')[0].replace('pangoly-', '')
+        try:
+            dados = json.loads(arq.read_text(encoding='utf-8'))
+        except ValueError:
+            print(f'  {arq.name}: não é JSON (página do site em vez dos dados?)', file=sys.stderr)
+            continue
+        for l in linhas_pangoly(categoria, dados):
+            todas[(l['categoria'], l['data'])] = l
+        lidos += 1
+        print(f'Pangoly: {arq.name} lido ({categoria})')
+    if not lidos:
+        raise SystemExit('nenhum JSON do Pangoly com dados na pasta')
+    gravar('pangoly.csv', ['categoria', 'data', 'media', 'minimo', 'maximo'], [todas[k] for k in sorted(todas)])
+
+
 # ---------------------------------------------------------------- índice comparável
 def base100(serie):
     """{mes: valor} -> {mes: índice}, base = média dos meses BASE presentes."""
@@ -253,6 +286,23 @@ def indice():
         if indices:
             add('pcpartpicker', tipo.upper(), mediana_de_indices([i for i in indices if i]), 'índice')
 
+    # Pangoly: média mensal de cada capacidade -> índice -> mediana entre as capacidades do tipo.
+    # O valor mostrado é o R$/GB mediano entre as capacidades.
+    cats = defaultdict(lambda: defaultdict(list))
+    for l in ler('pangoly.csv'):
+        cats[l['categoria']][l['data'][:7]].append(float(l['media']))
+    for tipo in ('ddr4', 'ddr5'):
+        sel = {c: {m: sum(v) / len(v) for m, v in s.items()} for c, s in cats.items() if c.endswith(tipo)}
+        if not sel:
+            continue
+        ind = mediana_de_indices([base100(s) for s in sel.values()])
+        por_gb = defaultdict(list)
+        for c, s in sel.items():
+            gb = int(c.split('gb')[0])
+            for m, v in s.items():
+                por_gb[m].append(v / gb)
+        add('pangoly', tipo.upper(), ind, 'R$/GB', {m: round(statistics.median(v), 2) for m, v in por_gb.items()})
+
     # Zoom: só 12 meses, então é encadeado e preso ao nível do Arquivo no primeiro mês em comum.
     tipos = {l['id']: l['tipo'] for l in ler('zoom_produtos.csv')}
     mensal = defaultdict(lambda: defaultdict(dict))
@@ -274,11 +324,11 @@ def indice():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('partes', nargs='+', choices=['comex', 'zoom', 'pcpartpicker', 'indice'])
-    ap.add_argument('--pasta', help='pasta "..._files" da página do PCPartPicker salva')
+    ap.add_argument('partes', nargs='+', choices=['comex', 'zoom', 'pcpartpicker', 'pangoly', 'indice'])
+    ap.add_argument('--pasta', help='pcpartpicker: pasta "..._files" da página salva; pangoly: pasta com os JSON')
     ap.add_argument('--data', type=dt.date.fromisoformat, help='dia em que a página foi salva (AAAA-MM-DD)')
     ap.add_argument('--topos', help='rótulo mais alto do eixo de cada gráfico, separado por vírgula')
-    a = ap.parse_args()
+    a = ap.parse_intermixed_args()
     falhou = False
     for parte in a.partes:
         try:
@@ -290,6 +340,10 @@ def main():
                 if not (a.pasta and a.data and a.topos):
                     raise SystemExit('pcpartpicker precisa de --pasta, --data e --topos')
                 pcpartpicker(a.pasta, a.data, [float(t) for t in a.topos.split(',')])
+            elif parte == 'pangoly':
+                if not a.pasta:
+                    raise SystemExit('pangoly precisa de --pasta')
+                pangoly(a.pasta)
             else:
                 indice()
         except Exception as erro:  # noqa: BLE001 - uma fonte fora do ar não derruba as outras

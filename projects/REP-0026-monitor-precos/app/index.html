@@ -167,7 +167,7 @@ td.spark-c svg{display:block;width:96px;height:26px}
 
 <section id="outras" aria-labelledby="t-outras">
   <h2 id="t-outras">Outras fontes contam a mesma história?</h2>
-  <p class="sub">Quatro medidas independentes, cada uma com seus defeitos, postas na mesma régua: <b>média de julho e agosto de 2025 = 100</b>. Um valor de 400 quer dizer que o preço ficou 4 vezes o daquela época.</p>
+  <p class="sub">Cinco medidas independentes, cada uma com seus defeitos, postas na mesma régua: <b>média de julho e agosto de 2025 = 100</b>. Um valor de 400 quer dizer que o preço ficou 4 vezes o daquela época.</p>
   <div class="cartao">
     <div class="controles">
       <div class="pilulas" role="group" aria-label="Tipo de memória">
@@ -249,10 +249,12 @@ td.spark-c svg{display:block;width:96px;height:26px}
       <dd>Valor (US$ FOB) e quantidade de tudo o que o Brasil importa, por código NCM, desde 2019. Dividindo um pelo outro sai quanto o país pagou por pente de memória (NCM 8473.30.42), por chip de memória (8542.32.29) ou por placa-mãe (8473.30.41). O gráfico usa janelas de 3 meses, porque mês a mês a mistura de produtos muda muito.</dd>
       <dt>Zoom, histórico de 12 meses</dt>
       <dd>A página de cada produto do Zoom mostra o menor preço diário entre as lojas no último ano. O monitor guarda a mediana de cada mês de 19 memórias DDR4 do catálogo do Zoom (desktop e notebook; o catálogo não tem DDR5) e junta os meses num índice encadeado, preso ao nível do Arquivo da Internet em dezembro de 2025, o primeiro mês do Zoom.</dd>
+      <dt>Pangoly, preço médio em reais desde julho de 2022</dt>
+      <dd>O Pangoly acompanha o preço médio diário por capacidade (8, 16 e 32 GB DDR4; 16 e 32 GB DDR5) em lojas brasileiras. Os dados ficam atrás de verificação anti-robô, então uma pessoa baixa os arquivos pelo próprio navegador e o monitor lê. Baixado em 10/12/2026. O índice é a mediana entre as capacidades; o valor mostrado é o R$/GB mediano.</dd>
       <dt>PCPartPicker (EUA), lido das imagens</dt>
       <dd>O PCPartPicker mostra o preço médio diário de 13 kits de memória nos EUA nos últimos 18 meses, mas só como imagem e atrás de verificação anti-robô. Uma pessoa salva a página e o monitor lê a linha de média pixel a pixel (2 px por dia; erro de até ~1% da escala). Salvo em 10/12/2026.</dd>
       <dt>O que ainda não temos</dt>
-      <dd>Buscapé e Pangoly (que tem preço médio em reais desde 2022) ficam atrás de verificação anti-robô; o Pangoly pode entrar do mesmo jeito que o PCPartPicker, salvo à mão.</dd>
+      <dd>Buscapé não foi testado. Pangoly e PCPartPicker só se atualizam quando alguém baixa os arquivos de novo (a cada poucos meses basta, porque cada arquivo traz o histórico inteiro).</dd>
     </dl>
   </div>
 </section>
@@ -528,10 +530,11 @@ function desenharBrasil() {
 // ------------------------------------------------------------------ outras fontes
 let fonteTipo = 'DDR4';
 const FONTES = [
+  {fonte: 'pangoly', nome: 'Pangoly (média BR, desde 2022)', cor: '--tinta', fmt: v => BRL(v) + '/GB', det: n => `mediana de ${n} capacidades`},
   {fonte: 'arquivo', nome: 'Lojas BR (Arquivo da Internet)', cor: '--s1', fmt: v => BRL(v) + '/GB', det: n => `${n} produtos`},
   {fonte: 'zoom', nome: 'Zoom (menor preço, BR)', cor: '--s3', so: 'DDR4', det: n => `${n} produtos com preço nos dois meses`},
   {fonte: 'pcpartpicker', nome: 'PCPartPicker (EUA)', cor: '--s2', det: n => `mediana de ${n} kits`},
-  {fonte: 'comex', serie: '84733042', nome: 'Importação BR: US$ por pente', cor: '--tinta-2', tracejado: true, fmt: v => 'US$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + ' por unidade', det: () => 'janela de 3 meses'},
+  {fonte: 'comex', serie: '84733042', nome: 'Importação BR: US$ por pente', cor: '--neutro', tracejado: true, fmt: v => 'US$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + ' por unidade', det: () => 'janela de 3 meses'},
 ];
 function desenharFontes() {
   const periodo = +$('#of-periodo').value, corte = periodo ? new Date(Date.now() - periodo * 30.44 * 864e5) : null;
