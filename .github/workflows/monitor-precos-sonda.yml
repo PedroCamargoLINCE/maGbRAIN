@@ -1,0 +1,21 @@
+name: Monitor de preços (sonda do Arquivo da Internet, temporária)
+on:
+  push:
+    branches: [claude/project-thread-cr71f4]
+    paths: [.github/workflows/monitor-precos-sonda.yml]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - name: DNS e conexões
+        run: |
+          getent ahosts web.archive.org | head; dig +short web.archive.org A || true
+          U='https://web.archive.org/cdx/search/cdx?url=kabum.com.br/produto/&matchType=prefix&limit=3&output=json'
+          echo "== padrão"; curl -sS -m 30 -o /dev/null -w '%{http_code} %{remote_ip}\n' "$U" || true
+          for ip in 207.241.237.2 207.241.237.3 207.241.224.2 207.241.225.2 207.241.226.2 207.241.227.2 207.241.228.2 207.241.229.2 207.241.230.2 207.241.231.2 207.241.232.2 207.241.233.2 207.241.234.2 207.241.235.2 207.241.236.2 207.241.237.4 207.241.237.5; do
+            echo "== $ip"; curl -sS -m 30 --resolve web.archive.org:443:$ip -o /dev/null -w '%{http_code} %{time_total}s\n' "$U" || true
+          done
+          echo "== cópia crua via 207.241.237.2"
+          curl -sS -m 40 --resolve web.archive.org:443:207.241.237.2 -o /tmp/p.html -w '%{http_code} %{size_download}\n' 'https://web.archive.org/web/2025id_/https://www.kabum.com.br/' || true
