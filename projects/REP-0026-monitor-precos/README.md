@@ -15,6 +15,8 @@ Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou 
 - `app/dados/`: os dados que a página lê (detalhes abaixo).
 - `coleta/coletar.py`: o coletor diário, só com a biblioteca padrão do Python.
 - `coleta/historico_arquivo.py`: monta o histórico dos últimos dois anos a partir do Arquivo da Internet (web.archive.org). Retoma de onde parou e começa pelos meses mais recentes.
+- `coleta/commoncrawl.py` e `coleta/historico_cc.py`: leem as mesmas páginas de loja nas cópias mensais do Common Crawl (data.commoncrawl.org), direto dos arquivos do índice, e gravam no mesmo `arquivo.csv` da memória e de cada peça. Funcionam no GitHub Actions, que o Arquivo da Internet recusa. Retomam de onde pararam.
+- `../../.github/workflows/monitor-precos-historico-cc.yml`: roda `historico_cc.py` toda segunda e pelo botão "Run workflow".
 - `../../.github/workflows/monitor-precos-historico.yml`: roda o script acima todo domingo e pelo botão "Run workflow" na aba Actions (até 5h20 por rodada).
 - `../../.github/workflows/monitor-precos.yml`: roda o coletor todo dia às 7h de Brasília, grava os dados na `main` e republica o mapa.
 
@@ -45,17 +47,18 @@ Cada linha carrega a coluna `fonte`, e a página mostra uma etiqueta para cada n
 | `produtos.json` | Título, tipo, capacidade, velocidade, link e datas em que o produto foi visto. | coletor |
 | `spot.csv` | Preço spot dos chips e pentes de DRAM na TrendForce (US$). | coletor; leitura manual de 30/11/2026; quatro pontos de novembro citados pela Hardware.com.br |
 | `contrato.csv` | Preço de contrato da TrendForce (2ª quinzena de setembro e de outubro de 2026). | leitura manual |
-| `arquivo.csv` | Cada preço lido numa cópia antiga de página de produto (KaBuM, Pichau, Terabyte), com o link da cópia. | Arquivo da Internet |
-| `indice_arquivo.csv` | Por mês e tipo: mediana do preço e de R$/GB, usando a última leitura do mês de cada produto (mínimo de 3 produtos). | Arquivo da Internet |
+| `arquivo.csv` | Cada preço lido numa cópia antiga de página de produto (KaBuM, Pichau, Terabyte), com o link da cópia. | Arquivo da Internet e Common Crawl |
+| `indice_arquivo.csv` | Por mês e tipo: mediana do preço e de R$/GB, usando a última leitura do mês de cada produto (mínimo de 3 produtos). | Arquivo da Internet e Common Crawl |
 | `contexto.json` | Pontos e fatos datados citados pela imprensa, com link. | notícias |
 
 Fica de fora do índice: memória de notebook (SO-DIMM), de servidor (ECC/RDIMM), DDR3 e anúncios de marketplace (estes aparecem na tabela de produtos).
 
 ## Limites conhecidos
-- O histórico de dois anos depende do que o Arquivo da Internet guardou: a amostra muda de mês para mês e favorece produtos populares. Zoom, Buscapé e PCPartPicker, que têm histórico pronto, bloqueiam leitura automática.
+- O histórico de dois anos depende do que o Arquivo da Internet e o Common Crawl guardaram: a amostra muda de mês para mês e favorece produtos populares. Zoom, Buscapé e PCPartPicker, que têm histórico pronto, bloqueiam leitura automática.
 - A emenda entre as duas fontes é aproximada: os pontos mensais vêm das cópias arquivadas de três lojas (poucos produtos por mês) e o ponto final, da leitura diária do catálogo inteiro da KaBuM. A página avisa isso junto da resposta.
-- Em 10/12/2026 o histórico vai de dezembro de 2024 a outubro de 2026. Janeiro, setembro e novembro de 2026 ainda não têm 3 produtos em estoque nas cópias; o gráfico liga esses meses com linha tracejada. Boa parte das cópias lidas é de produto sem estoque, com preço antigo na página, e fica fora do índice.
-- O Arquivo da Internet às vezes recusa conexões dos servidores do GitHub Actions. Nesse caso, rode `python coleta/historico_arquivo.py --desde AAAA-MM` num computador comum e envie os arquivos de `app/dados/`.
+- Em 10/12/2026 o histórico da memória vai de dezembro de 2024 a novembro de 2026, sem mês faltando. Placa de vídeo e SSD têm 22 meses; processador, só 3 (modelos demais para juntar 3 do mesmo no mês). Meses sem dados aparecem com linha tracejada. Boa parte das cópias lidas é de produto sem estoque, com preço antigo na página, e fica fora do índice.
+- O Arquivo da Internet recusa conexões dos servidores do GitHub Actions (desde 10/12/2026). No Actions o histórico vem do Common Crawl; para ler o Arquivo, rode `python coleta/historico_arquivo.py --desde AAAA-MM` (memória) ou `python coleta/componentes.py --historico` num computador comum e envie os arquivos de `app/dados/`.
+- O Common Crawl faz uma cópia por mês, e o servidor dele às vezes responde 503: a rodada pula a cópia e tenta de novo na semana seguinte.
 - A leitura diária usa uma loja só (KaBuM). A mediana de uma loja pode refletir a política de preços dela.
 - O leitor de preço das cópias tenta, em ordem, os dados schema.org da página, o JSON da loja e a meta tag de preço. Cópias em que nenhum dos três aparece ficam anotadas em `coleta/arquivo_sem_preco.txt` e não são abertas de novo.
 - Se a página da TrendForce mudar de formato, o dia fica sem spot (nada é inventado) e o workflow mostra o erro.

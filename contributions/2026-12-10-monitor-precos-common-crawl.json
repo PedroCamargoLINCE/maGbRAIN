@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-10-monitor-precos-common-crawl",
+  "date": "2026-12-10",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Histórico mensal de dois anos de memória, placa de vídeo, processador e SSD lido das cópias do Common Crawl (KaBuM, Pichau e Terabyte), rodando no GitHub Actions sem depender de computador ligado.",
+  "types": [
+    "research",
+    "code",
+    "test"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro (PedroCamargoLINCE) pediu na thread do projeto em 10/12/2026 outro jeito de rodar o histórico sem o computador dele; perfil confirmado em 18/11/2026.",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-10-historico-common-crawl.md"
+    },
+    {
+      "label": "Índice mensal da memória",
+      "path": "projects/REP-0026-monitor-precos/app/dados/indice_arquivo.csv"
+    }
+  ]
+}
