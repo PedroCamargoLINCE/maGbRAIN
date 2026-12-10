@@ -4,7 +4,7 @@
   "ideas": [
     "REP-0026"
   ],
-  "summary": "Aba Monte seu PC no monitor de preços: escolher as peças, ver o total de hoje, conferir o encaixe e quanto as mesmas peças custavam antes da alta.",
+  "summary": "Aba Monte seu PC no monitor de preços: escolher as peças, ver o total de hoje, conferir o encaixe, simular peças compradas na China ou nos EUA (com imposto ou na mala) e ver quanto as mesmas peças custavam antes da alta.",
   "types": [
     "design",
     "code"
