@@ -9,7 +9,7 @@ Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou 
 - `app/peca.html`: uma página para cada uma das outras peças (`?c=gpu`, `cpu`, `ssd`, `hd`, `placa-mae`, `fonte`, `monitor`, `gabinete`, `cooler`). Todas mostram o histórico desde 2022 por categoria (`app/dados/fontes/pangoly/`); placa de vídeo, processador e SSD mostram também a leitura diária da KaBuM (`app/dados/componentes/<gpu|cpu|ssd>/`).
 - `app/fontes.html`: fontes e método. A tabela de cada fonte com a data da última leitura, a comparação entre as fontes da memória e a explicação de cada número.
 - `app/componente.html` e `app/historico.html`: só redirecionam os endereços antigos para `peca.html`.
-- `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `PECAS` no começo de `painel.js` define as peças da barra: o tipo no Pangoly (`pg`) e, quando existe, a pasta da leitura diária (`dados`).
+- `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `PECAS` no começo de `painel.js` define as peças da barra: o tipo no Pangoly (`pg`) e, quando existe, a pasta da leitura diária (`dados`). As páginas chamam os dois com `?v=<data>`: ao mudar um deles, troque esse valor nas cinco páginas, senão o navegador de quem já visitou junta a página nova com o arquivo antigo e ela fica em branco.
 - `app/fontes/`: as duas fontes da página (Bricolage Grotesque e Figtree, licença SIL OFL), servidas pelo próprio site.
 - `app/dados/`: os dados que a página lê (detalhes abaixo).
 - `coleta/coletar.py`: o coletor diário, só com a biblioteca padrão do Python.
