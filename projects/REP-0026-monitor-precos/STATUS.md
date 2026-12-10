@@ -12,18 +12,21 @@
 - Ordem de grandeza conferida: DDR4 ficou entre R$ 16 e R$ 22/GB de dez/2024 a out/2025 e passou de R$ 70/GB em 2026; DDR5 foi de cerca de R$ 30/GB para mais de R$ 100/GB.
 - `python -m unittest discover -s tests` passa (13 testes do monitor).
 - `app/index.html` aberto no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros no console e sem rolagem horizontal; filtros, ordenação, busca, "mostrar mais" e detalhe do produto testados.
+- Repaginada de 10/12/2026 (em revisão): painel por componente, com `app/painel.css` e `app/painel.js` comuns a `index.html` e `internacional.html`. As duas páginas foram abertas no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros no console e sem rolagem horizontal; filtros, troca de tipo, detalhe do produto, "mostrar mais", marcadores de notícia e troca de tema testados. `python -m unittest discover -s tests` passa (43 testes).
+- `app/componente.html` (placa de vídeo, processador e SSD) aberta no Chromium em 1280 px e 390 px com dados de ensaio gerados pelas funções do coletor do PR 75, em três situações: sem dados, com uma leitura só e com histórico. Sem erros nem rolagem horizontal; seleção de séries, filtros, ordenação, busca e detalhe testados.
 
 ## O que ainda não foi verificado
 - Meses sem 3 produtos em estoque nas cópias: janeiro, setembro e novembro de 2026. Em 10/12/2026 o Arquivo da Internet recusava conexões dos servidores do GitHub Actions (runs 48382108816, 48429820612 e 48463275753 sem leituras novas); a rodada desde 2026-08 com até 200 páginas por loja foi feita no computador do Pedro e trouxe 175 leituras novas (agosto e outubro de 2026).
 - A comparação entre o último ponto (catálogo inteiro da KaBuM) e os meses anteriores (poucos produtos de três lojas) é aproximada.
 
 ## Trabalho ativo
-Revisão do PR por Pedro e mais uma pessoa. Preços da China e dos EUA estão em outro PR (#70), com página própria `internacional.html`.
+Revisão do PR da repaginada visual. O histórico dos últimos meses está sendo rodado de novo em outra frente.
 
 ## Próxima contribuição disponível
 1. Depois do merge, rodar "Monitor de preços (coleta diária)" à mão uma vez e conferir a página publicada.
 2. Rodar o histórico com `max_produtos` maior (Run workflow) para encher os meses com poucos produtos.
-3. Acrescentar uma segunda loja à leitura diária e, depois, SSD.
+3. Acrescentar uma segunda loja à leitura diária.
+4. Depois que a coleta de placa de vídeo, processador e SSD entrar (PR 75) e rodar uma vez, conferir `componente.html?c=gpu`, `?c=cpu` e `?c=ssd` com os dados reais: a página foi testada só com dados de ensaio no formato do coletor (não incluídos).
 
 ## Bloqueios
 Nenhum.
