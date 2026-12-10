@@ -1,0 +1,16 @@
+name: Monitor de preços (sonda de categorias, temporária)
+on:
+  push:
+    branches: [claude/project-thread-cr71f4]
+    paths: [projects/REP-0026-monitor-precos/coleta/sonda_categorias.py, .github/workflows/monitor-precos-sonda.yml]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python projects/REP-0026-monitor-precos/coleta/sonda_categorias.py
