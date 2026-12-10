@@ -2,13 +2,14 @@
    Barra de componentes, formatação, leitor de CSV e gráficos em SVG. Sem dependências. */
 'use strict';
 
-// Componentes do painel. Para acrescentar um: uma linha aqui (com `href` da página dele)
-// e os dados em dados/. Enquanto não houver coleta, fica sem `href` e aparece como "em breve".
+// Componentes do painel. Para acrescentar um: uma linha aqui, com a página (`href`) e a pasta de dados
+// (`dados`). A aba só vira link quando a pasta tem um indice.csv ou indice_arquivo.csv com linhas;
+// até lá aparece como "em breve". Sem `dados`, a aba está sempre ligada.
 const COMPONENTES = [
   {id: 'ram', nome: 'Memória RAM', href: './'},
-  {id: 'gpu', nome: 'Placa de vídeo'},
-  {id: 'cpu', nome: 'Processador'},
-  {id: 'ssd', nome: 'SSD'},
+  {id: 'gpu', nome: 'Placa de vídeo', href: 'componente.html?c=gpu', dados: 'dados/componentes/gpu/'},
+  {id: 'cpu', nome: 'Processador', href: 'componente.html?c=cpu', dados: 'dados/componentes/cpu/'},
+  {id: 'ssd', nome: 'SSD', href: 'componente.html?c=ssd', dados: 'dados/componentes/ssd/'},
 ];
 const ICONES = {
   ram: '<rect x="2" y="7" width="20" height="9" rx="1.5"/><path d="M6 10.5v2M10 10.5v2M14 10.5v2M18 10.5v2M5 16v2.5M9 16v2.5M15 16v2.5M19 16v2.5"/>',
@@ -72,12 +73,14 @@ async function pegar(caminho, tipo) {
 let aoTrocarTema = () => {};
 function temaAtual() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
 try { const t = localStorage.getItem('monitor-tema'); if (t) document.documentElement.dataset.theme = t; } catch {}
+const sessao = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
+const temDados = c => sessao('monitor-tem-' + c.id) === '1';
 function barra(ativo) {
-  const pecas = COMPONENTES.map(c => c.href
-    ? `<a class="peca" href="${c.href}" ${c.id === ativo ? 'aria-current="page"' : ''}>${icone(c.id)}${esc(c.nome)}</a>`
-    : `<span class="peca breve" title="Ainda sem coleta de preços">${icone(c.id)}${esc(c.nome)} <small>em breve</small></span>`).join('');
+  const peca = c => !c.dados || c.id === ativo || temDados(c)
+    ? `<a class="peca" data-c="${c.id}" href="${c.href}" ${c.id === ativo ? 'aria-current="page"' : ''}>${icone(c.id)}${esc(c.nome)}</a>`
+    : `<span class="peca breve" data-c="${c.id}" title="Ainda sem coleta de preços">${icone(c.id)}${esc(c.nome)} <small>em breve</small></span>`;
   $('#barra').innerHTML = `<div class="barra-in"><a class="marca" href="./" aria-label="Monitor de preços de peças">${icone('marca')}<span>Monitor de preços</span></a>
-    <nav class="pecas" aria-label="Componentes">${pecas}</nav>
+    <nav class="pecas" aria-label="Componentes">${COMPONENTES.map(peca).join('')}</nav>
     <button class="tema" type="button" id="tema" aria-label="Alternar tema claro e escuro">${icone(temaAtual() === 'dark' ? 'sol' : 'lua')}</button></div>`;
   $('#tema').onclick = () => {
     const novo = temaAtual() === 'dark' ? 'light' : 'dark';
@@ -86,6 +89,15 @@ function barra(ativo) {
     $('#tema').innerHTML = icone(novo === 'dark' ? 'sol' : 'lua');
     aoTrocarTema();
   };
+  // Liga a aba de cada componente que já tem preço coletado. A resposta vale para a visita toda.
+  for (const c of COMPONENTES) if (c.dados && c.id !== ativo && sessao('monitor-tem-' + c.id) == null) {
+    pegar(c.dados + 'indice.csv').then(a => a?.length ? a : pegar(c.dados + 'indice_arquivo.csv')).then(a => {
+      sessao('monitor-tem-' + c.id, a?.length ? '1' : '0');
+      const el = document.querySelector(`.peca[data-c="${c.id}"]`);
+      if (a?.length && el) el.outerHTML = peca(c);
+    });
+  }
+  $('.peca[aria-current]')?.scrollIntoView({block: 'nearest', inline: 'center'});
 }
 
 // ------------------------------------------------------------------ gráfico de linha
@@ -131,7 +143,7 @@ function grafico(alvo, series, {fmtY, fmtEixo, altura = 280, vazio, marcos, even
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Gráfico: ' + series.map(s => s.nome).join(', '))}">`;
   svg += ticksY.map(t => `<line class="grade-l" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><g class="eixo"><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(fmtEixo(t))}</text></g>`).join('');
   svg += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
-  svg += ticksX.map((t, i) => `<g class="eixo"><text x="${X(t)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === nx && !noFim ? 'end' : 'middle'}">${esc(fmtX(t))}</text></g>`).join('');
+  svg += ticksX.filter((t, i) => !i || fmtX(t) !== fmtX(ticksX[i - 1])).map((t, i) => `<g class="eixo"><text x="${X(t)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === nx && !noFim ? 'end' : 'middle'}">${esc(fmtX(t))}</text></g>`).join('');
   for (const mk of (marcos || [])) if (+mk.x >= x0 && +mk.x <= x1) svg += `<line x1="${X(+mk.x)}" x2="${X(+mk.x)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--tinta-2)" stroke-width="1" stroke-dasharray="2 3"/><text x="${X(+mk.x) + (mk.lado === 'dir' ? 5 : -5)}" y="${m.t + 9}" text-anchor="${mk.lado === 'dir' ? 'start' : 'end'}" font-size="11" font-weight="600" fill="var(--tinta-2)">${esc(mk.rotulo)}</text>`;
   const fins = [];
   for (const s of series) {

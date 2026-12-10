@@ -5,7 +5,8 @@ Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou 
 ## O que tem aqui
 - `app/index.html`: o painel da memória RAM no Brasil, uma página estática sem dependências externas. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
 - `app/internacional.html`: a visão "Trazer de fora" (China e EUA, com impostos). Detalhes em [INTERNACIONAL.md](INTERNACIONAL.md).
-- `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `COMPONENTES` no começo de `painel.js` define as abas; placa de vídeo, processador e SSD aparecem como "em breve" até terem coleta.
+- `app/componente.html`: a página de placa de vídeo, processador e SSD (`?c=gpu`, `?c=cpu`, `?c=ssd`). Lê `app/dados/componentes/<gpu|cpu|ssd>/` e mostra o preço típico por chip, por modelo ou por tipo e capacidade.
+- `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `COMPONENTES` no começo de `painel.js` define as abas; cada aba aparece como "em breve" enquanto a pasta de dados do componente não tiver um `indice.csv` ou `indice_arquivo.csv` com linhas, e vira link sozinha quando tiver.
 - `app/fontes/`: as duas fontes da página (Bricolage Grotesque e Figtree, licença SIL OFL), servidas pelo próprio site.
 - `app/dados/`: os dados que a página lê (detalhes abaixo).
 - `coleta/coletar.py`: o coletor diário, só com a biblioteca padrão do Python.
@@ -19,7 +20,7 @@ Para ver localmente: `cd app && python -m http.server` e abra http://localhost:8
 Para coletar à mão: `python coleta/coletar.py` (ou `--so kabum`, `--so trendforce`, `--data AAAA-MM-DD`). Testes: `python -m unittest tests.test_monitor_precos` na raiz do repositório.
 
 ## Como ler a página
-A barra do topo troca de componente (por enquanto só a memória RAM tem dados) e o seletor ao lado do título troca entre **No Brasil** e **Trazer de fora**.
+A barra do topo troca de componente (as abas de placa de vídeo, processador e SSD ligam quando houver coleta deles) e o seletor ao lado do título troca entre **No Brasil** e **Trazer de fora**.
 
 1. **A resposta**: uma frase calculada dos dados (nada escrito à mão) e três leituras grandes: preço típico por GB de DDR4 e DDR5 no Brasil e o spot mundial do chip DDR4, cada uma com a variação e a forma da série.
 2. **Como o preço chegou até aqui**: o preço típico mês a mês desde dez/2024, em R$/GB ou R$ por produto, com filtro de capacidade e período. Bolinha vazia é mês com amostra pequena (3 ou 4 produtos); linha pontilhada cruza meses sem dados; os triângulos na base são notícias datadas.
@@ -27,6 +28,8 @@ A barra do topo troca de componente (por enquanto só a memória RAM tem dados) 
 4. **O mercado mundial de chips**: spot da TrendForce (chip e pente), que costuma virar antes do varejo. Clicar num item da tabela troca a linha do gráfico.
 5. **Produto por produto**: cada memória lida, com preço, R$/GB, minigráfico do histórico e variação. Clicar abre o gráfico do produto e a lista das cópias arquivadas, com link.
 6. **O que a imprensa registrou** e **De onde vêm os dados** (recolhido; clicar abre cada explicação).
+
+Nas páginas de placa de vídeo, processador e SSD: a frase do topo diz se o componente subiu ou caiu em cerca de 3 meses (mediana da variação entre os grupos com histórico; sem histórico, diz que ainda não dá para saber); o gráfico compara até cinco grupos; a tabela lista cada grupo com preço típico, histórico e variação, e clicar abre os produtos e as cópias arquivadas. Com uma leitura só, o gráfico dá lugar a uma comparação do preço típico do dia.
 
 ## Dados e fontes
 Cada linha carrega a coluna `fonte`, e a página mostra uma etiqueta para cada número: **arquivo**, **coletor**, **lido à mão** ou **notícia**. Nada é estimado ou simulado.
