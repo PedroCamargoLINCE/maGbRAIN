@@ -10,10 +10,12 @@ Partes (rode uma ou várias):
                 produto faz. Guarda a mediana de cada mês em zoom_mensal.csv e não apaga meses
                 antigos, então a série cresce a cada rodada.
   pcpartpicker  Lê a linha do preço médio nos gráficos PNG que o PCPartPicker mostra em
-                /trends/price/memory/ (a página fica atrás de verificação anti-robô; uma pessoa
-                salva a página com Ctrl+S e passa a pasta "_files" aqui). Precisa de --pasta,
-                --data (dia em que a página foi salva) e --topos (valor do rótulo mais alto do
-                eixo de cada gráfico, na ordem alfabética dos arquivos).
+                /trends/price/<peça>/ (memória, processador, placa de vídeo, armazenamento, fonte e
+                monitor; atrás de verificação anti-robô, então uma pessoa salva cada página com
+                Ctrl+S, "Página da Web, completa"). Precisa de --pasta, a pasta onde estão as
+                páginas salvas. O dia sai do nome do arquivo e o valor do topo do eixo, do próprio
+                desenho (rótulos conhecidos em pcpartpicker_rotulos.json). Série diária em
+                brutos/pcpartpicker_diario.csv.gz; médias semanais em dados/fontes/pcpartpicker/.
   pangoly       Lê os arquivos JSON do Pangoly (média, mínimo e máximo diários em reais, região
                 Brasil, desde jul/2022) que uma pessoa baixou pelo próprio navegador, de
                 /en/price-trends/data/ram/<categoria> (ver handoffs/2026-12-10-outras-fontes.md).
@@ -35,6 +37,7 @@ DADOS = Path(__file__).resolve().parents[1] / 'app' / 'dados'
 FONTES = DADOS / 'fontes'
 BRUTOS = Path(__file__).resolve().parents[1] / 'brutos'
 PANGOLY_DIARIO = BRUTOS / 'pangoly_diario.csv.gz'
+PCPARTPICKER_DIARIO = BRUTOS / 'pcpartpicker_diario.csv.gz'
 CAMPOS_PANGOLY = ['categoria', 'data', 'media', 'minimo', 'maximo']
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
       'Accept': 'application/json', 'Accept-Language': 'pt-BR,pt;q=0.9'}
@@ -144,19 +147,49 @@ def zoom():
 # ---------------------------------------------------------------- PCPartPicker (imagens)
 # Geometria dos gráficos de 1176 x 484 px salvos em dez/2026: a borda direita do traço (x=1149) é o
 # dia em que a página foi salva e cada dia ocupa 2 px. Linhas de grade cinza (150,150,150) dão a
-# escala: a de cima vale o rótulo mais alto, a de baixo vale $0.
-BORDA_DIREITA, PX_DIA = 1149, 2
+# escala: a de cima (y=27) vale o rótulo mais alto, a de baixo (y=427) vale $0. Quando o traço preto
+# fica colado no zero (meses sem oferta), a linha de $0 some sob ele; vale então 400 px abaixo do topo.
+BORDA_DIREITA, PX_DIA, ALTURA_ESCALA = 1149, 2, 400
+ROTULOS = Path(__file__).with_name('pcpartpicker_rotulos.json')
+
+
+def _grade(im):
+    import numpy as np
+    alt, larg, _ = im.shape
+    cinza = np.abs(im - 150).max(axis=2) < 4
+    linhas = [y for y in range(alt) if cinza[y, 60:larg - 30].sum() > larg * 0.5]
+    return [y for i, y in enumerate(linhas) if i == 0 or y - linhas[i - 1] > 2]
+
+
+def _bitmap_rotulo(im, y):
+    """Texto do rótulo do eixo à esquerda da linha de grade y, como lista de strings '#'/'.'."""
+    import numpy as np
+    reg = im[max(0, y - 8):y + 9, 2:54].mean(axis=2) < 200
+    linhas, colunas = np.where(reg.any(axis=1))[0], np.where(reg.any(axis=0))[0]
+    if not len(linhas):
+        return None
+    reg = reg[linhas[0]:linhas[-1] + 1, colunas[0]:colunas[-1] + 1]
+    return [''.join('#' if b else '.' for b in row) for row in reg]
+
+
+def ler_topo(caminho):
+    """Valor do rótulo mais alto do eixo, comparando o desenho com os rótulos já conhecidos
+    (coleta/pcpartpicker_rotulos.json). None se o desenho for novo."""
+    from PIL import Image
+    import numpy as np
+    im = np.array(Image.open(caminho).convert('RGB')).astype(int)
+    modelos = {tuple(m['linhas']): m['valor'] for m in json.loads(ROTULOS.read_text(encoding='utf-8'))}
+    b = _bitmap_rotulo(im, _grade(im)[0])
+    return modelos.get(tuple(b)) if b else None
 
 
 def ler_grafico(caminho, topo, salvo_em):
     from PIL import Image
     import numpy as np
     im = np.array(Image.open(caminho).convert('RGB')).astype(int)
-    alt, larg, _ = im.shape
-    cinza = np.abs(im - 150).max(axis=2) < 4
-    linhas = [y for y in range(alt) if cinza[y, 60:larg - 30].sum() > larg * 0.5]
-    linhas = [y for i, y in enumerate(linhas) if i == 0 or y - linhas[i - 1] > 2]
-    y_topo, y_zero = linhas[0], linhas[-1]
+    linhas = _grade(im)
+    y_topo = linhas[0]
+    y_zero = linhas[-1] if linhas[-1] - y_topo > ALTURA_ESCALA - 10 else y_topo + ALTURA_ESCALA
     preto = im.sum(axis=2) < 60
     por_dia = defaultdict(list)
     for x in range(56 + 16, BORDA_DIREITA + 1):
@@ -171,18 +204,78 @@ def ler_grafico(caminho, topo, salvo_em):
     return {d: round(sum(v) / len(v), 1) for d, v in por_dia.items()}
 
 
-def pcpartpicker(pasta, salvo_em, topos):
-    arquivos = sorted(Path(pasta).glob('*.usd.ram.*.png'))
-    if len(arquivos) != len(topos):
-        raise SystemExit(f'{len(arquivos)} gráficos e {len(topos)} topos: passe um topo por gráfico, na ordem: '
-                         + ', '.join(a.name.split('.')[5:8].__str__() for a in arquivos))
-    todas = {(l['serie'], l['data']): l for l in ler('pcpartpicker_memoria.csv')}
-    for arq, topo in zip(arquivos, topos):
-        serie = '.'.join(arq.name.split('.')[4:8])
+def categoria_pcpartpicker(serie):
+    """Nome do gráfico (ex.: gpu.chipset.geforce-rtx-5070) -> (tipo no painel, categoria).
+    Os tipos são os mesmos do Pangoly (vga, cpu, ssd, hdd, psu, monitor, ram)."""
+    p = serie.split('.')
+    if p[0] == 'ram':
+        return 'ram', '-'.join(p[1:])
+    if p[0] == 'gpu':
+        return 'vga', p[-1]
+    if p[0] == 'cpu':
+        return 'cpu', '-'.join(p[1:]).replace('_', '')
+    if p[0] == 'storage':
+        return ('hdd', p[2]) if p[1].startswith('hdd') else ('ssd', ('nvme-' if 'nvme' in p[1] else 'sata-') + p[2])
+    if p[0] == 'power-supply':
+        return 'psu', '-'.join(p[1:])
+    if p[0] == 'monitor':
+        return 'monitor', f'{p[1]}-{p[2]}-{p[3]}x{p[4]}-{p[5]}hz-{p[6]}'
+    return p[0], '-'.join(p[1:])
+
+
+def ler_pcpartpicker():
+    if not PCPARTPICKER_DIARIO.exists():
+        return []
+    with gzip.open(PCPARTPICKER_DIARIO, 'rt', encoding='utf-8', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def pcpartpicker(pasta, topos=None):
+    """Lê todos os gráficos <data>.usd.<serie>.<hash>.png abaixo de `pasta` (uma ou várias páginas salvas
+    com Ctrl+S). A data vem do nome do arquivo e o topo do eixo, do próprio desenho; `topos` ({serie: valor})
+    só é preciso para um rótulo que o leitor ainda não conhece."""
+    arquivos = sorted(Path(pasta).rglob('*.usd.*.png'))
+    if not arquivos:
+        raise SystemExit('nenhum gráfico do PCPartPicker (*.usd.*.png) na pasta')
+    todas = {(l['serie'], l['data']): l for l in ler_pcpartpicker()}
+    desconhecidos = []
+    for arq in arquivos:
+        partes = arq.name.split('.')
+        salvo_em = dt.date(int(partes[0]), int(partes[1]), int(partes[2]))
+        serie = '.'.join(partes[4:-2])
+        topo = (topos or {}).get(serie) or ler_topo(arq)
+        if not topo:
+            desconhecidos.append(serie)
+            continue
         for dia, v in ler_grafico(arq, topo, salvo_em).items():
             todas[(serie, dia.isoformat())] = {'serie': serie, 'data': dia.isoformat(), 'preco_medio_usd': v}
-        print(f'PCPartPicker: {serie} lido')
-    gravar('pcpartpicker_memoria.csv', ['serie', 'data', 'preco_medio_usd'], [todas[k] for k in sorted(todas)])
+    if desconhecidos:
+        print('PCPartPicker: rótulo do eixo desconhecido, passe --topos serie=valor para: ' + ', '.join(desconhecidos), file=sys.stderr)
+    linhas = [todas[k] for k in sorted(todas)]
+    BRUTOS.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, ['serie', 'data', 'preco_medio_usd'], lineterminator='\n')
+    w.writeheader()
+    w.writerows(linhas)
+    with gzip.GzipFile(PCPARTPICKER_DIARIO, 'wb', mtime=0) as f:
+        f.write(buf.getvalue().encode('utf-8'))
+    # Para a página: médias semanais no mesmo formato do Pangoly, um arquivo por tipo de peça.
+    semanas = semanal_pangoly([{'categoria': '/'.join(categoria_pcpartpicker(l['serie'])), 'data': l['data'],
+                                'media': l['preco_medio_usd'], 'minimo': '', 'maximo': ''} for l in linhas])
+    pasta_site = FONTES / 'pcpartpicker'
+    pasta_site.mkdir(parents=True, exist_ok=True)
+    tipos = sorted({l['categoria'].split('/')[0] for l in semanas})
+    for antigo in pasta_site.glob('*.csv'):
+        if antigo.stem not in tipos:
+            antigo.unlink()
+    for t in tipos:
+        gravar(f'pcpartpicker/{t}.csv', ['categoria', 'semana', 'media', 'dias'],
+               [{k: l[k] for k in ('categoria', 'semana', 'media', 'dias')} for l in semanas if l['categoria'].split('/')[0] == t])
+    cats = sorted({l['categoria'] for l in semanas})
+    resumo = {'ate': max(l['data'] for l in linhas), 'desde': min(l['data'] for l in linhas), 'moeda': 'USD',
+              'categorias': {t: [c.split('/', 1)[1] for c in cats if c.split('/')[0] == t] for t in tipos}}
+    (pasta_site / 'categorias.json').write_text(json.dumps(resumo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'PCPartPicker: {len(arquivos) - len(desconhecidos)} de {len(arquivos)} gráficos lidos, {len(cats)} categorias, até {resumo["ate"]}')
 
 
 # ---------------------------------------------------------------- Pangoly (arquivos baixados à mão)
@@ -335,7 +428,9 @@ def indice():
 
     # PCPartPicker: média do mês de cada kit -> índice do kit -> mediana entre os kits do tipo.
     kits = defaultdict(lambda: defaultdict(list))
-    for l in ler('pcpartpicker_memoria.csv'):
+    for l in ler_pcpartpicker():
+        if not l['serie'].startswith('ram.'):
+            continue
         kits[l['serie']][l['data'][:7]].append(float(l['preco_medio_usd']))
     for tipo in ('ddr4', 'ddr5'):
         indices = [base100({m: sum(v) / len(v) for m, v in s.items()}) for k, s in kits.items() if f'.{tipo}.' in k]
@@ -385,9 +480,8 @@ def indice():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('partes', nargs='+', choices=['comex', 'zoom', 'pcpartpicker', 'pangoly', 'indice'])
-    ap.add_argument('--pasta', help='pcpartpicker: pasta "..._files" da página salva; pangoly: pasta com os JSON')
-    ap.add_argument('--data', type=dt.date.fromisoformat, help='dia em que a página foi salva (AAAA-MM-DD)')
-    ap.add_argument('--topos', help='rótulo mais alto do eixo de cada gráfico, separado por vírgula')
+    ap.add_argument('--pasta', help='pcpartpicker: pasta com as páginas salvas (lê os PNG de todas as subpastas "..._files"); pangoly: pasta com os JSON')
+    ap.add_argument('--topos', help='pcpartpicker, só para rótulo de eixo desconhecido: serie=valor,serie=valor')
     a = ap.parse_intermixed_args()
     falhou = False
     for parte in a.partes:
@@ -397,9 +491,9 @@ def main():
             elif parte == 'zoom':
                 zoom()
             elif parte == 'pcpartpicker':
-                if not (a.pasta and a.data and a.topos):
-                    raise SystemExit('pcpartpicker precisa de --pasta, --data e --topos')
-                pcpartpicker(a.pasta, a.data, [float(t) for t in a.topos.split(',')])
+                if not a.pasta:
+                    raise SystemExit('pcpartpicker precisa de --pasta')
+                pcpartpicker(a.pasta, {k: float(v) for k, v in (t.split('=') for t in a.topos.split(','))} if a.topos else None)
             elif parte == 'pangoly':
                 if not a.pasta:
                     raise SystemExit('pangoly precisa de --pasta')

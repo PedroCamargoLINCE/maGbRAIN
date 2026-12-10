@@ -118,6 +118,46 @@ class PCPartPicker(unittest.TestCase):
         self.assertIn(dt.date(2026, 12, 10), v)
         self.assertAlmostEqual(v[dt.date(2026, 12, 10)], 600, delta=10)
 
+    def test_zero_escondido_pelo_traco(self):
+        # Sem oferta, o traço preto cobre a linha de $0; a escala continua 400 px abaixo do topo.
+        try:
+            from PIL import Image, ImageDraw
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest('Pillow/numpy não instalados')
+        im = Image.new('RGB', (1176, 484), (247, 247, 247))
+        d = ImageDraw.Draw(im)
+        for y in (27, 94, 161, 227, 294, 361):
+            d.line([(55, y), (1149, y)], fill=(150, 150, 150))
+        d.line([(55, 427), (1149, 427)], fill=(0, 0, 0), width=2)
+        d.line([(1000, 127), (1149, 127)], fill=(0, 0, 0), width=2)  # 3/4 da escala
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'g.png'
+            im.save(p)
+            import datetime as dt
+            v = of.ler_grafico(p, 1200, dt.date(2026, 12, 10))
+        self.assertAlmostEqual(v[dt.date(2026, 12, 10)], 900, delta=10)
+        self.assertNotIn(dt.date(2026, 8, 1), v)  # trecho no zero fica de fora
+
+    def test_categorias(self):
+        c = of.categoria_pcpartpicker
+        self.assertEqual(c('gpu.chipset.geforce-rtx-5070-ti'), ('vga', 'geforce-rtx-5070-ti'))
+        self.assertEqual(c('cpu.zen_4.ryzen-5.am5'), ('cpu', 'zen4-ryzen-5-am5'))
+        self.assertEqual(c('storage.ssdm2nvme.1000'), ('ssd', 'nvme-1000'))
+        self.assertEqual(c('storage.ssd250.512'), ('ssd', 'sata-512'))
+        self.assertEqual(c('storage.hdd350.4000'), ('hdd', '4000'))
+        self.assertEqual(c('power-supply.500.799.gold'), ('psu', '500-799-gold'))
+        self.assertEqual(c('monitor.27.30.2560.1440.144.ips'), ('monitor', '27-30-2560x1440-144hz-ips'))
+        self.assertEqual(c('ram.ddr5.6000.2x16384'), ('ram', 'ddr5-6000-2x16384'))
+
+    def test_dados_do_repositorio(self):
+        info = json.loads((of.FONTES / 'pcpartpicker' / 'categorias.json').read_text(encoding='utf-8'))
+        for tipo, cats in info['categorias'].items():
+            linhas = list(csv.DictReader((of.FONTES / 'pcpartpicker' / f'{tipo}.csv').open(encoding='utf-8')))
+            self.assertEqual({l['categoria'].split('/', 1)[1] for l in linhas}, set(cats))
+        self.assertEqual(set(info['categorias']), {'cpu', 'vga', 'ram', 'ssd', 'hdd', 'psu', 'monitor'})
+        self.assertTrue(all(m['valor'] >= 0 for m in json.loads(of.ROTULOS.read_text(encoding='utf-8'))))
+
 
 if __name__ == '__main__':
     unittest.main()

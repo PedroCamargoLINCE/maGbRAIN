@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-10 (aba Monte seu PC)
+- Última atualização: 2026-12-10 (PCPartPicker de todas as peças, comparação Brasil e EUA; aba Monte seu PC)
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -23,6 +23,7 @@
 
 - Monte seu PC (10/12/2026, em revisão): `app/montar.html`, com entrada "Monte seu PC" no menu e atalho na visão geral. Quatro PCs prontos (estudo, Full HD, 2K, topo de linha), troca de peça numa janela com busca e filtros, conferência de encaixe (soquete, DDR4/DDR5, vídeo integrado, fonte, cooler da caixa) com troca automática e "desfazer", link que reabre o mesmo PC e a estimativa do custo das mesmas peças desde 2025 pelo Pangoly. Aberta no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros no console e sem rolagem horizontal; testados os quatro PCs prontos, a troca de processador AM4 para AM5 (placa-mãe e memória trocadas junto), a troca para RTX 5090 (fonte trocada junto), "começar do zero" e o link. Cada peça tem "Comprar fora ou já tem?": China, EUA com entrega, EUA na mala (cota de US$ 1.000), EUA na mala sem imposto e "já tenho", com a conta do imposto pelas regras de `dados/internacional/regras.json`; memórias da China entram na lista com imposto. As outras cinco páginas continuam sem rolagem horizontal em 390 px com a entrada nova no menu. `python -m unittest discover -s tests` passa (63 testes).
 - Depois do merge da reorganização (PR 78), as páginas de placa de vídeo, processador e SSD apareceram vazias para Pedro. A `main` montada com `scripts/build_site.py` mostra as três com o histórico do Pangoly; com o `painel.js` anterior no lugar do novo (o que o navegador faz quando ainda tem o arquivo antigo guardado), a página fica em branco. Correção: `painel.css` e `painel.js` passam a ser chamados com `?v=2026-12-10b` (`2026-12-10c` desde o Monte seu PC, que mudou o `painel.js`).
+- PCPartPicker para todas as peças (10/12/2026): Pedro salvou as 6 páginas de tendência (memória, processador, placa de vídeo, armazenamento, fonte, monitor). 113 gráficos lidos, 110 categorias com preço (3 gráficos de monitor e fonte sem nenhum preço no período), de jun/2025 a 10/12/2026. Série diária em `brutos/pcpartpicker_diario.csv.gz`, médias semanais em `app/dados/fontes/pcpartpicker/<tipo>.csv`. O topo do eixo foi lido da própria imagem e bateu com os 13 topos digitados antes para memória (diferença zero em 7.007 dias-kit). Seção "Brasil e Estados Unidos" em `peca.html` (placa de vídeo, processador, SSD, HD, fonte e monitor), aberta no Chromium em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal. `python -m unittest discover -s tests` passa (63 testes).
 
 ## O que ainda não foi verificado
 - A página publicada depois da reorganização (só muda com o merge) e leitores de tela.
