@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-10 (site reorganizado: visão geral, uma página por peça, fontes e método)
+- Última atualização: 2026-12-10 (aba Monte seu PC)
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -21,7 +21,8 @@
 
 - Reorganização do site (10/12/2026, em revisão): `index.html` virou a visão geral das 10 peças; a memória foi para `ram.html`; `peca.html` junta o histórico desde 2022 e a leitura diária de cada uma das outras 9 peças; `fontes.html` reúne as fontes e o método. `componente.html` e `historico.html` redirecionam. As seis páginas e os dois redirecionamentos foram abertos no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal; testados a troca de referência (3 meses, 1 ano, antes da alta), a seleção de peças e categorias nos gráficos, a ordem da tabela, o detalhe de chip e de produto, a busca e os links com âncora de `fontes.html`. `python -m unittest discover -s tests` passa (60 testes; nenhum dado nem coletor mudou).
 
-- Depois do merge da reorganização (PR 78), as páginas de placa de vídeo, processador e SSD apareceram vazias para Pedro. A `main` montada com `scripts/build_site.py` mostra as três com o histórico do Pangoly; com o `painel.js` anterior no lugar do novo (o que o navegador faz quando ainda tem o arquivo antigo guardado), a página fica em branco. Correção: `painel.css` e `painel.js` passam a ser chamados com `?v=2026-12-10b`.
+- Monte seu PC (10/12/2026, em revisão): `app/montar.html`, com entrada "Monte seu PC" no menu e atalho na visão geral. Quatro PCs prontos (estudo, Full HD, 2K, topo de linha), troca de peça numa janela com busca e filtros, conferência de encaixe (soquete, DDR4/DDR5, vídeo integrado, fonte, cooler da caixa) com troca automática e "desfazer", link que reabre o mesmo PC e a estimativa do custo das mesmas peças desde 2025 pelo Pangoly. Aberta no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros no console e sem rolagem horizontal; testados os quatro PCs prontos, a troca de processador AM4 para AM5 (placa-mãe e memória trocadas junto), a troca para RTX 5090 (fonte trocada junto), "começar do zero" e o link. Cada peça tem "Comprar fora ou já tem?": China, EUA com entrega, EUA na mala (cota de US$ 1.000), EUA na mala sem imposto e "já tenho", com a conta do imposto pelas regras de `dados/internacional/regras.json`; memórias da China entram na lista com imposto. As outras cinco páginas continuam sem rolagem horizontal em 390 px com a entrada nova no menu. `python -m unittest discover -s tests` passa (63 testes).
+- Depois do merge da reorganização (PR 78), as páginas de placa de vídeo, processador e SSD apareceram vazias para Pedro. A `main` montada com `scripts/build_site.py` mostra as três com o histórico do Pangoly; com o `painel.js` anterior no lugar do novo (o que o navegador faz quando ainda tem o arquivo antigo guardado), a página fica em branco. Correção: `painel.css` e `painel.js` passam a ser chamados com `?v=2026-12-10b` (`2026-12-10c` desde o Monte seu PC, que mudou o `painel.js`).
 
 ## O que ainda não foi verificado
 - A página publicada depois da reorganização (só muda com o merge) e leitores de tela.
