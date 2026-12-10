@@ -209,7 +209,7 @@ def salvar_dia(comp, produtos, data):
 
 # ---------------------------------------------------------------- histórico (Arquivo da Internet)
 CAMPOS_ARQUIVO = ['data', 'loja', 'url', 'titulo', 'grupo', 'tipo', 'gb', 'preco', 'disponivel', 'metodo', 'copia']
-FONTE_ARQUIVO = 'Arquivo da Internet (cópias de páginas da KaBuM, Pichau e Terabyte)'
+FONTE_ARQUIVO = 'Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)'
 
 
 def indice_mensal(comp, linhas):

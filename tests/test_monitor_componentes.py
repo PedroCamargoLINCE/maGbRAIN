@@ -110,3 +110,36 @@ class Indice(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CommonCrawl(unittest.TestCase):
+    def test_blocos_do_indice(self):
+        import io, commoncrawl as cc
+        idx = ('au,com,x)/ 1\tcdx-00000.gz\t0\t10\t1\n'
+               'br,com,kabum)/home 1\tcdx-00001.gz\t20\t10\t3\n'
+               'br,com,kabum)/produto/5 1\tcdx-00001.gz\t30\t10\t4\n'
+               'br,com,lojas)/ 1\tcdx-00001.gz\t50\t10\t6\n'
+               'br,com,zz)/ 1\tcdx-00001.gz\t70\t10\t8\n'
+               'com,x)/ 1\tcdx-00002.gz\t0\t10\t9\n')
+
+        class Resposta(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                pass
+        antes = cc.urllib.request.urlopen
+        cc.urllib.request.urlopen = lambda *a, **k: Resposta(idx.encode())
+        try:
+            blocos = cc._blocos('CC-MAIN-2026-47', ['br,com,kabum)/produto/', 'br,com,pichau)/'])
+        finally:
+            cc.urllib.request.urlopen = antes
+        self.assertEqual(sorted(b[1] for b in blocos), [20, 30, 50])
+
+    def test_reconhecer_produto_pelo_endereco(self):
+        import historico_cc as h
+        self.assertEqual(h.reconhecer('memoria ddr5 kingston fury beast 16gb 5600mhz')[0], 'ram')
+        self.assertEqual(h.reconhecer('placa de video msi rtx 3050 lp 6gb')[1]['grupo'], 'RTX 3050')
+        self.assertEqual(h.reconhecer('processador amd ryzen 5 7600x 6 core')[1]['grupo'], 'Ryzen 5 7600X')
+        self.assertEqual(h.reconhecer('ssd kingston nv3 2tb m2 2280 pcie nvme')[1]['grupo'], 'NVMe 2 TB')
+        self.assertIsNone(h.reconhecer('cadeira gamer'))
