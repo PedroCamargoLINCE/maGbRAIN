@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-10-monitor-precos-monte-seu-pc",
+  "date": "2026-12-10",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Aba Monte seu PC no monitor de preços: escolher as peças, ver o total de hoje, conferir o encaixe, simular peças compradas na China ou nos EUA (com imposto ou na mala) e ver quanto as mesmas peças custavam antes da alta.",
+  "types": [
+    "design",
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu a aba no chat do projeto em 10/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-10-monte-seu-pc.md"
+    },
+    {
+      "label": "Página",
+      "path": "projects/REP-0026-monitor-precos/app/montar.html"
+    }
+  ]
+}
