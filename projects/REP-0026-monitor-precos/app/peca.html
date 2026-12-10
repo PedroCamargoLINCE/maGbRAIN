@@ -74,6 +74,18 @@ barra(comp);
   <p class="nota">Preço médio nas lojas brasileiras, semana a semana, segundo o Pangoly. Clique numa linha da tabela para pôr ou tirar do gráfico (até cinco). Em "jul–ago/2025 = 100", 200 quer dizer o dobro do preço daquela época. A média também muda quando produtos entram ou saem da categoria, então leia como tendência. <a href="fontes.html#pangoly">Como essa série é feita</a></p>
 </section>
 
+<section id="eua" aria-labelledby="t-eua" hidden>
+  <h2 id="t-eua">Brasil e Estados Unidos</h2>
+  <p class="sub" id="eua-sub"></p>
+  <div class="painel">
+    <div id="g-eua"></div>
+    <details class="mais"><summary id="eua-sum">Categorias nos EUA</summary>
+      <div class="rolagem"><table id="tabela-eua" class="lista-m"></table></div>
+    </details>
+  </div>
+  <p class="nota">As duas linhas estão na mesma régua: preço de julho e agosto de 2025 = 100, mediana entre as categorias de cada fonte. A do Brasil vem do Pangoly (reais); a dos EUA, dos gráficos de preço médio do PCPartPicker (dólares, sem a Amazon), lidos das imagens. As categorias das duas fontes não são as mesmas, então compare a direção, não o nível. <a href="fontes.html#pcpartpicker">Como essa série é feita</a></p>
+</section>
+
 <section id="hoje" aria-labelledby="t-hoje" hidden>
   <h2 id="t-hoje">Hoje na loja</h2>
   <p class="sub" id="hist-sub"></p>
@@ -110,6 +122,7 @@ const PASTA = `dados/componentes/${comp}/`;
 const CORES = ['--s1', '--s2', '--s3', '--s4', '--s5'];
 const D = {sel: [], marca: '', limite: 25, aberto: null};   // leitura diária da KaBuM
 const H = {sel: [], medida: 'reais'};                        // histórico desde 2022 (Pangoly)
+const U = {};                                                // EUA (PCPartPicker)
 $('#titulo').textContent = peca.nome;
 if (cfg) {
   $('#t-mod').textContent = comp === 'ssd' ? 'Por tipo e capacidade' : `${cfg.grupo.charAt(0).toUpperCase() + cfg.grupo.slice(1)} por ${cfg.grupo}`;
@@ -117,11 +130,11 @@ if (cfg) {
   $('#como').textContent = cfg.como;
   $('#f-busca').placeholder = comp === 'gpu' ? 'Buscar: 5060, RX 9070…' : comp === 'cpu' ? 'Buscar: 5600, i5…' : 'Buscar: 1 TB, SATA…';
 }
-aoTrocarTema = () => { if (H.cats) { desenharResumo(); desenharHistorico(); desenharCategorias(); } if (D.pronto) { desenharLoja(); desenharTabela(); } };
+aoTrocarTema = () => { if (U.cats) desenharEUA(); if (H.cats) { desenharResumo(); desenharHistorico(); desenharCategorias(); } if (D.pronto) { desenharLoja(); desenharTabela(); } };
 addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(aoTrocarTema, 150); });
 
 async function carregar() {
-  const [info] = await Promise.all([pegar('dados/fontes/pangoly/categorias.json', 'json'), cfg ? carregarLoja() : null]);
+  const [info, infoUS] = await Promise.all([pegar('dados/fontes/pangoly/categorias.json', 'json'), pegar('dados/fontes/pcpartpicker/categorias.json', 'json'), cfg ? carregarLoja() : null]);
   if (info?.categorias?.[peca.pg]?.length) {
     H.info = info;
     H.cats = await pangolyTipo(peca.pg, info.ate);
@@ -139,11 +152,17 @@ async function carregar() {
     $('#ordem').onchange = desenharCategorias;
     desenharResumo(); desenharHistorico(); desenharCategorias();
   }
+  if (infoUS?.categorias?.[peca.pg]?.length) {
+    U.info = infoUS;
+    U.cats = await pangolyTipo(peca.pg, infoUS.ate, 'pcpartpicker');
+    U.idx = indiceTipo(U.cats);
+    if (U.idx) { $('#eua').hidden = false; desenharEUA(); }
+  }
   const partes = [];
   if (H.cats) partes.push(`Histórico até <b>${dataBR(parseData(H.info.ate))}</b>`);
   if (D.ultimoDia) partes.push(`preço de loja lido em <b>${dataBR(parseData(D.ultimoDia))}</b> · ${D.modelos.filter(o => o.atual).length} ${cfg.grupos} com preço`);
   $('#estado-coleta').innerHTML = partes.join(' · ');
-  $('#secoes').innerHTML = [H.cats && ['#resposta', 'Resumo'], H.cats && ['#desde', 'Desde 2022'], D.pronto && ['#hoje', 'Hoje na loja'], D.pronto && ['#t-mod', $('#t-mod').textContent]].filter(Boolean).map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('');
+  $('#secoes').innerHTML = [H.cats && ['#resposta', 'Resumo'], H.cats && ['#desde', 'Desde 2022'], U.idx && ['#eua', 'Brasil e EUA'], D.pronto && ['#hoje', 'Hoje na loja'], D.pronto && ['#t-mod', $('#t-mod').textContent]].filter(Boolean).map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('');
   if (!H.cats && !D.pronto) {
     $('#sem-dados').hidden = false;
     $('#sem-dados').innerHTML = `Não consegui ler os dados de ${esc(peca.nome.toLowerCase())}. Se abriu o arquivo direto do disco, rode <code>python -m http.server</code> dentro de <code>app/</code>.<br><a href="./">Voltar à visão geral</a>`;
@@ -216,6 +235,22 @@ function desenharCategorias() {
     tr.onclick = () => alternarCat(tr.dataset.id);
     tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternarCat(tr.dataset.id); } };
   }
+}
+
+// ------------------------------------------------------------------ Brasil e EUA
+function desenharEUA() {
+  const inicio = U.idx.pontos[0].x, n0 = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+  const US = v => 'US$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+  $('#eua-sub').textContent = `${peca.nome} no Brasil e nos EUA, semana a semana, de ${nomeMes(U.idx.pontos[0].semana)} a ${dataBR(parseData(U.info.ate))}.`;
+  const serie = (nome, c, idx, det) => ({nome, cor: cor(c), lacuna: 21, semPontos: true,
+    pontos: idx.pontos.filter(q => q.x >= inicio).map(q => ({x: q.x, y: q.y, rotuloX: 'semana de ' + dataBR(q.x), html: `mediana de ${q.n} categorias ${det}`}))});
+  const series = [H.idx && serie('Brasil', '--s1', H.idx, 'do Pangoly'), serie('EUA', '--s2', U.idx, 'do PCPartPicker')].filter(Boolean);
+  grafico($('#g-eua'), series, {fmtY: n0, fmtEixo: n0, altura: 300, rotulosFim: true});
+  $('#eua-sum').textContent = `As ${U.cats.length} categorias nos EUA`;
+  $('#tabela-eua').innerHTML = `<tr><th>Categoria nos EUA</th><th class="num">Preço médio</th><th class="spark-c">18 meses</th><th class="num">em 3 meses</th><th class="num">em 12 meses</th><th class="num">vs jul–ago/2025</th></tr>` +
+    U.cats.map(o => `<tr><td><div class="prod-t">${esc(o.nome)}</div><div class="prod-m">${o.atual ? `semana de ${dataBR(o.u.x)}` : `sem preço depois de ${dataBR(o.u.x)}`}${o.paradoDesde ? ` · preço igual desde ${nomeMes(o.paradoDesde)}` : ''}</div></td>
+      <td class="num forte">${US(o.u.media)}</td><td class="spark-c">${spark(o.pontos.map(q => ({x: q.x, y: q.media})), cor('--tinta-2'))}</td>
+      <td class="num">${seta(o.v3)}</td><td class="num">${seta(o.v12)}</td><td class="num">${seta(o.vBase)}</td></tr>`).join('');
 }
 
 // ------------------------------------------------------------------ leitura diária da KaBuM

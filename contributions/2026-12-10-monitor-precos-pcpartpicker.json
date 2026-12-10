@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-10-monitor-precos-pcpartpicker",
+  "date": "2026-12-10",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Preço médio nos EUA, lido dos gráficos do PCPartPicker, para memória, processador, placa de vídeo, SSD, HD, fonte e monitor, comparado com o Brasil (Pangoly) em cada página de peça.",
+  "types": [
+    "research",
+    "code",
+    "test"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro (PedroCamargoLINCE) pediu o PCPartPicker de todas as peças e salvou as páginas na thread do projeto em 10/12/2026; perfil confirmado em 18/11/2026.",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-10-pcpartpicker-todas-as-pecas.md"
+    },
+    {
+      "label": "Dados semanais",
+      "path": "projects/REP-0026-monitor-precos/app/dados/fontes/pcpartpicker/categorias.json"
+    }
+  ]
+}

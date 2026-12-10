@@ -68,7 +68,7 @@
     <details id="zoom"><summary>Zoom, histórico de 12 meses</summary>
       <p>A página de cada produto do Zoom mostra o menor preço diário entre as lojas no último ano. O monitor guarda a mediana de cada mês de 19 memórias DDR4 do catálogo do Zoom (desktop e notebook; o catálogo não tem DDR5) e junta os meses num índice encadeado, preso ao nível do Arquivo da Internet em dezembro de 2025, o primeiro mês do Zoom.</p></details>
     <details id="pcpartpicker"><summary>PCPartPicker (EUA), lido das imagens</summary>
-      <p>O PCPartPicker mostra o preço médio diário de 13 kits de memória nos EUA nos últimos 18 meses, mas só como imagem e atrás de verificação anti-robô. Uma pessoa salva a página e o monitor lê a linha de média pixel a pixel (2 px por dia; erro de até ~1% da escala).</p></details>
+      <p>O PCPartPicker mostra o preço médio diário nos EUA, nos últimos 18 meses, de memória (13 kits), processador (20 famílias), placa de vídeo (23 chips), SSD e HD (17 faixas), fonte (13 faixas) e monitor (27 tipos), sem a Amazon. Os números só existem como imagem e as páginas ficam atrás de verificação anti-robô, então uma pessoa salva cada página com Ctrl+S ("Página da Web, completa") e o monitor lê a linha de média pixel a pixel (2 px por dia; erro de até ~1% da escala). O valor do topo do eixo também é lido da imagem, comparando o desenho do rótulo com os já conhecidos. Gráficos sem nenhum preço no período (3 dos 113) ficam de fora. Cada página de peça compara a mediana dessas categorias com a do Pangoly, na seção "Brasil e Estados Unidos".</p></details>
     <details id="importacao"><summary>China e EUA em reais</summary>
       <p>Os preços lá fora, o câmbio e a conta de imposto de cada época estão explicados na própria página <a href="internacional.html#fontes">Importar</a>.</p></details>
     <details id="falta"><summary>O que não temos</summary>
@@ -103,7 +103,7 @@ async function carregar() {
     ['TrendForce', 'Preço spot e de contrato do chip de memória, em dólar', ['Mercado mundial, na memória', 'ram.html#mundo'], ult(spot), true, 'trendforce'],
     ['Comex Stat', 'Quanto o Brasil pagou por pente, chip e placa-mãe importados, desde 2019', ['As fontes batem?', '#batem'], mesFonte('comex'), true, 'comex'],
     ['Zoom', 'Menor preço diário de 19 memórias DDR4 nos últimos 12 meses', ['As fontes batem?', '#batem'], mesFonte('zoom'), true, 'zoom'],
-    ['PCPartPicker', 'Preço médio de 13 kits de memória nos EUA, 18 meses', ['As fontes batem?', '#batem'], mesFonte('pcpartpicker'), false, 'pcpartpicker'],
+    ['PCPartPicker', 'Preço médio nos EUA, 18 meses: memória, processador, placa de vídeo, SSD, HD, fonte e monitor', ['"Brasil e Estados Unidos" de cada peça', 'peca.html?c=gpu#eua'], mesFonte('pcpartpicker'), false, 'pcpartpicker'],
     ['AliExpress, Newegg e Micro Center', 'Preço de memória na China e nos EUA, em dólar', ['Importar', 'internacional.html'], ult(intl), true, 'importacao'],
     ['Banco Central (PTAX)', 'Dólar de cada dia, para converter os preços de fora', ['Importar', 'internacional.html'], ult(cambio), true, 'importacao'],
   ];

@@ -230,7 +230,8 @@ const FAMILIA_CPU = {
 };
 const capac = s => s.replace(/(\d+)(gb|tb)/i, (_, n, u) => `${n} ${u.toUpperCase()}`);
 // Nome legível de cada categoria do Pangoly.
-function nomeCategoria(tipo, c) {
+const nomeCategoria = (tipo, c) => nomeCategoriaPg(tipo, c);
+function nomeCategoriaPg(tipo, c) {
   if (tipo === 'cpu') return FAMILIA_CPU[c] ? `${FAMILIA_CPU[c]} (${c.split('-')[0].toUpperCase()})` : c;
   if (tipo === 'vga') return c.replace(/^(rtx|rx)-/, (_, m) => m.toUpperCase() + ' ').replace(/-ti\b/, ' Ti').replace(/-xtx\b/, ' XTX').replace(/-xt\b/, ' XT').replace(/-super\b/, ' Super').replace(/-8gb\b/, ' 8 GB').replace(/-/g, ' ');
   if (tipo === 'ram') return capac(c).replace('-ddr', ' DDR');
@@ -241,6 +242,24 @@ function nomeCategoria(tipo, c) {
   if (tipo === 'monitor') { const [pol, res, ...pn] = c.split('-'); return `${pol}" ${res.toUpperCase().replace('P', 'p')} ${pn.join('-').toUpperCase()}`; }
   if (tipo === 'case') return c.replace('microatx', 'micro-ATX').replace('mini-itx', 'mini-ITX').replace('atx', 'ATX').replace(/-(mid|full|mini)-tower/, ' $1 tower').replace('-desktop', ' desktop').replace('-tower', ' tower');
   if (tipo === 'cpu-cooler') return c === 'air-cooler' ? 'Air cooler' : `Water cooler ${c.replace('mm-aio', ' mm')}`;
+  return c;
+}
+// Nome legível das categorias do PCPartPicker (ver categoria_pcpartpicker em coleta/outras_fontes.py).
+const GERACAO_CPU = {alderlake: '12ª geração', raptorlake: '13ª e 14ª geração', arrowlake: '200S', zen3: '5000', zen4: '7000', zen5: '9000'};
+const RESOLUCAO = {'1920x1080': '1080p', '2560x1440': '1440p', '3840x2160': '4K', '2560x1080': '2560×1080 ultrawide', '3440x1440': '3440×1440 ultrawide'};
+const capacGB = n => +n >= 1000 ? `${+n / 1000} TB` : `${n} GB`;
+function nomePcpp(tipo, c) {
+  const p = c.split('-');
+  if (tipo === 'cpu') {
+    const [ger, ...r] = p, soq = r.pop().toUpperCase(), linha = r.join(' ').replace('core ultra', 'Core Ultra').replace('core i', 'Core i').replace('ryzen', 'Ryzen');
+    return `${linha} ${GERACAO_CPU[ger] || ger} (${soq})`;
+  }
+  if (tipo === 'vga') return c.replace(/^geforce-/, '').replace(/^radeon-/, '').replace(/^(rtx|rx|arc)-/, (_, m) => (m === 'arc' ? 'Arc' : m.toUpperCase()) + ' ').replace(/^Arc a/, 'Arc A').replace(/-ti\b/, ' Ti').replace(/-xtx\b/, ' XTX').replace(/-xt\b/, ' XT').replace(/-super\b/, ' Super').replace(/-/g, ' ');
+  if (tipo === 'ram') return `${p[0].toUpperCase()}-${p[1]} ${p[2].replace(/(\d)x(\d+)/, (_, k, mb) => `${k}×${mb / 1024} GB`)}`;
+  if (tipo === 'ssd') return `${capacGB(p[1])} ${p[0] === 'nvme' ? 'NVMe M.2' : 'SATA 2,5"'}`;
+  if (tipo === 'hdd') return `${capacGB(p[0])} 3,5"`;
+  if (tipo === 'psu') return `${p[0]} a ${p[1]} W 80 Plus ${p[2].charAt(0).toUpperCase() + p[2].slice(1)}`;
+  if (tipo === 'monitor') return `${p[1] === '10000' ? `${p[0]}" ou mais` : `${p[0]} a ${p[1]}"`} ${RESOLUCAO[p[2]] || p[2]} ${p[3].replace('hz', ' Hz')} ${p[4].toUpperCase()}`;
   return c;
 }
 // Ordem por nome, mas capacidades em ordem de tamanho (500 GB antes de 1 TB).
@@ -261,8 +280,10 @@ function variacoes(pontos, campo = 'y') {
 }
 // Lê um tipo do Pangoly e devolve as categorias com série semanal e resumo.
 // Cada categoria: {id, nome, pontos:[{x, semana, media, minimo, maximo}], u, base, v3, v12, vBase, piso, atual, paradoDesde}.
-async function pangolyTipo(pg, ate) {
-  const linhas = await pegar(`dados/fontes/pangoly/${pg}.csv`) || [];
+// `fonte` = 'pcpartpicker' lê os gráficos do PCPartPicker (EUA, US$) no mesmo formato.
+async function pangolyTipo(pg, ate, fonte = 'pangoly') {
+  const linhas = await pegar(`dados/fontes/${fonte}/${pg}.csv`) || [];
+  const nomeCategoria = fonte === 'pcpartpicker' ? nomePcpp : nomeCategoriaPg;
   const por = {};
   for (const l of linhas) {
     const c = l.categoria.split('/')[1];

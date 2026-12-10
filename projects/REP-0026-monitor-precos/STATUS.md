@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-10 (site reorganizado: visão geral, uma página por peça, fontes e método)
+- Última atualização: 2026-12-10 (PCPartPicker de todas as peças, comparação Brasil e EUA)
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -20,6 +20,8 @@
 - Pangoly como série principal (10/12/2026): Pedro baixou o arquivo com todas as categorias (`pangoly-todos.json`, 160 categorias do menu, 135 com dados) de jul/2022 a 10/12/2026. Série diária em `brutos/pangoly_diario.csv.gz`; médias semanais em `app/dados/fontes/pangoly/<tipo>.csv`. Gráfico da RAM e resposta do topo usam o Pangoly (DDR4 R$ 83/GB e DDR5 R$ 196/GB na média de dezembro, mediana de 4 e 3 capacidades). Página nova `app/historico.html` ("Todas desde 2022") com as 10 categorias de peça. `index.html`, `historico.html` (todos os 10 tipos) e `componente.html` abertos no Chromium em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal. `python -m unittest discover -s tests` passa (60 testes).
 
 - Reorganização do site (10/12/2026, em revisão): `index.html` virou a visão geral das 10 peças; a memória foi para `ram.html`; `peca.html` junta o histórico desde 2022 e a leitura diária de cada uma das outras 9 peças; `fontes.html` reúne as fontes e o método. `componente.html` e `historico.html` redirecionam. As seis páginas e os dois redirecionamentos foram abertos no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal; testados a troca de referência (3 meses, 1 ano, antes da alta), a seleção de peças e categorias nos gráficos, a ordem da tabela, o detalhe de chip e de produto, a busca e os links com âncora de `fontes.html`. `python -m unittest discover -s tests` passa (60 testes; nenhum dado nem coletor mudou).
+
+- PCPartPicker para todas as peças (10/12/2026): Pedro salvou as 6 páginas de tendência (memória, processador, placa de vídeo, armazenamento, fonte, monitor). 113 gráficos lidos, 110 categorias com preço (3 gráficos de monitor e fonte sem nenhum preço no período), de jun/2025 a 10/12/2026. Série diária em `brutos/pcpartpicker_diario.csv.gz`, médias semanais em `app/dados/fontes/pcpartpicker/<tipo>.csv`. O topo do eixo foi lido da própria imagem e bateu com os 13 topos digitados antes para memória (diferença zero em 7.007 dias-kit). Seção "Brasil e Estados Unidos" em `peca.html` (placa de vídeo, processador, SSD, HD, fonte e monitor), aberta no Chromium em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal. `python -m unittest discover -s tests` passa (63 testes).
 
 ## O que ainda não foi verificado
 - A página publicada depois da reorganização (só muda com o merge) e leitores de tela.
