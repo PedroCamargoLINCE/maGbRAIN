@@ -45,6 +45,22 @@
   <p class="nota" id="br-nota"></p>
 </section>
 
+<section id="outras" aria-labelledby="t-outras">
+  <h2 id="t-outras">Outras fontes contam a mesma história?</h2>
+  <p class="sub">Cinco medidas independentes, cada uma com seus defeitos, postas na mesma régua: <b>média de julho e agosto de 2025 = 100</b>. Um valor de 400 quer dizer que o preço ficou 4 vezes o daquela época.</p>
+  <div class="painel">
+    <div class="controles">
+      <div class="pilulas" role="group" aria-label="Tipo de memória">
+        <button type="button" data-fonte-tipo="DDR4" aria-pressed="true">DDR4</button><button type="button" data-fonte-tipo="DDR5" aria-pressed="false">DDR5</button>
+      </div>
+      <label>Período <select id="of-periodo"><option value="24" selected>dois anos</option><option value="0">desde 2019</option><option value="12">último ano</option></select></label>
+    </div>
+    <div id="of-grafico"></div>
+    <div class="rolagem"><table id="of-tabela"></table></div>
+    <p class="nota">Passe o mouse para ver o valor original de cada fonte. A importação mede atacado e mistura capacidades e pentes de servidor, então serve para ver a direção, não o preço de prateleira.</p>
+  </div>
+</section>
+
 <section id="hoje" aria-labelledby="t-hoje">
   <h2 id="t-hoje">Quanto custa um pente hoje</h2>
   <p class="sub" id="hoje-sub"></p>
@@ -122,8 +138,16 @@
       <p>Pontos e percentuais citados por Canaltech, Hardware.com.br, Tom's Hardware, PC Gamer e outros, sempre com o link. Datas com "≈" são aproximadas no próprio texto da notícia.</p></details>
     <details><summary>Como o preço típico é calculado</summary>
       <p>Preço típico por GB = mediana do preço à vista dividido pela capacidade, entre as memórias de desktop daquele mês. Comparar por GB deixa pentes de 8, 16 e 32 GB na mesma régua.</p></details>
+    <details><summary>Pangoly, preço médio em reais desde julho de 2022</summary>
+      <p>O Pangoly acompanha o preço médio diário por capacidade (8, 16 e 32 GB DDR4; 16 e 32 GB DDR5) em lojas brasileiras. Os dados ficam atrás de verificação anti-robô, então uma pessoa baixa os arquivos pelo próprio navegador e o monitor lê. Baixado em 10/12/2026. O índice é a mediana entre as capacidades; o valor mostrado é o R$/GB mediano.</p></details>
+    <details><summary>Importação (Comex Stat, governo federal), todo mês</summary>
+      <p>Valor (US$ FOB) e quantidade de tudo o que o Brasil importa, por código NCM, desde 2019. Dividindo um pelo outro sai quanto o país pagou por pente de memória (NCM 8473.30.42), por chip de memória (8542.32.29) ou por placa-mãe (8473.30.41). O gráfico usa janelas de 3 meses, porque mês a mês a mistura de produtos muda muito.</p></details>
+    <details><summary>Zoom, histórico de 12 meses</summary>
+      <p>A página de cada produto do Zoom mostra o menor preço diário entre as lojas no último ano. O monitor guarda a mediana de cada mês de 19 memórias DDR4 do catálogo do Zoom (desktop e notebook; o catálogo não tem DDR5) e junta os meses num índice encadeado, preso ao nível do Arquivo da Internet em dezembro de 2025, o primeiro mês do Zoom.</p></details>
+    <details><summary>PCPartPicker (EUA), lido das imagens</summary>
+      <p>O PCPartPicker mostra o preço médio diário de 13 kits de memória nos EUA nos últimos 18 meses, mas só como imagem e atrás de verificação anti-robô. Uma pessoa salva a página e o monitor lê a linha de média pixel a pixel (2 px por dia; erro de até ~1% da escala). Salvo em 10/12/2026.</p></details>
     <details><summary>O que não temos</summary>
-      <p>Comparadores com histórico pronto (Zoom, Buscapé, PCPartPicker) bloqueiam leitura automática. Por isso o histórico depende das cópias do Arquivo da Internet.</p></details>
+      <p>Buscapé não foi testado. Pangoly e PCPartPicker só se atualizam quando alguém baixa os arquivos de novo (a cada poucos meses basta, porque cada arquivo traz o histórico inteiro).</p></details>
   </div>
 </section>
 
@@ -139,12 +163,12 @@ const COR = {DDR4: '--s1', DDR5: '--s2'};
 // ------------------------------------------------------------------ dados
 const D = {};
 async function carregar() {
-  [D.indice, D.precos, D.spot, D.contrato, D.produtos, D.contexto, D.atualizado, D.arquivo, D.indiceArq] = await Promise.all([
-    pegar('dados/indice.csv'), pegar('dados/precos.csv'), pegar('dados/spot.csv'), pegar('dados/contrato.csv'), pegar('dados/produtos.json', 'json'), pegar('dados/contexto.json', 'json'), pegar('dados/atualizado.json', 'json'), pegar('dados/arquivo.csv'), pegar('dados/indice_arquivo.csv')]);
+  [D.indice, D.precos, D.spot, D.contrato, D.produtos, D.contexto, D.atualizado, D.arquivo, D.indiceArq, D.fontes] = await Promise.all([
+    pegar('dados/indice.csv'), pegar('dados/precos.csv'), pegar('dados/spot.csv'), pegar('dados/contrato.csv'), pegar('dados/produtos.json', 'json'), pegar('dados/contexto.json', 'json'), pegar('dados/atualizado.json', 'json'), pegar('dados/arquivo.csv'), pegar('dados/indice_arquivo.csv'), pegar('dados/fontes/indice.csv')]);
   if (!D.spot && !D.precos) {
     $('main').insertAdjacentHTML('afterbegin', '<div class="vazio" style="margin-bottom:16px">Não consegui ler a pasta <code>dados/</code>. Se abriu o arquivo direto do disco, rode <code>python -m http.server</code> dentro de <code>app/</code> e abra http://localhost:8000.</div>');
   }
-  D.arquivo ||= []; D.indiceArq ||= [];
+  D.arquivo ||= []; D.indiceArq ||= []; D.fontes ||= [];
   juntarArquivo();
   D.indice ||= []; D.precos ||= []; D.spot ||= []; D.contrato ||= []; D.produtos ||= {}; D.contexto ||= {modelos: [], fatos: []};
   const coletas = [...new Set(D.indice.map(l => l.data))].sort();
@@ -169,6 +193,12 @@ function serieSpot(item) {
 let medida = 'por_gb', limiteProdutos = 30, tipoProduto = '';
 function ligarControles() {
   for (const id of ['#br-gb', '#br-periodo']) $(id).onchange = desenharBrasil;
+  for (const b of document.querySelectorAll('[data-fonte-tipo]')) b.onclick = () => {
+    fonteTipo = b.dataset.fonteTipo;
+    for (const o of document.querySelectorAll('[data-fonte-tipo]')) o.setAttribute('aria-pressed', String(o === b));
+    desenharFontes();
+  };
+  $('#of-periodo').onchange = desenharFontes;
   for (const b of document.querySelectorAll('[data-medida]')) b.onclick = () => {
     medida = b.dataset.medida;
     for (const o of document.querySelectorAll('[data-medida]')) o.setAttribute('aria-pressed', String(o === b));
@@ -183,7 +213,7 @@ function ligarControles() {
   $('#p-busca').oninput = () => { limiteProdutos = 30; desenharProdutos(); };
 }
 
-function desenharTudo() { desenharResumo(); desenharBrasil(); desenharFaixas(); desenharSpot(); desenharModelos(); desenharProdutos(); desenharFatos(); }
+function desenharTudo() { desenharResumo(); desenharBrasil(); desenharFontes(); desenharFaixas(); desenharSpot(); desenharModelos(); desenharProdutos(); desenharFatos(); }
 
 // ------------------------------------------------------------------ resposta
 // Série brasileira de R$/GB por tipo: um ponto por mês (Arquivo) + a última leitura de cada mês da coleta diária.
@@ -270,6 +300,34 @@ function desenharBrasil() {
     vazio: 'Sem pontos suficientes para esse filtro ainda.'
   });
   $('#br-legenda').innerHTML = tem ? '<span><i class="oco"></i>amostra pequena (3 ou 4 produtos)</span><span><i style="background:repeating-linear-gradient(90deg,var(--tinta-2) 0 2px,transparent 2px 6px)"></i>meses sem dados no meio</span><span><i class="marco"></i>notícia (passe o mouse ou toque)</span>' : '';
+}
+
+// ------------------------------------------------------------------ outras fontes
+let fonteTipo = 'DDR4';
+const OUTRAS = [
+  {fonte: 'pangoly', nome: 'Pangoly (média BR, desde 2022)', cor: '--tinta', fmt: v => BRL(v) + '/GB', det: n => `mediana de ${n} capacidades`},
+  {fonte: 'arquivo', nome: 'Lojas BR (Arquivo da Internet)', cor: '--s1', fmt: v => BRL(v) + '/GB', det: n => `${n} produtos`},
+  {fonte: 'zoom', nome: 'Zoom (menor preço, BR)', cor: '--s3', so: 'DDR4', det: n => `${n} produtos com preço nos dois meses`},
+  {fonte: 'pcpartpicker', nome: 'PCPartPicker (EUA)', cor: '--s2', det: n => `mediana de ${n} kits`},
+  {fonte: 'comex', serie: '84733042', nome: 'Importação BR: US$ por pente', cor: '--neutro', tracejado: true, fmt: v => 'US$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + ' por unidade', det: () => 'janela de 3 meses'},
+];
+function desenharFontes() {
+  const periodo = +$('#of-periodo').value, corte = periodo ? new Date(Date.now() - periodo * 30.44 * 864e5) : null;
+  const series = OUTRAS.filter(f => !f.so || f.so === fonteTipo).map(f => {
+    const linhas = D.fontes.filter(l => l.fonte === f.fonte && l.serie === (f.serie || fonteTipo));
+    return {...f, cor: cor(f.cor), lacuna: 50, linhas, pontos: linhas.map(l => ({
+      x: parseData(l.mes + '-15'), y: +l.indice, rotuloX: nomeMes(l.mes),
+      html: (l.valor !== '' && f.fmt ? esc(f.fmt(+l.valor)) + ' · ' : '') + esc(f.det(l.n))})).filter(p => !corte || p.x >= corte)};
+  }).filter(s => s.pontos.length);
+  grafico($('#of-grafico'), series, {fmtY: v => v.toLocaleString('pt-BR', {maximumFractionDigits: 0}), altura: 320, vazio: 'Sem dados das outras fontes ainda.'});
+  // Tabela: último mês de cada fonte e quanto mudou em 3 e 12 meses.
+  const linha = s => {
+    const l = s.linhas, u = l.at(-1); if (!u) return '';
+    const ha = k => l.find(x => x.mes === mesesAntes(u.mes, k));
+    const v = k => { const a = ha(k); return a ? seta((+u.indice / +a.indice - 1) * 100) : '<span class="neutro">—</span>'; };
+    return `<tr><td><span style="color:${s.cor}">■</span> ${esc(s.nome)}</td><td>${esc(nomeMes(u.mes))}</td><td><b>${(+u.indice).toLocaleString('pt-BR', {maximumFractionDigits: 0})}</b></td><td>${v(3)}</td><td>${v(12)}</td></tr>`;
+  };
+  $('#of-tabela').innerHTML = series.length ? `<thead><tr><th>Fonte</th><th>Último mês</th><th>Índice</th><th>em 3 meses</th><th>em 12 meses</th></tr></thead><tbody>${series.map(linha).join('')}</tbody>` : '';
 }
 
 // ------------------------------------------------------------------ hoje: um pente por capacidade

@@ -1,0 +1,41 @@
+name: Monitor de preços (Comex Stat e Zoom)
+# REP-0026: todo mês, importações de memória do Comex Stat e histórico de 12 meses do Zoom; depois
+# recalcula o índice comparável (dados/fontes/indice.csv). O Comex publica o mês anterior no começo
+# do mês; o Zoom só guarda 12 meses, então rodar todo mês faz a série crescer sem buraco.
+on:
+  schedule:
+    - cron: '0 11 12 * *'   # dia 12, 8h em Brasília
+  push:
+    branches: [main]
+    paths: [projects/REP-0026-monitor-precos/coleta/outras_fontes.py, .github/workflows/monitor-precos-fontes.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: monitor-precos-fontes
+  cancel-in-progress: false
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Coletar
+        # Uma fonte fora do ar não impede a outra nem o índice; o passo falha para aparecer no Actions.
+        run: python projects/REP-0026-monitor-precos/coleta/outras_fontes.py comex zoom indice
+      - name: Gravar os dados
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/REP-0026-monitor-precos/app/dados/fontes
+          if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
+          git commit -m "REP-0026: Comex Stat e Zoom de $(TZ=America/Sao_Paulo date +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_NAME}" = main ]; then gh workflow run pages.yml --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}

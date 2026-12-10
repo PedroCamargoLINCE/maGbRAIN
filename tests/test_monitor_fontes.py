@@ -1,0 +1,89 @@
+import csv, importlib.util, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / 'projects/REP-0026-monitor-precos/coleta/outras_fontes.py'
+if not SCRIPT.exists():  # caderno novo (scripts/new_group.py) não traz os projetos
+    raise unittest.SkipTest('só no caderno com o projeto REP-0026')
+spec = importlib.util.spec_from_file_location('outras_fontes', SCRIPT)
+of = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(of)
+
+
+class Comex(unittest.TestCase):
+    def test_linhas(self):
+        resp = {'data': {'list': [
+            {'coAno': '2026', 'coMes': '04', 'coNcm': '84733042', 'vlFob': '62126715', 'qtEstat': '311414'},
+            {'coAno': '2026', 'coMes': '05', 'coNcm': '84733042', 'vlFob': '10', 'qtEstat': '0'},
+            {'coAno': '2026', 'coMes': '05', 'coNcm': '99999999', 'vlFob': '10', 'qtEstat': '1'}]}}
+        l = of.linhas_comex(resp)
+        self.assertEqual(len(l), 1)
+        self.assertEqual(l[0]['mes'], '2026-04')
+        self.assertAlmostEqual(l[0]['usd_por_unidade'], 199.5, places=1)
+
+    def test_filtro_tem_ncm(self):
+        f = of.filtro_comex(['84733042'], 2019, 2026)
+        self.assertEqual(f['filterArray'][0]['item'], ['84733042'])
+        self.assertTrue(f['monthDetail'])
+
+
+class Zoom(unittest.TestCase):
+    def test_mensal(self):
+        dias = [{'date': '2026-01-01', 'price': 100}, {'date': '2026-01-02', 'price': 300},
+                {'date': '2026-01-03', 'price': 200}, {'date': '2026-02-01', 'price': 50}]
+        self.assertEqual(of.mensal_zoom('x', dias), {'2026-01': (200.0, 3), '2026-02': (50.0, 1)})
+
+    def test_encadear_ignora_parados_e_limita(self):
+        m = {'a': {'2026-01': 100, '2026-02': 200}, 'b': {'2026-01': 10, '2026-02': 10},
+             'c': {'2026-01': 1, '2026-02': 100}}  # c: erro de cadastro, limitado a 3x
+        out = of.encadear(m, '2026-01', 50)
+        self.assertEqual(out['2026-01'], (50, 3))
+        self.assertAlmostEqual(out['2026-02'][0], 50 * (2 * 1 * 3) ** (1 / 3), places=1)
+
+
+class Pangoly(unittest.TestCase):
+    def test_linhas(self):
+        d = {'avg': [[1657497600000.0, 242.67]], 'min': [[1657497600000.0, 200.0]], 'max': [[1657497600000.0, 300.0]]}
+        self.assertEqual(of.linhas_pangoly('8gb-ddr4', d),
+                         [{'categoria': '8gb-ddr4', 'data': '2022-07-11', 'media': 242.67, 'minimo': 200.0, 'maximo': 300.0}])
+
+
+class Indice(unittest.TestCase):
+    def test_base100(self):
+        self.assertEqual(of.base100({'2025-07': 10, '2025-08': 30, '2026-01': 80}),
+                         {'2025-07': 50.0, '2025-08': 150.0, '2026-01': 400.0})
+        self.assertEqual(of.base100({'2026-01': 5}), {})
+
+    def test_dados_do_repositorio(self):
+        linhas = list(csv.DictReader((of.FONTES / 'indice.csv').open(encoding='utf-8')))
+        fontes = {(l['fonte'], l['serie']) for l in linhas}
+        for f in [('pangoly', 'DDR5'), ('arquivo', 'DDR4'), ('comex', '84733042'), ('pcpartpicker', 'DDR5'), ('zoom', 'DDR4')]:
+            self.assertIn(f, fontes)
+        for l in linhas:
+            self.assertGreater(float(l['indice']), 0)
+
+
+class PCPartPicker(unittest.TestCase):
+    def test_le_linha_sintetica(self):
+        try:
+            from PIL import Image, ImageDraw
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest('Pillow/numpy não instalados')
+        im = Image.new('RGB', (1176, 484), (247, 247, 247))
+        d = ImageDraw.Draw(im)
+        for y in range(27, 428, 67):  # grade: 27 = topo, 429 ≈ zero
+            d.line([(55, y), (1149, y)], fill=(150, 150, 150))
+        d.line([(55, 427), (1149, 427)], fill=(150, 150, 150))
+        d.line([(80, 227), (1149, 227)], fill=(0, 0, 0), width=2)  # metade da escala
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'g.png'
+            im.save(p)
+            import datetime as dt
+            v = of.ler_grafico(p, 1200, dt.date(2026, 12, 10))
+        self.assertIn(dt.date(2026, 12, 10), v)
+        self.assertAlmostEqual(v[dt.date(2026, 12, 10)], 600, delta=10)
+
+
+if __name__ == '__main__':
+    unittest.main()

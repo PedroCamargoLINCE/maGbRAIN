@@ -1,0 +1,382 @@
+mes,fonte,serie,indice,n,valor,unidade
+2024-12,arquivo,DDR4,102.6,12,18.12,R$/GB
+2025-01,arquivo,DDR4,102.6,11,18.12,R$/GB
+2025-02,arquivo,DDR4,106.2,11,18.75,R$/GB
+2025-03,arquivo,DDR4,106.2,11,18.75,R$/GB
+2025-04,arquivo,DDR4,95.2,12,16.81,R$/GB
+2025-05,arquivo,DDR4,93.8,13,16.56,R$/GB
+2025-06,arquivo,DDR4,108.3,7,19.12,R$/GB
+2025-07,arquivo,DDR4,93.8,7,16.56,R$/GB
+2025-08,arquivo,DDR4,106.2,4,18.75,R$/GB
+2025-10,arquivo,DDR4,120.3,11,21.24,R$/GB
+2025-11,arquivo,DDR4,168.2,7,29.69,R$/GB
+2025-12,arquivo,DDR4,258.4,5,45.62,R$/GB
+2026-03,arquivo,DDR4,460.2,5,81.25,R$/GB
+2026-04,arquivo,DDR4,408.8,4,72.18,R$/GB
+2026-05,arquivo,DDR4,408.8,6,72.18,R$/GB
+2026-06,arquivo,DDR4,331.0,7,58.43,R$/GB
+2026-07,arquivo,DDR4,350.4,8,61.86,R$/GB
+2026-08,arquivo,DDR4,354.0,7,62.5,R$/GB
+2026-10,arquivo,DDR4,389.2,12,68.71,R$/GB
+2025-02,arquivo,DDR5,109.0,5,34.75,R$/GB
+2025-03,arquivo,DDR5,88.2,11,28.12,R$/GB
+2025-04,arquivo,DDR5,98.0,11,31.25,R$/GB
+2025-05,arquivo,DDR5,77.5,9,24.69,R$/GB
+2025-06,arquivo,DDR5,78.4,8,24.98,R$/GB
+2025-07,arquivo,DDR5,86.3,5,27.5,R$/GB
+2025-08,arquivo,DDR5,113.7,5,36.25,R$/GB
+2025-09,arquivo,DDR5,115.7,5,36.87,R$/GB
+2025-10,arquivo,DDR5,90.0,3,28.69,R$/GB
+2025-11,arquivo,DDR5,106.4,6,33.92,R$/GB
+2026-02,arquivo,DDR5,286.8,6,91.41,R$/GB
+2026-04,arquivo,DDR5,357.8,4,114.06,R$/GB
+2026-05,arquivo,DDR5,387.3,6,123.44,R$/GB
+2026-06,arquivo,DDR5,358.8,5,114.37,R$/GB
+2026-07,arquivo,DDR5,323.5,5,103.12,R$/GB
+2026-08,arquivo,DDR5,414.1,4,132.0,R$/GB
+2026-10,arquivo,DDR5,490.2,12,156.25,R$/GB
+2019-03,comex,84733042,144.5,3,43.2,US$/unidade (3 meses)
+2019-04,comex,84733042,168.7,3,50.43,US$/unidade (3 meses)
+2019-05,comex,84733042,164.9,3,49.31,US$/unidade (3 meses)
+2019-06,comex,84733042,179.7,3,53.71,US$/unidade (3 meses)
+2019-07,comex,84733042,182.1,3,54.44,US$/unidade (3 meses)
+2019-08,comex,84733042,172.0,3,51.41,US$/unidade (3 meses)
+2019-09,comex,84733042,159.8,3,47.78,US$/unidade (3 meses)
+2019-10,comex,84733042,138.4,3,41.37,US$/unidade (3 meses)
+2019-11,comex,84733042,130.2,3,38.93,US$/unidade (3 meses)
+2019-12,comex,84733042,122.9,3,36.74,US$/unidade (3 meses)
+2020-01,comex,84733042,125.4,3,37.5,US$/unidade (3 meses)
+2020-02,comex,84733042,140.5,3,41.99,US$/unidade (3 meses)
+2020-03,comex,84733042,167.6,3,50.1,US$/unidade (3 meses)
+2020-04,comex,84733042,186.9,3,55.86,US$/unidade (3 meses)
+2020-05,comex,84733042,201.8,3,60.34,US$/unidade (3 meses)
+2020-06,comex,84733042,176.0,3,52.63,US$/unidade (3 meses)
+2020-07,comex,84733042,158.2,3,47.29,US$/unidade (3 meses)
+2020-08,comex,84733042,128.5,3,38.42,US$/unidade (3 meses)
+2020-09,comex,84733042,120.8,3,36.12,US$/unidade (3 meses)
+2020-10,comex,84733042,123.0,3,36.78,US$/unidade (3 meses)
+2020-11,comex,84733042,131.7,3,39.37,US$/unidade (3 meses)
+2020-12,comex,84733042,138.7,3,41.46,US$/unidade (3 meses)
+2021-01,comex,84733042,132.0,3,39.45,US$/unidade (3 meses)
+2021-02,comex,84733042,154.9,3,46.32,US$/unidade (3 meses)
+2021-03,comex,84733042,180.8,3,54.06,US$/unidade (3 meses)
+2021-04,comex,84733042,195.7,3,58.5,US$/unidade (3 meses)
+2021-05,comex,84733042,191.9,3,57.36,US$/unidade (3 meses)
+2021-06,comex,84733042,190.8,3,57.03,US$/unidade (3 meses)
+2021-07,comex,84733042,199.0,3,59.49,US$/unidade (3 meses)
+2021-08,comex,84733042,189.1,3,56.52,US$/unidade (3 meses)
+2021-09,comex,84733042,174.3,3,52.1,US$/unidade (3 meses)
+2021-10,comex,84733042,165.5,3,49.49,US$/unidade (3 meses)
+2021-11,comex,84733042,181.5,3,54.27,US$/unidade (3 meses)
+2021-12,comex,84733042,189.6,3,56.69,US$/unidade (3 meses)
+2022-01,comex,84733042,203.7,3,60.91,US$/unidade (3 meses)
+2022-02,comex,84733042,218.5,3,65.33,US$/unidade (3 meses)
+2022-03,comex,84733042,273.2,3,81.66,US$/unidade (3 meses)
+2022-04,comex,84733042,285.8,3,85.43,US$/unidade (3 meses)
+2022-05,comex,84733042,225.6,3,67.45,US$/unidade (3 meses)
+2022-06,comex,84733042,174.3,3,52.12,US$/unidade (3 meses)
+2022-07,comex,84733042,174.1,3,52.06,US$/unidade (3 meses)
+2022-08,comex,84733042,149.1,3,44.57,US$/unidade (3 meses)
+2022-09,comex,84733042,164.3,3,49.12,US$/unidade (3 meses)
+2022-10,comex,84733042,167.5,3,50.07,US$/unidade (3 meses)
+2022-11,comex,84733042,168.1,3,50.24,US$/unidade (3 meses)
+2022-12,comex,84733042,148.1,3,44.27,US$/unidade (3 meses)
+2023-01,comex,84733042,123.1,3,36.8,US$/unidade (3 meses)
+2023-02,comex,84733042,112.0,3,33.48,US$/unidade (3 meses)
+2023-03,comex,84733042,108.3,3,32.39,US$/unidade (3 meses)
+2023-04,comex,84733042,96.7,3,28.91,US$/unidade (3 meses)
+2023-05,comex,84733042,98.8,3,29.54,US$/unidade (3 meses)
+2023-06,comex,84733042,87.7,3,26.21,US$/unidade (3 meses)
+2023-07,comex,84733042,86.0,3,25.7,US$/unidade (3 meses)
+2023-08,comex,84733042,88.2,3,26.36,US$/unidade (3 meses)
+2023-09,comex,84733042,122.0,3,36.47,US$/unidade (3 meses)
+2023-10,comex,84733042,120.1,3,35.91,US$/unidade (3 meses)
+2023-11,comex,84733042,122.6,3,36.66,US$/unidade (3 meses)
+2023-12,comex,84733042,97.4,3,29.13,US$/unidade (3 meses)
+2024-01,comex,84733042,114.5,3,34.24,US$/unidade (3 meses)
+2024-02,comex,84733042,113.2,3,33.85,US$/unidade (3 meses)
+2024-03,comex,84733042,122.8,3,36.71,US$/unidade (3 meses)
+2024-04,comex,84733042,112.7,3,33.68,US$/unidade (3 meses)
+2024-05,comex,84733042,117.9,3,35.24,US$/unidade (3 meses)
+2024-06,comex,84733042,114.1,3,34.1,US$/unidade (3 meses)
+2024-07,comex,84733042,112.8,3,33.71,US$/unidade (3 meses)
+2024-08,comex,84733042,110.8,3,33.13,US$/unidade (3 meses)
+2024-09,comex,84733042,114.9,3,34.35,US$/unidade (3 meses)
+2024-10,comex,84733042,127.8,3,38.21,US$/unidade (3 meses)
+2024-11,comex,84733042,128.5,3,38.43,US$/unidade (3 meses)
+2024-12,comex,84733042,120.5,3,36.02,US$/unidade (3 meses)
+2025-01,comex,84733042,123.0,3,36.77,US$/unidade (3 meses)
+2025-02,comex,84733042,121.5,3,36.31,US$/unidade (3 meses)
+2025-03,comex,84733042,135.7,3,40.58,US$/unidade (3 meses)
+2025-04,comex,84733042,131.7,3,39.37,US$/unidade (3 meses)
+2025-05,comex,84733042,125.1,3,37.39,US$/unidade (3 meses)
+2025-06,comex,84733042,113.1,3,33.81,US$/unidade (3 meses)
+2025-07,comex,84733042,97.2,3,29.07,US$/unidade (3 meses)
+2025-08,comex,84733042,102.8,3,30.72,US$/unidade (3 meses)
+2025-09,comex,84733042,126.0,3,37.66,US$/unidade (3 meses)
+2025-10,comex,84733042,144.8,3,43.29,US$/unidade (3 meses)
+2025-11,comex,84733042,159.0,3,47.54,US$/unidade (3 meses)
+2025-12,comex,84733042,173.2,3,51.79,US$/unidade (3 meses)
+2026-01,comex,84733042,198.0,3,59.18,US$/unidade (3 meses)
+2026-02,comex,84733042,275.4,3,82.32,US$/unidade (3 meses)
+2026-03,comex,84733042,346.9,3,103.71,US$/unidade (3 meses)
+2026-04,comex,84733042,487.1,3,145.62,US$/unidade (3 meses)
+2026-05,comex,84733042,638.5,3,190.87,US$/unidade (3 meses)
+2026-06,comex,84733042,608.3,3,181.86,US$/unidade (3 meses)
+2026-07,comex,84733042,553.3,3,165.4,US$/unidade (3 meses)
+2026-08,comex,84733042,477.9,3,142.88,US$/unidade (3 meses)
+2026-09,comex,84733042,427.1,3,127.67,US$/unidade (3 meses)
+2026-10,comex,84733042,345.1,3,103.16,US$/unidade (3 meses)
+2026-11,comex,84733042,410.3,3,122.67,US$/unidade (3 meses)
+2019-03,comex,85423229,141.3,3,7.51,US$/unidade (3 meses)
+2019-04,comex,85423229,144.1,3,7.66,US$/unidade (3 meses)
+2019-05,comex,85423229,147.9,3,7.86,US$/unidade (3 meses)
+2019-06,comex,85423229,141.9,3,7.54,US$/unidade (3 meses)
+2019-07,comex,85423229,129.3,3,6.87,US$/unidade (3 meses)
+2019-08,comex,85423229,114.0,3,6.06,US$/unidade (3 meses)
+2019-09,comex,85423229,109.1,3,5.8,US$/unidade (3 meses)
+2019-10,comex,85423229,110.6,3,5.88,US$/unidade (3 meses)
+2019-11,comex,85423229,114.4,3,6.08,US$/unidade (3 meses)
+2019-12,comex,85423229,115.0,3,6.11,US$/unidade (3 meses)
+2020-01,comex,85423229,107.8,3,5.73,US$/unidade (3 meses)
+2020-02,comex,85423229,98.2,3,5.22,US$/unidade (3 meses)
+2020-03,comex,85423229,90.1,3,4.79,US$/unidade (3 meses)
+2020-04,comex,85423229,79.8,3,4.24,US$/unidade (3 meses)
+2020-05,comex,85423229,104.6,3,5.56,US$/unidade (3 meses)
+2020-06,comex,85423229,122.9,3,6.53,US$/unidade (3 meses)
+2020-07,comex,85423229,139.8,3,7.43,US$/unidade (3 meses)
+2020-08,comex,85423229,126.8,3,6.74,US$/unidade (3 meses)
+2020-09,comex,85423229,122.9,3,6.53,US$/unidade (3 meses)
+2020-10,comex,85423229,126.6,3,6.73,US$/unidade (3 meses)
+2020-11,comex,85423229,119.3,3,6.34,US$/unidade (3 meses)
+2020-12,comex,85423229,103.3,3,5.49,US$/unidade (3 meses)
+2021-01,comex,85423229,100.8,3,5.36,US$/unidade (3 meses)
+2021-02,comex,85423229,106.9,3,5.68,US$/unidade (3 meses)
+2021-03,comex,85423229,108.2,3,5.75,US$/unidade (3 meses)
+2021-04,comex,85423229,100.1,3,5.32,US$/unidade (3 meses)
+2021-05,comex,85423229,101.4,3,5.39,US$/unidade (3 meses)
+2021-06,comex,85423229,119.3,3,6.34,US$/unidade (3 meses)
+2021-07,comex,85423229,139.6,3,7.42,US$/unidade (3 meses)
+2021-08,comex,85423229,158.4,3,8.42,US$/unidade (3 meses)
+2021-09,comex,85423229,163.1,3,8.67,US$/unidade (3 meses)
+2021-10,comex,85423229,155.6,3,8.27,US$/unidade (3 meses)
+2021-11,comex,85423229,160.3,3,8.52,US$/unidade (3 meses)
+2021-12,comex,85423229,158.8,3,8.44,US$/unidade (3 meses)
+2022-01,comex,85423229,160.3,3,8.52,US$/unidade (3 meses)
+2022-02,comex,85423229,147.1,3,7.82,US$/unidade (3 meses)
+2022-03,comex,85423229,185.5,3,9.86,US$/unidade (3 meses)
+2022-04,comex,85423229,208.3,3,11.07,US$/unidade (3 meses)
+2022-05,comex,85423229,211.9,3,11.26,US$/unidade (3 meses)
+2022-06,comex,85423229,176.7,3,9.39,US$/unidade (3 meses)
+2022-07,comex,85423229,163.9,3,8.71,US$/unidade (3 meses)
+2022-08,comex,85423229,167.1,3,8.88,US$/unidade (3 meses)
+2022-09,comex,85423229,166.1,3,8.83,US$/unidade (3 meses)
+2022-10,comex,85423229,154.7,3,8.22,US$/unidade (3 meses)
+2022-11,comex,85423229,140.5,3,7.47,US$/unidade (3 meses)
+2022-12,comex,85423229,130.8,3,6.95,US$/unidade (3 meses)
+2023-01,comex,85423229,123.0,3,6.54,US$/unidade (3 meses)
+2023-02,comex,85423229,122.9,3,6.53,US$/unidade (3 meses)
+2023-03,comex,85423229,132.3,3,7.03,US$/unidade (3 meses)
+2023-04,comex,85423229,132.8,3,7.06,US$/unidade (3 meses)
+2023-05,comex,85423229,125.3,3,6.66,US$/unidade (3 meses)
+2023-06,comex,85423229,108.2,3,5.75,US$/unidade (3 meses)
+2023-07,comex,85423229,98.2,3,5.22,US$/unidade (3 meses)
+2023-08,comex,85423229,90.5,3,4.81,US$/unidade (3 meses)
+2023-09,comex,85423229,98.0,3,5.21,US$/unidade (3 meses)
+2023-10,comex,85423229,111.6,3,5.93,US$/unidade (3 meses)
+2023-11,comex,85423229,118.5,3,6.3,US$/unidade (3 meses)
+2023-12,comex,85423229,122.5,3,6.51,US$/unidade (3 meses)
+2024-01,comex,85423229,123.6,3,6.57,US$/unidade (3 meses)
+2024-02,comex,85423229,139.4,3,7.41,US$/unidade (3 meses)
+2024-03,comex,85423229,156.3,3,8.31,US$/unidade (3 meses)
+2024-04,comex,85423229,177.6,3,9.44,US$/unidade (3 meses)
+2024-05,comex,85423229,182.7,3,9.71,US$/unidade (3 meses)
+2024-06,comex,85423229,184.9,3,9.83,US$/unidade (3 meses)
+2024-07,comex,85423229,171.8,3,9.13,US$/unidade (3 meses)
+2024-08,comex,85423229,173.8,3,9.24,US$/unidade (3 meses)
+2024-09,comex,85423229,166.1,3,8.83,US$/unidade (3 meses)
+2024-10,comex,85423229,162.2,3,8.62,US$/unidade (3 meses)
+2024-11,comex,85423229,108.7,3,5.78,US$/unidade (3 meses)
+2024-12,comex,85423229,98.6,3,5.24,US$/unidade (3 meses)
+2025-01,comex,85423229,101.8,3,5.41,US$/unidade (3 meses)
+2025-02,comex,85423229,132.1,3,7.02,US$/unidade (3 meses)
+2025-03,comex,85423229,135.5,3,7.2,US$/unidade (3 meses)
+2025-04,comex,85423229,143.7,3,7.64,US$/unidade (3 meses)
+2025-05,comex,85423229,109.5,3,5.82,US$/unidade (3 meses)
+2025-06,comex,85423229,95.6,3,5.08,US$/unidade (3 meses)
+2025-07,comex,85423229,89.0,3,4.73,US$/unidade (3 meses)
+2025-08,comex,85423229,111.0,3,5.9,US$/unidade (3 meses)
+2025-09,comex,85423229,139.2,3,7.4,US$/unidade (3 meses)
+2025-10,comex,85423229,164.6,3,8.75,US$/unidade (3 meses)
+2025-11,comex,85423229,198.7,3,10.56,US$/unidade (3 meses)
+2025-12,comex,85423229,209.6,3,11.14,US$/unidade (3 meses)
+2026-01,comex,85423229,191.5,3,10.18,US$/unidade (3 meses)
+2026-02,comex,85423229,218.6,3,11.62,US$/unidade (3 meses)
+2026-03,comex,85423229,270.0,3,14.35,US$/unidade (3 meses)
+2026-04,comex,85423229,405.6,3,21.56,US$/unidade (3 meses)
+2026-05,comex,85423229,455.5,3,24.21,US$/unidade (3 meses)
+2026-06,comex,85423229,502.7,3,26.72,US$/unidade (3 meses)
+2026-07,comex,85423229,535.1,3,28.44,US$/unidade (3 meses)
+2026-08,comex,85423229,679.4,3,36.11,US$/unidade (3 meses)
+2026-09,comex,85423229,742.4,3,39.46,US$/unidade (3 meses)
+2026-10,comex,85423229,763.1,3,40.56,US$/unidade (3 meses)
+2026-11,comex,85423229,687.5,3,36.54,US$/unidade (3 meses)
+2022-07,pangoly,DDR4,152.0,3,34.97,R$/GB
+2022-08,pangoly,DDR4,152.5,3,36.37,R$/GB
+2022-09,pangoly,DDR4,152.4,3,35.45,R$/GB
+2022-10,pangoly,DDR4,151.6,3,33.26,R$/GB
+2022-11,pangoly,DDR4,147.1,3,32.14,R$/GB
+2022-12,pangoly,DDR4,151.9,3,32.51,R$/GB
+2023-01,pangoly,DDR4,152.6,3,34.13,R$/GB
+2023-02,pangoly,DDR4,142.5,3,33.15,R$/GB
+2023-03,pangoly,DDR4,138.4,3,29.6,R$/GB
+2023-04,pangoly,DDR4,128.6,3,27.54,R$/GB
+2023-05,pangoly,DDR4,115.0,3,26.54,R$/GB
+2023-06,pangoly,DDR4,113.9,3,25.73,R$/GB
+2023-07,pangoly,DDR4,107.0,3,23.7,R$/GB
+2023-08,pangoly,DDR4,108.1,3,23.49,R$/GB
+2023-09,pangoly,DDR4,105.6,3,22.38,R$/GB
+2023-10,pangoly,DDR4,100.6,3,21.32,R$/GB
+2023-11,pangoly,DDR4,93.9,3,20.65,R$/GB
+2023-12,pangoly,DDR4,96.1,3,20.37,R$/GB
+2024-01,pangoly,DDR4,92.2,3,20.49,R$/GB
+2024-02,pangoly,DDR4,95.7,3,20.66,R$/GB
+2024-03,pangoly,DDR4,98.3,3,20.84,R$/GB
+2024-04,pangoly,DDR4,99.8,3,22.37,R$/GB
+2024-05,pangoly,DDR4,96.5,3,22.47,R$/GB
+2024-06,pangoly,DDR4,99.3,3,22.46,R$/GB
+2024-07,pangoly,DDR4,102.5,3,22.51,R$/GB
+2024-08,pangoly,DDR4,103.3,3,22.09,R$/GB
+2024-09,pangoly,DDR4,103.7,3,21.79,R$/GB
+2024-10,pangoly,DDR4,100.7,3,21.65,R$/GB
+2024-11,pangoly,DDR4,101.0,3,22.33,R$/GB
+2024-12,pangoly,DDR4,101.3,3,22.17,R$/GB
+2025-01,pangoly,DDR4,101.5,3,22.76,R$/GB
+2025-02,pangoly,DDR4,106.6,3,22.6,R$/GB
+2025-03,pangoly,DDR4,95.5,3,21.27,R$/GB
+2025-04,pangoly,DDR4,90.7,3,19.5,R$/GB
+2025-05,pangoly,DDR4,87.0,3,18.23,R$/GB
+2025-06,pangoly,DDR4,89.0,3,18.82,R$/GB
+2025-07,pangoly,DDR4,96.7,3,19.77,R$/GB
+2025-08,pangoly,DDR4,103.3,3,23.64,R$/GB
+2025-09,pangoly,DDR4,116.8,3,28.74,R$/GB
+2025-10,pangoly,DDR4,120.6,3,27.72,R$/GB
+2025-11,pangoly,DDR4,160.4,3,32.5,R$/GB
+2025-12,pangoly,DDR4,180.6,3,40.54,R$/GB
+2026-01,pangoly,DDR4,244.2,3,54.48,R$/GB
+2026-02,pangoly,DDR4,259.3,3,63.8,R$/GB
+2026-03,pangoly,DDR4,370.5,3,79.56,R$/GB
+2026-04,pangoly,DDR4,349.7,3,74.12,R$/GB
+2026-05,pangoly,DDR4,337.7,3,73.03,R$/GB
+2026-06,pangoly,DDR4,307.3,3,64.61,R$/GB
+2026-07,pangoly,DDR4,304.9,3,64.95,R$/GB
+2026-08,pangoly,DDR4,324.7,3,71.56,R$/GB
+2026-09,pangoly,DDR4,328.8,3,73.08,R$/GB
+2026-10,pangoly,DDR4,312.6,3,74.35,R$/GB
+2026-11,pangoly,DDR4,352.2,3,75.0,R$/GB
+2026-12,pangoly,DDR4,373.7,3,79.21,R$/GB
+2022-07,pangoly,DDR5,185.9,2,63.92,R$/GB
+2022-08,pangoly,DDR5,182.1,2,62.58,R$/GB
+2022-09,pangoly,DDR5,166.2,2,57.06,R$/GB
+2022-10,pangoly,DDR5,173.6,2,59.65,R$/GB
+2022-11,pangoly,DDR5,168.0,2,57.83,R$/GB
+2022-12,pangoly,DDR5,157.4,2,54.03,R$/GB
+2023-01,pangoly,DDR5,156.6,2,53.78,R$/GB
+2023-02,pangoly,DDR5,139.3,2,47.82,R$/GB
+2023-03,pangoly,DDR5,127.1,2,43.56,R$/GB
+2023-04,pangoly,DDR5,117.1,2,40.21,R$/GB
+2023-05,pangoly,DDR5,106.6,2,36.68,R$/GB
+2023-06,pangoly,DDR5,99.5,2,34.18,R$/GB
+2023-07,pangoly,DDR5,92.9,2,31.95,R$/GB
+2023-08,pangoly,DDR5,91.3,2,31.41,R$/GB
+2023-09,pangoly,DDR5,91.2,2,31.36,R$/GB
+2023-10,pangoly,DDR5,88.8,2,30.53,R$/GB
+2023-11,pangoly,DDR5,86.8,2,29.89,R$/GB
+2023-12,pangoly,DDR5,89.2,2,30.74,R$/GB
+2024-01,pangoly,DDR5,88.6,2,30.53,R$/GB
+2024-02,pangoly,DDR5,89.3,2,30.73,R$/GB
+2024-03,pangoly,DDR5,90.7,2,31.22,R$/GB
+2024-04,pangoly,DDR5,93.0,2,31.98,R$/GB
+2024-05,pangoly,DDR5,88.6,2,30.47,R$/GB
+2024-06,pangoly,DDR5,91.0,2,31.3,R$/GB
+2024-07,pangoly,DDR5,94.2,2,32.37,R$/GB
+2024-08,pangoly,DDR5,94.6,2,32.48,R$/GB
+2024-09,pangoly,DDR5,95.2,2,32.66,R$/GB
+2024-10,pangoly,DDR5,97.3,2,33.45,R$/GB
+2024-11,pangoly,DDR5,99.0,2,34.03,R$/GB
+2024-12,pangoly,DDR5,132.2,2,45.49,R$/GB
+2025-01,pangoly,DDR5,121.8,2,41.91,R$/GB
+2025-02,pangoly,DDR5,109.2,2,37.48,R$/GB
+2025-03,pangoly,DDR5,103.6,2,35.54,R$/GB
+2025-04,pangoly,DDR5,100.2,2,34.42,R$/GB
+2025-05,pangoly,DDR5,98.5,2,33.84,R$/GB
+2025-06,pangoly,DDR5,98.2,2,33.76,R$/GB
+2025-07,pangoly,DDR5,99.7,2,34.26,R$/GB
+2025-08,pangoly,DDR5,100.3,2,34.5,R$/GB
+2025-09,pangoly,DDR5,101.7,2,34.97,R$/GB
+2025-10,pangoly,DDR5,102.3,2,35.2,R$/GB
+2025-11,pangoly,DDR5,122.8,2,42.25,R$/GB
+2025-12,pangoly,DDR5,250.9,2,87.47,R$/GB
+2026-01,pangoly,DDR5,399.4,2,138.26,R$/GB
+2026-02,pangoly,DDR5,331.6,2,114.07,R$/GB
+2026-03,pangoly,DDR5,338.1,2,116.06,R$/GB
+2026-04,pangoly,DDR5,341.0,2,116.94,R$/GB
+2026-05,pangoly,DDR5,359.3,2,123.34,R$/GB
+2026-06,pangoly,DDR5,336.2,2,115.44,R$/GB
+2026-07,pangoly,DDR5,331.5,2,113.76,R$/GB
+2026-08,pangoly,DDR5,372.4,2,127.82,R$/GB
+2026-09,pangoly,DDR5,370.8,2,127.25,R$/GB
+2026-10,pangoly,DDR5,399.6,2,137.07,R$/GB
+2026-11,pangoly,DDR5,453.0,2,155.33,R$/GB
+2026-12,pangoly,DDR5,536.3,2,184.1,R$/GB
+2025-06,pcpartpicker,DDR4,85.6,7,,índice
+2025-07,pcpartpicker,DDR4,95.0,7,,índice
+2025-08,pcpartpicker,DDR4,105.0,7,,índice
+2025-09,pcpartpicker,DDR4,107.5,7,,índice
+2025-10,pcpartpicker,DDR4,119.1,7,,índice
+2025-11,pcpartpicker,DDR4,150.2,7,,índice
+2025-12,pcpartpicker,DDR4,185.8,7,,índice
+2026-01,pcpartpicker,DDR4,223.4,7,,índice
+2026-02,pcpartpicker,DDR4,247.1,7,,índice
+2026-03,pcpartpicker,DDR4,254.1,7,,índice
+2026-04,pcpartpicker,DDR4,257.4,7,,índice
+2026-05,pcpartpicker,DDR4,268.3,7,,índice
+2026-06,pcpartpicker,DDR4,276.3,7,,índice
+2026-07,pcpartpicker,DDR4,254.5,7,,índice
+2026-08,pcpartpicker,DDR4,251.2,7,,índice
+2026-09,pcpartpicker,DDR4,257.3,7,,índice
+2026-10,pcpartpicker,DDR4,257.3,7,,índice
+2026-11,pcpartpicker,DDR4,271.2,7,,índice
+2026-12,pcpartpicker,DDR4,267.3,7,,índice
+2025-06,pcpartpicker,DDR5,99.8,6,,índice
+2025-07,pcpartpicker,DDR5,99.5,6,,índice
+2025-08,pcpartpicker,DDR5,100.5,6,,índice
+2025-09,pcpartpicker,DDR5,106.5,6,,índice
+2025-10,pcpartpicker,DDR5,145.5,6,,índice
+2025-11,pcpartpicker,DDR5,247.3,6,,índice
+2025-12,pcpartpicker,DDR5,363.5,6,,índice
+2026-01,pcpartpicker,DDR5,409.9,6,,índice
+2026-02,pcpartpicker,DDR5,443.8,6,,índice
+2026-03,pcpartpicker,DDR5,450.1,6,,índice
+2026-04,pcpartpicker,DDR5,454.1,6,,índice
+2026-05,pcpartpicker,DDR5,468.2,6,,índice
+2026-06,pcpartpicker,DDR5,475.8,6,,índice
+2026-07,pcpartpicker,DDR5,479.8,6,,índice
+2026-08,pcpartpicker,DDR5,488.9,6,,índice
+2026-09,pcpartpicker,DDR5,525.2,6,,índice
+2026-10,pcpartpicker,DDR5,543.0,6,,índice
+2026-11,pcpartpicker,DDR5,566.3,6,,índice
+2026-12,pcpartpicker,DDR5,570.1,6,,índice
+2025-12,zoom,DDR4,258.4,16,,índice
+2026-01,zoom,DDR4,319.4,15,,índice
+2026-02,zoom,DDR4,495.2,15,,índice
+2026-03,zoom,DDR4,495.4,15,,índice
+2026-04,zoom,DDR4,559.3,15,,índice
+2026-05,zoom,DDR4,553.5,15,,índice
+2026-06,zoom,DDR4,540.1,15,,índice
+2026-07,zoom,DDR4,548.2,18,,índice
+2026-08,zoom,DDR4,553.3,18,,índice
+2026-09,zoom,DDR4,576.4,17,,índice
+2026-10,zoom,DDR4,575.4,17,,índice
+2026-11,zoom,DDR4,538.6,17,,índice
+2026-12,zoom,DDR4,554.3,19,,índice
