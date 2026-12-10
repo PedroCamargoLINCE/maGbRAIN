@@ -21,6 +21,8 @@
 
 - Reorganização do site (10/12/2026, em revisão): `index.html` virou a visão geral das 10 peças; a memória foi para `ram.html`; `peca.html` junta o histórico desde 2022 e a leitura diária de cada uma das outras 9 peças; `fontes.html` reúne as fontes e o método. `componente.html` e `historico.html` redirecionam. As seis páginas e os dois redirecionamentos foram abertos no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal; testados a troca de referência (3 meses, 1 ano, antes da alta), a seleção de peças e categorias nos gráficos, a ordem da tabela, o detalhe de chip e de produto, a busca e os links com âncora de `fontes.html`. `python -m unittest discover -s tests` passa (60 testes; nenhum dado nem coletor mudou).
 
+- Depois do merge da reorganização (PR 78), as páginas de placa de vídeo, processador e SSD apareceram vazias para Pedro. A `main` montada com `scripts/build_site.py` mostra as três com o histórico do Pangoly; com o `painel.js` anterior no lugar do novo (o que o navegador faz quando ainda tem o arquivo antigo guardado), a página fica em branco. Correção: `painel.css` e `painel.js` passam a ser chamados com `?v=2026-12-10b`.
+
 ## O que ainda não foi verificado
 - A página publicada depois da reorganização (só muda com o merge) e leitores de tela.
 - O número de cada peça na visão geral é a mediana entre as categorias do Pangoly, não um preço: a memória aparece como 3,2× em 12 meses ali e, na página dela, em R$/GB por tipo. As duas contas estão explicadas em `fontes.html`.
