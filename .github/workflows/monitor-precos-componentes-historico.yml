@@ -1,0 +1,57 @@
+name: Monitor de preços (histórico de placa de vídeo, processador e SSD)
+# REP-0026: preços de placa de vídeo, processador e SSD nos últimos dois anos a partir de cópias
+# arquivadas das páginas da KaBuM, Pichau e Terabyte. Retoma de onde parou; roda todo sábado e à mão.
+# Se o Arquivo da Internet recusar os servidores do GitHub, rode o mesmo comando num computador comum
+# (python projects/REP-0026-monitor-precos/coleta/componentes.py --historico) e envie app/dados/componentes/.
+on:
+  schedule:
+    - cron: '0 6 * * 6'   # sábado, 3h em Brasília
+  workflow_dispatch:
+    inputs:
+      so:
+        description: 'Componentes (gpu,cpu,ssd)'
+        required: false
+        default: 'gpu,cpu,ssd'
+      desde:
+        description: 'Primeiro mês (AAAA-MM); vazio = dois anos atrás'
+        required: false
+      max_produtos:
+        description: 'Páginas por loja'
+        required: false
+        default: '60'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: monitor-precos-componentes-historico-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar o histórico
+        env:
+          SO: ${{ inputs.so || 'gpu,cpu,ssd' }}
+          DESDE: ${{ inputs.desde }}
+          MAX_PRODUTOS: ${{ inputs.max_produtos || '60' }}
+        run: |
+          ARGS=(--historico --so "$SO" --max-produtos "$MAX_PRODUTOS" --minutos 320 --paralelo 3)
+          if [ -n "$DESDE" ]; then ARGS+=(--desde "$DESDE"); fi
+          python projects/REP-0026-monitor-precos/coleta/componentes.py "${ARGS[@]}"
+      - name: Gravar
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/REP-0026-monitor-precos/app/dados/componentes
+          if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
+          git commit -m "REP-0026: histórico de placa de vídeo, processador e SSD do Arquivo da Internet"
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run pages.yml --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
