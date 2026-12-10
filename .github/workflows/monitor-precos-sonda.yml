@@ -9,42 +9,40 @@ jobs:
   sonda:
     runs-on: ubuntu-latest
     steps:
-      - name: Common Crawl
-        timeout-minutes: 60
+      - uses: actions/checkout@v4
+      - name: Common Crawl (preços nas cópias)
+        timeout-minutes: 30
         shell: python
         run: |
-          import json, urllib.request, gzip, re, time
+          import json, urllib.request, gzip, re, time, sys
+          sys.path.insert(0, 'projects/REP-0026-monitor-precos/coleta')
+          from historico_arquivo import ler_preco, titulo_do_endereco
+          import componentes as c
           UA={'User-Agent':'magbrain-monitor-precos/1.0 (pesquisa de precos; github.com/PedroCamargoLINCE/maGbRAIN)'}
           def get(u, h=None, t=90):
               for i in range(6):
                   try:
                       return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **(h or {})}), timeout=t).read()
                   except Exception as e:
-                      if '404' in str(e): return b''
                       print('   retry', i, e, flush=True); time.sleep(15*(i+1))
-              return None
-          col=json.loads(get('https://index.commoncrawl.org/collinfo.json'))
-          ids=[c['id'] for c in col if c['id']>='CC-MAIN-2024-46']
-          print('crawls:', ids, flush=True)
-          REL=re.compile(r'placa-de-video|rtx-?\d|rx-?\d{3,4}|processador|ryzen|core-i\d|ssd|memoria', re.I)
-          amostra=[]
-          for cid in ids[::2]:
-              for pat in ['www.kabum.com.br/produto/*', 'www.pichau.com.br/*', 'www.terabyteshop.com.br/produto/*']:
-                  time.sleep(4)
-                  txt=get(f'https://index.commoncrawl.org/{cid}-index?url={pat}&output=json&filter=status:200&fl=url,timestamp,filename,offset,length')
-                  if txt is None: print(cid, pat, 'falhou', flush=True); continue
-                  linhas=[json.loads(l) for l in txt.decode().splitlines() if l.strip().startswith('{')]
-                  rel=[l for l in linhas if REL.search(l['url'])]
-                  por={k: sum(1 for l in rel if re.search(k, l['url'], re.I)) for k in ['placa-de-video','processador','ssd','memoria']}
-                  print(cid, pat, 'total', len(linhas), 'relevantes', len(rel), por, flush=True)
-                  amostra += rel[:2]
-          ok=0
-          for l in amostra[:12]:
-              off, ln = int(l['offset']), int(l['length'])
-              raw=get('https://data.commoncrawl.org/'+l['filename'], {'Range': f'bytes={off}-{off+ln-1}'})
-              if not raw: print('WARC falhou'); continue
-              html=gzip.decompress(raw).decode('utf-8','replace')
-              m=re.findall(r'"(?:price|lowPrice|priceWithDiscount)"\s*:\s*"?([\d.,]+)', html)[:3]; a=re.findall(r'"availability"\s*:\s*"([^"]+)"', html)[:1]
-              ok += bool(m)
-              print('WARC', l['timestamp'], l['url'][:80], m, a, flush=True)
-          print('com preco', ok)
+          for cid, pat in [('CC-MAIN-2026-39','www.terabyteshop.com.br/produto/*'), ('CC-MAIN-2025-47','www.kabum.com.br/produto/*'), ('CC-MAIN-2025-21','www.pichau.com.br/*')]:
+              txt=get(f'https://index.commoncrawl.org/{cid}-index?url={pat}&output=json&filter=status:200&fl=url,timestamp,filename,offset,length')
+              linhas=[json.loads(l) for l in txt.decode().splitlines() if l.strip().startswith('{')]
+              alvo=[]
+              for l in linhas:
+                  t=titulo_do_endereco(l['url'])
+                  for comp in ('gpu','cpu','ssd'):
+                      info=c.COMPONENTES[comp]['classificar'](t)
+                      if info: alvo.append((comp, info['grupo'], l)); break
+              print(cid, pat, len(linhas), 'reconhecidos', len(alvo), flush=True)
+              ok=0
+              for comp, g, l in alvo[:10]:
+                  off, ln = int(l['offset']), int(l['length'])
+                  raw=get('https://data.commoncrawl.org/'+l['filename'], {'Range': f'bytes={off}-{off+ln-1}'})
+                  html=gzip.decompress(raw).decode('utf-8','replace')
+                  corpo=html.split('\r\n\r\n',2)[-1]
+                  lido=ler_preco(corpo); ok+=bool(lido)
+                  print('  ', l['timestamp'][:8], comp, g, lido, l['url'][:70], flush=True)
+                  time.sleep(1)
+              print('com preço', ok, 'de', min(10,len(alvo)), flush=True)
+              time.sleep(10)
