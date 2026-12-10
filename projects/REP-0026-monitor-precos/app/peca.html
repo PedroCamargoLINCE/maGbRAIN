@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de preços de peças</title>
+<meta name="description" content="Preço de cada peça de PC no Brasil: histórico desde 2022 por categoria e, para placa de vídeo, processador e SSD, o preço de hoje na loja, modelo por modelo.">
+<link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="barra" id="barra"></header>
+<script src="painel.js"></script>
+<script>
+'use strict';
+// Uma página para todas as peças menos a memória (que tem a ram.html): ?c=gpu, cpu, ssd, hd, placa-mae, fonte, monitor, gabinete ou cooler.
+// Todas têm o histórico desde 2022 (Pangoly). As que estão em CFG têm também a leitura diária da KaBuM.
+const CFG = {
+  gpu: {nome: 'Placa de vídeo', plural: 'as placas de vídeo', caro: 'caras', barato: 'baratas', grupo: 'chip', grupos: 'chips',
+        marcas: ['NVIDIA', 'AMD', 'Intel'], marcaDe: g => /^(RTX|GTX)/.test(g) ? 'NVIDIA' : /^RX/.test(g) ? 'AMD' : 'Intel',
+        sub: 'Cada linha junta todas as placas com o mesmo chip (RTX 5060, RX 9060 XT…), de qualquer fabricante.',
+        como: 'O monitor reconhece o chip pelo título do anúncio (RTX 5060 Ti, RX 9060 XT, Arc B580) e junta as placas de todas as fabricantes com aquele chip. Placas profissionais, PCs montados, kits e acessórios ficam de fora, assim como qualquer anúncio em que o título não deixa reconhecer o chip.'},
+  cpu: {nome: 'Processador', plural: 'os processadores', caro: 'caros', barato: 'baratos', grupo: 'modelo', grupos: 'modelos',
+        marcas: ['AMD', 'Intel'], marcaDe: g => /^Ryzen/.test(g) ? 'AMD' : 'Intel',
+        sub: 'Cada linha é um modelo de processador (Ryzen 5 5600, Core i5-14600KF…), somando as versões com e sem cooler.',
+        como: 'O monitor reconhece o modelo pelo título do anúncio (Ryzen 7 5800X3D, Core i5-14600KF, Core Ultra 5 225F). Kits com placa-mãe, PCs montados, coolers e processadores de servidor ficam de fora, assim como qualquer anúncio em que o título não deixa reconhecer o modelo.'},
+  ssd: {nome: 'SSD', plural: 'os SSDs', caro: 'caros', barato: 'baratos', grupo: 'tipo e capacidade', grupos: 'faixas',
+        marcas: ['NVMe', 'SATA'], marcaDe: g => g.split(' ')[0], indices: ['NVMe', 'SATA'],
+        sub: 'Cada linha é um tipo (NVMe ou SATA) e uma faixa de capacidade: 480, 500 e 512 GB contam como a mesma faixa.',
+        como: 'O monitor reconhece o tipo (NVMe ou SATA) e a capacidade pelo título do anúncio e junta capacidades equivalentes (480, 500 e 512 GB) na mesma faixa. As leituras "NVMe" e "SATA" por TB usam a mediana do preço dividido pela capacidade, o que deixa SSDs de tamanhos diferentes na mesma régua. SSDs externos, gavetas e cartões ficam de fora.'},
+};
+const C = new URLSearchParams(location.search).get('c');
+if (C === 'ram') location.replace('ram.html');
+const peca = PECAS.find(p => p.id === C && !p.href) || PECAS.find(p => p.id === 'gpu');
+const comp = peca.id, cfg = CFG[comp] || null;
+document.title = `Monitor de preços de peças · ${peca.nome}`;
+barra(comp);
+</script>
+<main>
+<div class="cabeca">
+  <div>
+    <h1 id="titulo"></h1>
+    <p class="quando" id="estado-coleta"></p>
+  </div>
+</div>
+<nav class="secoes" aria-label="Nesta página" id="secoes"></nav>
+
+<div id="sem-dados" class="vazio" hidden></div>
+
+<section id="resposta" class="resposta" aria-label="Subiu ou caiu?" style="margin-top:0" hidden>
+  <div class="veredito" id="veredito"></div>
+  <div class="leituras" id="leituras"></div>
+</section>
+
+<section id="desde" aria-labelledby="t-desde" hidden>
+  <h2 id="t-desde">Desde 2022</h2>
+  <p class="sub" id="desde-sub"></p>
+  <div class="painel">
+    <div class="controles">
+      <div class="pilulas" role="group" aria-label="Medida">
+        <button type="button" data-medida="reais" aria-pressed="true">R$</button><button type="button" data-medida="indice" aria-pressed="false">jul–ago/2025 = 100</button>
+      </div>
+      <label>Período <select id="periodo"><option value="0">desde 2022</option><option value="24">dois anos</option><option value="12">último ano</option></select></label>
+    </div>
+    <div class="controles"><div class="fichas-sel" id="sel" role="group" aria-label="Séries no gráfico"></div></div>
+    <div id="grafico"></div>
+    <details class="mais" open><summary id="cats-sum">Todas as categorias</summary>
+      <div class="controles">
+        <label>Ordem <select id="ordem"><option value="nome">nome</option><option value="alta">maior alta em 12 meses</option><option value="queda">maior queda em 12 meses</option><option value="caro">mais caros</option><option value="barato">mais baratos</option></select></label>
+      </div>
+      <div class="rolagem"><table id="tabela-cats" class="lista-m"></table></div>
+    </details>
+  </div>
+  <p class="nota">Preço médio nas lojas brasileiras, semana a semana, segundo o Pangoly. Clique numa linha da tabela para pôr ou tirar do gráfico (até cinco). Em "jul–ago/2025 = 100", 200 quer dizer o dobro do preço daquela época. A média também muda quando produtos entram ou saem da categoria, então leia como tendência. <a href="fontes.html#pangoly">Como essa série é feita</a></p>
+</section>
+
+<section id="hoje" aria-labelledby="t-hoje" hidden>
+  <h2 id="t-hoje">Hoje na loja</h2>
+  <p class="sub" id="hist-sub"></p>
+  <div class="painel">
+    <div class="controles"><div class="fichas-sel" id="sel-grupos" role="group" aria-label="Séries no gráfico"></div></div>
+    <div id="g-hist"></div>
+    <div class="legenda" id="g-legenda"></div>
+  </div>
+  <p class="nota" id="g-nota"></p>
+
+  <h3 id="t-mod" style="margin:28px 0 4px;font-size:1.15rem"></h3>
+  <p class="sub" id="mod-sub"></p>
+  <div class="painel">
+    <div class="controles">
+      <div class="pilulas" role="group" aria-label="Filtro" id="f-marca"></div>
+      <label>Ordem <select id="f-ordem"><option value="n">mais anunciados</option><option value="barato">mais baratos</option><option value="caro">mais caros</option><option value="queda">maior queda</option><option value="alta">maior alta</option></select></label>
+      <label class="busca"><span class="sr">Buscar</span><input type="search" id="f-busca"></label>
+    </div>
+    <div id="detalhe"></div>
+    <div class="rolagem"><table id="tabela" class="lista-m"></table></div>
+    <div id="mais" style="margin-top:14px"></div>
+  </div>
+  <p class="nota"><span id="como"></span> <a href="fontes.html#kabum">Como a leitura diária é feita</a></p>
+</section>
+
+<footer>
+  Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Preços são referência, não oferta: confira sempre na loja. <a href="fontes.html">De onde vêm os números</a>
+</footer>
+</main>
+
+<script>
+'use strict';
+const PASTA = `dados/componentes/${comp}/`;
+const CORES = ['--s1', '--s2', '--s3', '--s4', '--s5'];
+const D = {sel: [], marca: '', limite: 25, aberto: null};   // leitura diária da KaBuM
+const H = {sel: [], medida: 'reais'};                        // histórico desde 2022 (Pangoly)
+$('#titulo').textContent = peca.nome;
+if (cfg) {
+  $('#t-mod').textContent = comp === 'ssd' ? 'Por tipo e capacidade' : `${cfg.grupo.charAt(0).toUpperCase() + cfg.grupo.slice(1)} por ${cfg.grupo}`;
+  $('#mod-sub').textContent = cfg.sub + ' Clique numa linha para ver o histórico e os produtos.';
+  $('#como').textContent = cfg.como;
+  $('#f-busca').placeholder = comp === 'gpu' ? 'Buscar: 5060, RX 9070…' : comp === 'cpu' ? 'Buscar: 5600, i5…' : 'Buscar: 1 TB, SATA…';
+}
+aoTrocarTema = () => { if (H.cats) { desenharResumo(); desenharHistorico(); desenharCategorias(); } if (D.pronto) { desenharLoja(); desenharTabela(); } };
+addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(aoTrocarTema, 150); });
+
+async function carregar() {
+  const [info] = await Promise.all([pegar('dados/fontes/pangoly/categorias.json', 'json'), cfg ? carregarLoja() : null]);
+  if (info?.categorias?.[peca.pg]?.length) {
+    H.info = info;
+    H.cats = await pangolyTipo(peca.pg, info.ate);
+    H.idx = indiceTipo(H.cats);
+    // Começa com as três categorias de histórico mais longo que ainda estão à venda e com preço mexendo.
+    H.sel = [...H.cats].filter(o => o.atual && !o.paradoDesde).sort((a, b) => b.pontos.length - a.pontos.length || a.u.media - b.u.media).slice(0, 3).map(o => o.id);
+    $('#desde').hidden = false; $('#resposta').hidden = false;
+    $('#desde-sub').textContent = `${H.cats.length} categorias de ${peca.nome.toLowerCase()}, de ${nomeMes(H.cats.map(o => o.pontos[0].semana).sort()[0])} a ${dataBR(parseData(info.ate))}.`;
+    for (const b of document.querySelectorAll('[data-medida]')) b.onclick = () => {
+      H.medida = b.dataset.medida;
+      for (const o of document.querySelectorAll('[data-medida]')) o.setAttribute('aria-pressed', String(o === b));
+      desenharHistorico();
+    };
+    $('#periodo').onchange = desenharHistorico;
+    $('#ordem').onchange = desenharCategorias;
+    desenharResumo(); desenharHistorico(); desenharCategorias();
+  }
+  const partes = [];
+  if (H.cats) partes.push(`Histórico até <b>${dataBR(parseData(H.info.ate))}</b>`);
+  if (D.ultimoDia) partes.push(`preço de loja lido em <b>${dataBR(parseData(D.ultimoDia))}</b> · ${D.modelos.filter(o => o.atual).length} ${cfg.grupos} com preço`);
+  $('#estado-coleta').innerHTML = partes.join(' · ');
+  $('#secoes').innerHTML = [H.cats && ['#resposta', 'Resumo'], H.cats && ['#desde', 'Desde 2022'], D.pronto && ['#hoje', 'Hoje na loja'], D.pronto && ['#t-mod', $('#t-mod').textContent]].filter(Boolean).map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('');
+  if (!H.cats && !D.pronto) {
+    $('#sem-dados').hidden = false;
+    $('#sem-dados').innerHTML = `Não consegui ler os dados de ${esc(peca.nome.toLowerCase())}. Se abriu o arquivo direto do disco, rode <code>python -m http.server</code> dentro de <code>app/</code>.<br><a href="./">Voltar à visão geral</a>`;
+  }
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+
+// ------------------------------------------------------------------ resposta (do histórico desde 2022)
+function desenharResumo() {
+  const v = $('#veredito'), x = H.idx;
+  if (!x) { v.className = 'veredito'; v.innerHTML = '<span class="estado">Sem índice</span><p>Há poucas categorias com preço mexendo para resumir numa frase. Veja cada uma no gráfico abaixo.</p>'; $('#leituras').innerHTML = ''; return; }
+  const Plural = peca.plural.charAt(0).toUpperCase() + peca.plural.slice(1), caro = peca.fem ? 'caras' : 'caros', barato = peca.fem ? 'baratas' : 'baratos';
+  const p = n => Math.abs(n).toLocaleString('pt-BR', {maximumFractionDigits: 0}) + '%';
+  const ano = x.v12 ?? x.vBase, quando = x.v12 != null ? 'há um ano' : 'em julho e agosto de 2025';
+  const [classe, tri, estado, frase] = ano >= 100 ? ['alta', 'sobe', 'Em alta', `${Plural} custam ${VEZES(1 + ano / 100)} o que custavam ${quando}.`]
+    : ano > 5 ? ['alta', 'sobe', 'Em alta', `${Plural} estão ${p(ano)} mais ${caro} que ${quando}.`]
+    : ano < -5 ? ['queda', 'desce', 'Mais barato', `${Plural} estão ${p(ano)} mais ${barato} que ${quando}.`]
+    : ['meio', 'neutro', 'Estável', `${Plural} estão praticamente no mesmo preço de ${quando.replace('há um', 'um').replace(/^um ano$/, 'um ano atrás')}.`];
+  const recente = x.v3 == null ? '' : x.v3 > 3 ? ` Nos últimos 3 meses, subiram ${p(x.v3)}.` : x.v3 < -3 ? ` Nos últimos 3 meses, recuaram ${p(x.v3)}.` : ' Nos últimos 3 meses, quase não mexeram.';
+  v.className = 'veredito ' + classe;
+  v.innerHTML = `<span class="estado">${TRI[tri]}${estado}</span><p>${esc(frase + recente)}</p>`;
+  const fim = x.pontos.at(-1).x;
+  const bloco = (rot, val, c, desde) => {
+    const s = sentido(val), trecho = x.pontos.filter(q => q.x >= desde);
+    return `<div class="leitura"><div class="rot">${rot}</div>
+      <div class="val ${s}" style="display:flex;align-items:center;gap:8px">${TRI[s].replace('<svg', '<svg width="16" height="16"')}${variacaoGrande(val)}</div>
+      <div class="mini">${spark(trecho, cor(s === 'sobe' ? '--sobe' : s === 'desce' ? '--desce' : '--tinta-2'), 300, 44)}</div>
+      <div class="pe">${c.total ? `de ${c.total} categorias, ${c.sobem} ${c.sobem === 1 ? 'subiu' : 'subiram'} e ${c.caem} ${c.caem === 1 ? 'caiu' : 'caíram'}` : ''}</div></div>`;
+  };
+  $('#leituras').innerHTML = [
+    x.v3 != null && bloco('Em 3 meses', x.v3, x.c3, new Date(+fim - 91 * DIA)),
+    x.v12 != null && bloco('Em 12 meses', x.v12, x.c12, new Date(+fim - 364 * DIA)),
+    bloco('Desde antes da alta da memória (jul–ago/2025)', x.vBase, x.cBase, parseData('2025-07-01')),
+  ].filter(Boolean).join('');
+}
+
+// ------------------------------------------------------------------ histórico por categoria
+const corCat = id => { const i = H.sel.indexOf(id); return i < 0 ? null : CORES[i]; };
+function alternarCat(id) {
+  if (H.sel.includes(id)) H.sel = H.sel.filter(x => x !== id);
+  else { if (H.sel.length >= 5) H.sel.shift(); H.sel.push(id); }
+  desenharHistorico(); desenharCategorias();
+}
+function desenharHistorico() {
+  $('#sel').innerHTML = H.cats.map(o => `<button type="button" data-id="${esc(o.id)}" aria-pressed="${H.sel.includes(o.id)}" style="--c:var(${corCat(o.id) || '--tinta-2'})"><i></i>${esc(o.nome)}</button>`).join('');
+  for (const b of document.querySelectorAll('#sel button')) b.onclick = () => alternarCat(b.dataset.id);
+  const periodo = +$('#periodo').value, corte = periodo ? new Date(+parseData(H.info.ate) - periodo * 30.44 * DIA) : null;
+  const idx = H.medida === 'indice', n0 = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+  const series = H.sel.map(id => H.cats.find(o => o.id === id)).filter(o => o && (!idx || o.base)).map(o => ({
+    nome: o.nome, cor: cor(corCat(o.id)), lacuna: 21, semPontos: true,
+    pontos: o.pontos.filter(q => !corte || q.x >= corte).map(q => ({x: q.x, y: idx ? q.media / o.base * 100 : q.media, rotuloX: 'semana de ' + dataBR(q.x),
+      html: (idx ? `média ${BRL(q.media)}` : '') + (q.minimo ? `${idx ? '<br>' : ''}do mais barato ao mais caro: ${BRL(q.minimo)} a ${BRL(q.maximo)}` : '')}))
+  })).filter(s => s.pontos.length);
+  grafico($('#grafico'), series, {fmtY: idx ? n0 : BRL, fmtEixo: idx ? n0 : BRL0, altura: 360, rotulosFim: true, doZero: !idx,
+    vazio: idx && H.sel.length ? 'Essas categorias não existiam em julho e agosto de 2025, então não têm índice. Use a medida em R$.' : 'Escolha uma categoria nos botões acima ou na tabela.'});
+}
+function desenharCategorias() {
+  const ordem = $('#ordem').value;
+  const cmp = {nome: (a, b) => ordemNatural(a.nome, b.nome), alta: (a, b) => (b.v12 ?? -Infinity) - (a.v12 ?? -Infinity),
+    queda: (a, b) => (a.v12 ?? Infinity) - (b.v12 ?? Infinity), caro: (a, b) => b.u.media - a.u.media, barato: (a, b) => a.u.media - b.u.media}[ordem];
+  const linhas = [...H.cats].sort(cmp);
+  $('#cats-sum').textContent = `Todas as ${H.cats.length} categorias`;
+  $('#tabela-cats').innerHTML = `<tr><th>Categoria</th><th class="num">Preço médio</th><th class="spark-c">Desde ${H.cats.map(o => o.pontos[0].x.getUTCFullYear()).sort()[0]}</th><th class="num">em 3 meses</th><th class="num">em 12 meses</th><th class="num">vs jul–ago/2025</th></tr>` +
+    linhas.map(o => `<tr class="clicavel ${H.sel.includes(o.id) ? 'ativo' : ''}" tabindex="0" data-id="${esc(o.id)}">
+      <td><div class="prod-t">${corCat(o.id) ? `<span style="color:var(${corCat(o.id)})">●</span> ` : ''}${esc(o.nome)}</div><div class="prod-m">${o.atual ? '' : `sumiu do Pangoly depois de ${dataBR(o.u.x)} · `}${o.paradoDesde ? `preço igual desde ${nomeMes(o.paradoDesde)}, provavelmente um só anúncio · ` : ''}mais barato: ${BRL(o.piso.media)} em ${nomeMes(o.piso.semana)}</div></td>
+      <td class="num forte">${BRL(o.u.media)}</td>
+      <td class="spark-c">${spark(o.pontos.map(q => ({x: q.x, y: q.media})), cor(corCat(o.id) || '--tinta-2'))}</td>
+      <td class="num">${seta(o.v3)}</td><td class="num">${seta(o.v12)}</td><td class="num">${seta(o.vBase)}</td></tr>`).join('');
+  for (const tr of $('#tabela-cats').querySelectorAll('tr.clicavel')) {
+    tr.onclick = () => alternarCat(tr.dataset.id);
+    tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternarCat(tr.dataset.id); } };
+  }
+}
+
+// ------------------------------------------------------------------ leitura diária da KaBuM
+async function carregarLoja() {
+
+  [D.idx, D.arq, D.produtos, D.precos, D.copias] = await Promise.all([
+    pegar(PASTA + 'indice.csv'), pegar(PASTA + 'indice_arquivo.csv'), pegar(PASTA + 'produtos.json', 'json'), pegar(PASTA + 'precos.csv'), pegar(PASTA + 'arquivo.csv')]);
+  D.idx ||= []; D.arq ||= []; D.produtos ||= {}; D.precos ||= []; D.copias ||= [];
+  if (!D.idx.length && !D.arq.length) return;
+  // Série de cada grupo: um ponto por mês das cópias arquivadas e, por cima, a leitura diária.
+  const g = {};
+  const por = nome => g[nome] ||= {nome, marca: cfg.marcaDe(nome), indice: cfg.indices?.includes(nome), linhas: [], meses: {}};
+  for (const l of D.arq) { const o = por(l.grupo); o.linhas.push({...l, mensal: true}); o.meses[l.data.slice(0, 7)] = l; }
+  for (const l of [...D.idx].sort((a, b) => a.data.localeCompare(b.data))) { const o = por(l.grupo); o.linhas.push(l); o.meses[l.data.slice(0, 7)] = l; }
+  D.ultimoDia = D.idx.map(l => l.data).sort().at(-1) || null;
+  D.ultimoMes = Object.values(g).flatMap(o => Object.keys(o.meses)).sort().at(-1);
+  for (const o of Object.values(g)) {
+    const campo = o.indice ? 'mediana_por_tb' : 'mediana';
+    o.campo = campo;
+    o.serie = Object.entries(o.meses).sort().map(([mes, l]) => ({mes, v: +l[campo], n: +l.n, l})).filter(p => p.v > 0);
+    o.u = o.serie.at(-1);
+    if (!o.u) continue;
+    const ha = k => o.serie.find(p => p.mes === mesesAntes(o.u.mes, k));
+    const tres = ha(3) || ha(4) || ha(2), prim = o.serie[0];
+    o.vs3 = tres ? (o.u.v / tres.v - 1) * 100 : null; o.de3 = tres?.mes;
+    o.vsIni = o.serie.length > 1 ? (o.u.v / prim.v - 1) * 100 : null; o.ini = prim.mes;
+    o.atual = o.u.mes === D.ultimoMes;
+  }
+  D.grupos = Object.values(g).filter(o => o.u);
+  D.modelos = D.grupos.filter(o => !o.indice);
+  // Último preço de cada produto (o coletor só grava quando muda).
+  D.precoDe = {};
+  for (const l of [...D.precos].sort((a, b) => a.data.localeCompare(b.data))) D.precoDe[l.id] = l;
+
+  const porN = [...D.modelos].sort((a, b) => b.atual - a.atual || b.u.n - a.u.n);
+  D.destaques = [...D.grupos.filter(o => o.indice), ...porN].slice(0, 3);
+  const comLinha = porN.filter(o => o.serie.length > 1);
+  D.candidatos = [...D.grupos.filter(o => o.indice), ...(comLinha.length >= 2 ? comLinha : porN)].slice(0, 8);
+  D.sel = D.candidatos.slice(0, comp === 'ssd' ? 2 : 4).map(o => o.nome);
+  $('#f-marca').innerHTML = ['', ...cfg.marcas].map(m => `<button type="button" data-m="${m}" aria-pressed="${m === ''}">${m || (comp === 'ssd' ? 'Todos' : 'Todas')}</button>`).join('');
+  for (const b of document.querySelectorAll('#f-marca button')) b.onclick = () => { D.marca = b.dataset.m; D.limite = 25; for (const o of document.querySelectorAll('#f-marca button')) o.setAttribute('aria-pressed', String(o === b)); desenharTabela(); };
+  $('#f-ordem').onchange = () => { D.limite = 25; desenharTabela(); };
+  $('#f-busca').oninput = () => { D.limite = 25; desenharTabela(); };
+  $('#hoje').hidden = false;
+  D.pronto = true;
+  desenharLoja(); desenharTabela();
+}
+function mesesAntes(mes, k) { const [a, m] = mes.split('-').map(Number); const t = a * 12 + m - 1 - k; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; }
+const preco = (o, v) => o.indice ? `${BRL(v)}<small>por TB</small>` : BRL(v);
+const precoTxt = (o, v) => BRL(v) + (o.indice ? '/TB' : '');
+const pontos = o => o.linhas.map(l => ({x: parseData(l.data), y: +l[o.campo], fraco: +l.n < 5, rotuloX: l.mensal ? nomeMes(l.data) : null,
+  html: `${esc(l.n)} produtos${+l.n < 5 ? ' (amostra pequena)' : ''}${o.indice ? '' : `<br>metade custava entre ${BRL(+l.p25)} e ${BRL(+l.p75)}`}<br>${tagFonte(l.fonte)}`})).filter(p => p.y > 0);
+
+// ------------------------------------------------------------------ gráfico da loja
+function desenharLoja() {
+  // Com uma leitura só não há linha para mostrar: no lugar, a comparação do preço típico de hoje.
+  if (D.grupos.every(o => o.serie.length < 2)) {
+    const top = [...D.modelos].sort((a, b) => b.u.n - a.u.n).slice(0, 8).sort((a, b) => a.u.v - b.u.v), max = Math.max(...top.map(o => o.u.v), 1);
+        $('#hist-sub').textContent = `Preço típico (mediana) à vista na KaBuM em ${dataBR(parseData(D.ultimoDia))}: os ${top.length} ${cfg.grupos} com mais produtos à venda, do mais barato ao mais caro.`;
+    $('#sel-grupos').parentElement.hidden = true; $('#g-legenda').innerHTML = '';
+    $('#g-hist').innerHTML = `<div class="origens">${top.map(o => `<div class="origem"><div class="nome"><span>${esc(o.nome)}<small>${esc(o.marca)} · ${o.u.n} produtos</small></span></div>
+      <div class="lado"><div class="trilho"><span class="cheio" style="width:${(o.u.v / max * 100).toFixed(1)}%;background:var(--s1)"></span></div><div class="valor">${BRL(o.u.v)}</div></div></div>`).join('')}</div>`;
+    $('#g-nota').textContent = 'A leitura diária começou agora. Este quadro vira linha do tempo quando houver mais leituras; até lá, o caminho do preço está em "Desde 2022", acima.';
+    return;
+  }
+  $('#hist-sub').textContent = 'Preço típico (mediana) à vista, por ' + cfg.grupo + '. Escolha até cinco para comparar.';
+  const corDe = nome => CORES[D.sel.indexOf(nome)];
+  $('#sel-grupos').innerHTML = D.candidatos.map(o => `<button type="button" data-g="${esc(o.nome)}" aria-pressed="${D.sel.includes(o.nome)}" style="--c:var(${corDe(o.nome) || '--tinta-2'})"><i></i>${esc(o.nome)}${o.indice ? ' (por TB)' : ''}</button>`).join('');
+  for (const b of document.querySelectorAll('#sel-grupos button')) b.onclick = () => {
+    const g = b.dataset.g;
+    if (D.sel.includes(g)) D.sel = D.sel.filter(x => x !== g); else if (D.sel.length < 5) D.sel.push(g);
+    desenharLoja();
+  };
+  const series = D.sel.map(nome => D.grupos.find(o => o.nome === nome)).filter(Boolean).map(o => ({nome: o.nome + (o.indice ? ' /TB' : ''), cor: cor(corDe(o.nome)), lacuna: 50, pontos: pontos(o)}));
+  const inicioDiaria = D.idx.map(l => l.data).sort()[0];
+  grafico($('#g-hist'), series, {fmtY: BRL, fmtEixo: BRL0, altura: 380, rotulosFim: true, doZero: true,
+    marcos: inicioDiaria && D.arq.length ? [{x: parseData(inicioDiaria), rotulo: 'leitura diária'}] : [],
+    vazio: 'Escolha pelo menos uma série acima.'});
+  $('#g-legenda').innerHTML = D.arq.length ? '<span><i class="oco"></i>amostra pequena (3 ou 4 produtos)</span><span><i style="background:repeating-linear-gradient(90deg,var(--tinta-2) 0 2px,transparent 2px 6px)"></i>meses sem dados no meio</span>' : '';
+  $('#g-nota').textContent = D.arq.length && D.idx.length ? 'Os pontos mensais vêm de cópias antigas das páginas da KaBuM, Pichau e Terabyte (poucos produtos por mês); os pontos finais, da leitura diária do catálogo inteiro da KaBuM. A comparação entre as duas fontes é aproximada.' : '';
+}
+
+// ------------------------------------------------------------------ tabela de modelos
+function desenharTabela() {
+  const ordem = $('#f-ordem').value, busca = $('#f-busca').value.trim().toLowerCase();
+  const varDe = o => o.vs3 ?? o.vsIni;
+  const linhas = D.modelos.filter(o => (!D.marca || o.marca === D.marca) && (!busca || o.nome.toLowerCase().includes(busca)));
+  const cmp = {n: (a, b) => b.atual - a.atual || b.u.n - a.u.n || a.u.v - b.u.v, barato: (a, b) => a.u.v - b.u.v, caro: (a, b) => b.u.v - a.u.v,
+               queda: (a, b) => (varDe(a) ?? Infinity) - (varDe(b) ?? Infinity), alta: (a, b) => (varDe(b) ?? -Infinity) - (varDe(a) ?? -Infinity)}[ordem];
+  linhas.sort(cmp);
+  const vis = linhas.slice(0, D.limite), max = Math.max(...linhas.map(o => o.u.v), 1);
+  $('#tabela').innerHTML = `<tr><th>${cfg.grupo.charAt(0).toUpperCase() + cfg.grupo.slice(1)}</th><th class="num">Produtos</th><th class="num">Preço típico</th><th class="spark-c">Histórico</th><th class="num">Variação</th></tr>` +
+    (vis.length ? vis.map(o => {
+      const v = varDe(o), de = o.vs3 != null ? o.de3 : o.ini;
+      return `<tr class="clicavel ${o.nome === D.aberto ? 'ativo' : ''}" tabindex="0" data-g="${esc(o.nome)}">
+      <td><div class="prod-t">${esc(o.nome)}</div><div class="prod-m">${esc(o.marca)} · ${o.atual && D.ultimoDia ? dataBR(parseData(o.u.l.data)) : nomeMes(o.u.mes)} ${tagFonte(o.u.l.fonte)}</div></td>
+      <td class="num so-mesa">${o.u.n}</td>
+      <td class="num forte">${BRL(o.u.v)}<span class="barra-preco so-mesa-b"><span style="width:${(o.u.v / max * 100).toFixed(1)}%"></span></span></td>
+      <td class="spark-c">${spark(o.serie.map(p => ({x: parseData(p.mes + '-15'), y: p.v})), cor('--tinta-2'))}</td>
+      <td class="num">${v != null ? seta(v) + ` <small>desde ${nomeMes(de)}</small>` : '<small>1ª leitura</small>'}</td></tr>`; }).join('')
+      : '<tr><td colspan="5">Nada com esse filtro.</td></tr>');
+  $('#mais').innerHTML = linhas.length > D.limite ? `<button type="button" class="botao">Mostrar mais (${linhas.length - D.limite} restantes)</button>` : `<p class="nota" style="margin:0">${linhas.length} ${cfg.grupos}.</p>`;
+  const mais = $('#mais button'); if (mais) mais.onclick = () => { D.limite += 25; desenharTabela(); };
+  for (const tr of $('#tabela').querySelectorAll('tr.clicavel')) {
+    const abrir = () => { D.aberto = D.aberto === tr.dataset.g ? null : tr.dataset.g; D.limProd = 12; desenharTabela(); if (D.aberto) $('#detalhe').scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+    tr.onclick = abrir; tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } };
+  }
+  desenharDetalhe();
+}
+
+function desenharDetalhe() {
+  const alvo = $('#detalhe'), o = D.modelos.find(x => x.nome === D.aberto);
+  if (!o) { alvo.innerHTML = ''; return; }
+  const prods = Object.entries(D.produtos).filter(([, p]) => p.grupo === o.nome).map(([id, p]) => {
+    const l = D.precoDe[id], v = l ? Math.min(...[l.pix, l.oferta].map(num).filter(Boolean)) : NaN;
+    return {id, ...p, preco: isFinite(v) ? v : null, estoque: l?.disponivel !== '0', visto: p.visto_ultimo === D.ultimoDia};
+  }).filter(p => p.preco != null && p.visto).sort((a, b) => b.estoque - a.estoque || a.marketplace - b.marketplace || a.preco - b.preco);
+  const copias = D.copias.filter(l => l.grupo === o.nome).sort((a, b) => b.data.localeCompare(a.data));
+  const lim = D.limProd || 12;
+  alvo.innerHTML = `<div class="detalhe"><div class="topo-d"><h3>${esc(o.nome)}</h3><button type="button" id="fechar" class="fechar" aria-label="Fechar o detalhe">${icone('fechar')}</button></div>
+    <div class="g"></div>
+    ${prods.length ? `<div class="rolagem" style="margin-top:10px"><table><tr><th>${prods.length} produtos na KaBuM em ${dataBR(parseData(D.ultimoDia))}</th><th class="num">À vista</th></tr>${prods.slice(0, lim).map(p => `<tr>
+      <td><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>${p.marketplace ? ' <small>marketplace</small>' : ''}${p.estoque ? '' : ' <small>sem estoque</small>'}</td><td class="num">${BRL(p.preco)}</td></tr>`).join('')}</table></div>
+      ${prods.length > lim ? `<p style="margin:12px 0 0"><button type="button" class="botao" id="mais-prod">Mostrar mais (${prods.length - lim} restantes)</button></p>` : ''}` : ''}
+    ${copias.length ? `<details class="mais"><summary>${copias.length} ${copias.length > 1 ? 'leituras em cópias arquivadas' : 'leitura em cópia arquivada'}</summary><div class="rolagem"><table>${copias.slice(0, 60).map(l => `<tr><td>${dataBR(parseData(l.data))}</td><td>${esc(l.loja)}${l.disponivel === '0' ? ' <small>sem estoque</small>' : ''}<br><small>${esc(l.titulo)}</small></td><td class="num">${BRL(+l.preco)}</td><td class="num"><a href="${esc(l.copia)}" target="_blank" rel="noopener">ver cópia</a></td></tr>`).join('')}</table></div></details>` : ''}</div>`;
+  grafico(alvo.querySelector('.g'), [{nome: o.nome, cor: cor('--s1'), lacuna: 50, pontos: pontos(o)}], {fmtY: BRL, fmtEixo: BRL0, altura: 230, doZero: true});
+  $('#fechar').onclick = () => { D.aberto = null; desenharTabela(); };
+  const mp = $('#mais-prod'); if (mp) mp.onclick = () => { D.limProd = lim + 30; desenharDetalhe(); };
+}
+
+carregar();
+</script>
+</body>
+</html>

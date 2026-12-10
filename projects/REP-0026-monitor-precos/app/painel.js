@@ -2,22 +2,35 @@
    Barra de componentes, formatação, leitor de CSV e gráficos em SVG. Sem dependências. */
 'use strict';
 
-// Componentes do painel. Para acrescentar um: uma linha aqui, com a página (`href`) e a pasta de dados
-// (`dados`). A aba só vira link quando a pasta tem um indice.csv ou indice_arquivo.csv com linhas;
-// até lá aparece como "em breve". Sem `dados`, a aba está sempre ligada.
-const COMPONENTES = [
-  {id: 'ram', nome: 'Memória RAM', href: './'},
-  {id: 'gpu', nome: 'Placa de vídeo', href: 'componente.html?c=gpu', dados: 'dados/componentes/gpu/'},
-  {id: 'cpu', nome: 'Processador', href: 'componente.html?c=cpu', dados: 'dados/componentes/cpu/'},
-  {id: 'ssd', nome: 'SSD', href: 'componente.html?c=ssd', dados: 'dados/componentes/ssd/'},
-  {id: 'historico', nome: 'Todas desde 2022', href: 'historico.html'},
+// Peças do painel, na ordem da barra. `pg` é o tipo no Pangoly (dados/fontes/pangoly/<pg>.csv, histórico
+// desde 2022); `dados` é a pasta da leitura diária da KaBuM, quando existe. A memória tem página própria.
+const PECAS = [
+  {id: 'ram', nome: 'Memória RAM', curto: 'Memória', pg: 'ram', href: 'ram.html', plural: 'as memórias', fem: true},
+  {id: 'gpu', nome: 'Placa de vídeo', curto: 'Placa de vídeo', pg: 'vga', dados: 'dados/componentes/gpu/', plural: 'as placas de vídeo', fem: true},
+  {id: 'cpu', nome: 'Processador', curto: 'Processador', pg: 'cpu', dados: 'dados/componentes/cpu/', plural: 'os processadores'},
+  {id: 'ssd', nome: 'SSD', curto: 'SSD', pg: 'ssd', dados: 'dados/componentes/ssd/', plural: 'os SSDs'},
+  {id: 'hd', nome: 'HD', curto: 'HD', pg: 'hdd', plural: 'os HDs'},
+  {id: 'placa-mae', nome: 'Placa-mãe', curto: 'Placa-mãe', pg: 'motherboard', plural: 'as placas-mãe', fem: true},
+  {id: 'fonte', nome: 'Fonte', curto: 'Fonte', pg: 'psu', plural: 'as fontes', fem: true},
+  {id: 'monitor', nome: 'Monitor', curto: 'Monitor', pg: 'monitor', plural: 'os monitores'},
+  {id: 'gabinete', nome: 'Gabinete', curto: 'Gabinete', pg: 'case', plural: 'os gabinetes'},
+  {id: 'cooler', nome: 'Cooler', curto: 'Cooler', pg: 'cpu-cooler', plural: 'os coolers'},
 ];
+const hrefPeca = p => p.href || 'peca.html?c=' + p.id;
+const MENU = [{id: 'inicio', nome: 'Visão geral', href: './'}, {id: 'importar', nome: 'Importar', href: 'internacional.html'}, {id: 'fontes', nome: 'Fontes e método', curto: 'Fontes', href: 'fontes.html'}];
 const ICONES = {
   ram: '<rect x="2" y="7" width="20" height="9" rx="1.5"/><path d="M6 10.5v2M10 10.5v2M14 10.5v2M18 10.5v2M5 16v2.5M9 16v2.5M15 16v2.5M19 16v2.5"/>',
   gpu: '<path d="M2 4v16M2 7h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2"/><circle cx="9" cy="12" r="2.6"/><circle cx="16.5" cy="12" r="2.6"/>',
   cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
   ssd: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 17h2"/><circle cx="12" cy="12.5" r="2.4"/>',
+  hd: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="10" r=".6"/><path d="M8 18h3"/>',
+  'placa-mae': '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx="1"/><path d="M16.5 7v6M7 17h10"/>',
+  fonte: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="3.2"/><path d="M16 10h2M16 14h2"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
+  gabinete: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M9.5 6.5h5M9.5 10h5"/><circle cx="12" cy="16.5" r="1.4"/>',
+  cooler: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.8"/><path d="M12 10.2c-1-3 .5-5.4 2.6-6.4M13.8 12c3-1 5.4.5 6.4 2.6M12 13.8c1 3-.5 5.4-2.6 6.4M10.2 12c-3 1-5.4-.5-6.4-2.6"/>',
   marca: '<path d="M3 17l5-6 4 3 4-8 5 5"/><path d="M3 21h18"/>',
+  seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   historico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
   lua: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
@@ -75,15 +88,14 @@ async function pegar(caminho, tipo) {
 let aoTrocarTema = () => {};
 function temaAtual() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
 try { const t = localStorage.getItem('monitor-tema'); if (t) document.documentElement.dataset.theme = t; } catch {}
-const sessao = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
-const temDados = c => sessao('monitor-tem-' + c.id) === '1';
+// Barra em dois andares: o menu do site em cima e, embaixo, a fila de peças (essa fica presa no topo ao rolar).
+// `ativo` é 'inicio', 'importar', 'fontes' ou o id de uma peça.
 function barra(ativo) {
-  const peca = c => !c.dados || c.id === ativo || temDados(c)
-    ? `<a class="peca" data-c="${c.id}" href="${c.href}" ${c.id === ativo ? 'aria-current="page"' : ''}>${icone(c.id)}${esc(c.nome)}</a>`
-    : `<span class="peca breve" data-c="${c.id}" title="Ainda sem coleta de preços">${icone(c.id)}${esc(c.nome)} <small>em breve</small></span>`;
-  $('#barra').innerHTML = `<div class="barra-in"><a class="marca" href="./" aria-label="Monitor de preços de peças">${icone('marca')}<span>Monitor de preços</span></a>
-    <nav class="pecas" aria-label="Componentes">${COMPONENTES.map(peca).join('')}</nav>
+  const atual = id => id === ativo ? 'aria-current="page"' : '';
+  $('#barra').innerHTML = `<div class="barra-in"><a class="marca" href="./" aria-label="Monitor de preços de peças, visão geral">${icone('marca')}<span>Monitor de preços</span></a>
+    <nav class="menu" aria-label="Seções do site">${MENU.map(m => `<a href="${m.href}" ${atual(m.id)}>${m.curto ? `<span class="longo">${esc(m.nome)}</span><span class="curto">${esc(m.curto)}</span>` : esc(m.nome)}</a>`).join('')}</nav>
     <button class="tema" type="button" id="tema" aria-label="Alternar tema claro e escuro">${icone(temaAtual() === 'dark' ? 'sol' : 'lua')}</button></div>`;
+  $('#barra').insertAdjacentHTML('afterend', `<nav class="trilho" aria-label="Peças"><div class="pecas">${PECAS.map(p => `<a class="peca" href="${hrefPeca(p)}" ${atual(p.id)}>${icone(p.id)}${esc(p.nome)}</a>`).join('')}</div></nav>`);
   $('#tema').onclick = () => {
     const novo = temaAtual() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = novo;
@@ -91,15 +103,8 @@ function barra(ativo) {
     $('#tema').innerHTML = icone(novo === 'dark' ? 'sol' : 'lua');
     aoTrocarTema();
   };
-  // Liga a aba de cada componente que já tem preço coletado. A resposta vale para a visita toda.
-  for (const c of COMPONENTES) if (c.dados && c.id !== ativo && sessao('monitor-tem-' + c.id) == null) {
-    pegar(c.dados + 'indice.csv').then(a => a?.length ? a : pegar(c.dados + 'indice_arquivo.csv')).then(a => {
-      sessao('monitor-tem-' + c.id, a?.length ? '1' : '0');
-      const el = document.querySelector(`.peca[data-c="${c.id}"]`);
-      if (a?.length && el) el.outerHTML = peca(c);
-    });
-  }
-  $('.peca[aria-current]')?.scrollIntoView({block: 'nearest', inline: 'center'});
+  const el = $('.peca[aria-current]'), fila = $('.trilho .pecas');
+  if (el) fila.scrollLeft = el.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2;
 }
 
 // ------------------------------------------------------------------ gráfico de linha
@@ -214,3 +219,83 @@ function spark(valores, corLinha, w = 96, h = 26, area) {
   const u = valores.at(-1);
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${area ? `<path d="${d}L${X(x1).toFixed(1)},${h}L${X(x0).toFixed(1)},${h}Z" fill="${area}"/>` : ''}<path d="${d}" fill="none" stroke="${corLinha}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${X(+u.x).toFixed(1)}" cy="${Y(u.y).toFixed(1)}" r="1.6" fill="${corLinha}" stroke="${corLinha}" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
 }
+
+// ------------------------------------------------------------------ Pangoly: histórico desde 2022, de todas as peças
+const BASE_MESES = ['2025-07', '2025-08'];   // a régua comum: média de julho e agosto de 2025 = 100
+const FAMILIA_CPU = {
+  'am4-pinnacle-ridge': 'Ryzen 2000', 'am4-matisse': 'Ryzen 3000', 'am4-vermeer': 'Ryzen 5000', 'am4-cezanne': 'Ryzen 5000G',
+  'am5-raphael': 'Ryzen 7000', 'am5-phoenix': 'Ryzen 8000G', 'am5-granite-ridge': 'Ryzen 9000',
+  'lga1151-coffee-lake': 'Core 8ª e 9ª geração', 'lga1200-comet-lake': 'Core 10ª geração', 'lga1200-rocket-lake': 'Core 11ª geração',
+  'lga1700-alder-lake': 'Core 12ª geração', 'lga1700-raptor-lake': 'Core 13ª e 14ª geração', 'lga1851-arrow-lake': 'Core Ultra 200S',
+};
+const capac = s => s.replace(/(\d+)(gb|tb)/i, (_, n, u) => `${n} ${u.toUpperCase()}`);
+// Nome legível de cada categoria do Pangoly.
+function nomeCategoria(tipo, c) {
+  if (tipo === 'cpu') return FAMILIA_CPU[c] ? `${FAMILIA_CPU[c]} (${c.split('-')[0].toUpperCase()})` : c;
+  if (tipo === 'vga') return c.replace(/^(rtx|rx)-/, (_, m) => m.toUpperCase() + ' ').replace(/-ti\b/, ' Ti').replace(/-xtx\b/, ' XTX').replace(/-xt\b/, ' XT').replace(/-super\b/, ' Super').replace(/-8gb\b/, ' 8 GB').replace(/-/g, ' ');
+  if (tipo === 'ram') return capac(c).replace('-ddr', ' DDR');
+  if (tipo === 'ssd') { const [t, ...r] = c.split('-'); const i = r.join(' '); return `${capac(t)} ${/sata/.test(i) ? 'SATA' : 'NVMe ' + i.replace(/pcie gen(\d) x4/, 'Gen$1')}`; }
+  if (tipo === 'hdd') return capac(c);
+  if (tipo === 'motherboard') { const [s, , ch] = c.split('-'); return `${ch.toUpperCase()} (${s.toUpperCase()})`; }
+  if (tipo === 'psu') return c.replace(/^(\d+)w-/, '$1 W ').replace('80plus', '80 Plus').replace(/-(\w)/g, (_, l) => ' ' + l.toUpperCase()).replace('standard', 'sem selo');
+  if (tipo === 'monitor') { const [pol, res, ...pn] = c.split('-'); return `${pol}" ${res.toUpperCase().replace('P', 'p')} ${pn.join('-').toUpperCase()}`; }
+  if (tipo === 'case') return c.replace('microatx', 'micro-ATX').replace('mini-itx', 'mini-ITX').replace('atx', 'ATX').replace(/-(mid|full|mini)-tower/, ' $1 tower').replace('-desktop', ' desktop').replace('-tower', ' tower');
+  if (tipo === 'cpu-cooler') return c === 'air-cooler' ? 'Air cooler' : `Water cooler ${c.replace('mm-aio', ' mm')}`;
+  return c;
+}
+// Ordem por nome, mas capacidades em ordem de tamanho (500 GB antes de 1 TB).
+const chaveNome = n => n.replace(/(\d+) (GB|TB)/, (_, v, u) => String(u === 'TB' ? v * 1000 : +v).padStart(6, '0') + ' GB');
+const ordemNatural = (a, b) => chaveNome(a).localeCompare(chaveNome(b), 'pt-BR', {numeric: true});
+const medianaDe = v => { const s = [...v].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+const DIA = 864e5;
+// Média dos pontos semanais nas 4 semanas que terminam em `fim` (um mês "móvel", para não depender de mês pela metade).
+function media4(pontos, fim, campo = 'y') {
+  const v = pontos.filter(q => q.x <= fim && fim - q.x < 28 * DIA).map(q => q[campo]);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+// Variações de uma série semanal em relação a 3 e 12 meses antes do último ponto.
+function variacoes(pontos, campo = 'y') {
+  const fim = pontos.at(-1).x, agora = media4(pontos, fim, campo);
+  const ha = dias => { const a = media4(pontos, new Date(+fim - dias * DIA), campo); return a ? (agora / a - 1) * 100 : null; };
+  return {agora, v3: ha(91), v12: ha(364)};
+}
+// Lê um tipo do Pangoly e devolve as categorias com série semanal e resumo.
+// Cada categoria: {id, nome, pontos:[{x, semana, media, minimo, maximo}], u, base, v3, v12, vBase, piso, atual, paradoDesde}.
+async function pangolyTipo(pg, ate) {
+  const linhas = await pegar(`dados/fontes/pangoly/${pg}.csv`) || [];
+  const por = {};
+  for (const l of linhas) {
+    const c = l.categoria.split('/')[1];
+    (por[c] ||= {id: c, nome: nomeCategoria(pg, c), pontos: []}).pontos.push({x: parseData(l.semana), semana: l.semana, media: +l.media, minimo: +l.minimo || null, maximo: +l.maximo || null, dias: +l.dias});
+  }
+  const fimGeral = ate ? parseData(ate) : new Date(Math.max(...linhas.map(l => +parseData(l.semana))));
+  for (const o of Object.values(por)) {
+    const s = o.pontos, u = s.at(-1);
+    const b = s.filter(q => BASE_MESES.includes(q.semana.slice(0, 7))).map(q => q.media);
+    o.base = b.length ? b.reduce((a, x) => a + x, 0) / b.length : null;
+    o.u = u;
+    const v = variacoes(s, 'media');
+    o.agora = v.agora; o.v3 = v.v3; o.v12 = v.v12;
+    o.vBase = o.base ? (v.agora / o.base - 1) * 100 : null;
+    o.piso = s.reduce((a, q) => q.media < a.media ? q : a);
+    o.atual = (fimGeral - u.x) < 21 * DIA;
+    // Preço igual semana após semana: quase sempre um só anúncio parado na categoria.
+    let k = s.length - 1;
+    while (k > 0 && Math.abs(s[k - 1].media - u.media) < 0.01) k--;
+    o.paradoDesde = s.length - 1 - k >= 8 ? s[k].semana : null;
+  }
+  return Object.values(por).sort((a, b) => ordemNatural(a.nome, b.nome));
+}
+// Índice de um tipo de peça: em cada semana, a mediana de (preço da categoria / preço dela em jul–ago/2025) × 100,
+// entre as categorias que existiam em jul–ago/2025 e não estão com o preço parado. Semana com menos de 2 categorias fica de fora.
+function indiceTipo(cats) {
+  const usadas = cats.filter(o => o.base && !o.paradoDesde), porSemana = {};
+  for (const o of usadas) for (const q of o.pontos) (porSemana[q.semana] ||= []).push(q.media / o.base * 100);
+  const pontos = Object.entries(porSemana).filter(([, v]) => v.length >= 2).sort().map(([semana, v]) => ({x: parseData(semana), semana, y: medianaDe(v), n: v.length}));
+  if (pontos.length < 8) return null;
+  const v = variacoes(pontos), vivas = usadas.filter(o => o.atual);
+  const conta = campo => ({sobem: vivas.filter(o => o[campo] > 3).length, caem: vivas.filter(o => o[campo] < -3).length, total: vivas.filter(o => o[campo] != null).length});
+  return {pontos, agora: v.agora, v3: v.v3, v12: v.v12, vBase: v.agora - 100, n: vivas.length, c3: conta('v3'), c12: conta('v12'), cBase: conta('vBase')};
+}
+// Variação por extenso: "2,3× o preço" quando mais que dobra, senão "+45%".
+const variacaoGrande = v => v == null || isNaN(v) ? '—' : v >= 100 ? VEZES(1 + v / 100) : PCT(Math.abs(v) >= 10 ? Math.round(v) : v);
