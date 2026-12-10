@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-10
+- Última atualização: 2026-12-10 (outras fontes)
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -13,7 +13,11 @@
 - `python -m unittest discover -s tests` passa (13 testes do monitor).
 - `app/index.html` aberto no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros no console e sem rolagem horizontal; filtros, ordenação, busca, "mostrar mais" e detalhe do produto testados.
 
+- Seção "Outras fontes contam a mesma história?" (`#outras`) com índice comum (jul–ago/2025 = 100) em `app/dados/fontes/indice.csv`: Comex Stat de 2019 a nov/2026 (lido pela API pública em 10/12/2026), Zoom de dez/2025 a dez/2026 (19 memórias DDR4, lidas em 10/12/2026), PCPartPicker de jun/2025 a 10/12/2026 (13 kits, lidos das imagens salvas por Pedro). Página aberta no Chromium em 1280 px e 390 px sem erros no console nem rolagem horizontal.
+
 ## O que ainda não foi verificado
+- `coleta/outras_fontes.py comex zoom` e o workflow `monitor-precos-fontes.yml` não rodaram no GitHub Actions: os dados de 10/12/2026 foram lidos pelo navegador do computador do Pedro, com as mesmas consultas. O ambiente das sessões não alcança essas APIs.
+- O Zoom só tem 19 memórias DDR4 no catálogo (nenhuma DDR5) e muitas são genéricas de notebook; o índice dele sobe mais que o das lojas.
 - Meses sem 3 produtos em estoque nas cópias: janeiro, setembro e novembro de 2026. Em 10/12/2026 o Arquivo da Internet recusava conexões dos servidores do GitHub Actions (runs 48382108816, 48429820612 e 48463275753 sem leituras novas); a rodada desde 2026-08 com até 200 páginas por loja foi feita no computador do Pedro e trouxe 175 leituras novas (agosto e outubro de 2026).
 - A comparação entre o último ponto (catálogo inteiro da KaBuM) e os meses anteriores (poucos produtos de três lojas) é aproximada.
 

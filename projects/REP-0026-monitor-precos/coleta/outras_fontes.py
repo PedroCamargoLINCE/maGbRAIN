@@ -1,0 +1,302 @@
+"""Outras fontes de histórico de preço para o monitor (REP-0026). Só biblioteca padrão,
+menos a parte `pcpartpicker`, que precisa de Pillow e numpy para ler as imagens.
+
+Partes (rode uma ou várias):
+  comex         Comex Stat (governo federal): valor e quantidade das importações do Brasil por
+                mês e por código NCM, desde 2019. Valor por unidade = quanto o país pagou por
+                pente de memória, chip de memória ou placa-mãe. Grava dados/fontes/comex.csv.
+  zoom          Zoom (comparador): histórico diário dos últimos 12 meses do menor preço de cada
+                produto de dados/fontes/zoom_produtos.csv, pela mesma consulta que a página do
+                produto faz. Guarda a mediana de cada mês em zoom_mensal.csv e não apaga meses
+                antigos, então a série cresce a cada rodada.
+  pcpartpicker  Lê a linha do preço médio nos gráficos PNG que o PCPartPicker mostra em
+                /trends/price/memory/ (a página fica atrás de verificação anti-robô; uma pessoa
+                salva a página com Ctrl+S e passa a pasta "_files" aqui). Precisa de --pasta,
+                --data (dia em que a página foi salva) e --topos (valor do rótulo mais alto do
+                eixo de cada gráfico, na ordem alfabética dos arquivos).
+  indice        Junta tudo num índice comparável (média de julho e agosto de 2025 = 100) em
+                dados/fontes/indice.csv, que a página lê.
+
+Uso: python outras_fontes.py comex zoom indice
+Nenhum valor é estimado: se uma fonte falhar, ela fica com o que já tinha.
+"""
+import argparse, csv, datetime as dt, json, statistics, sys, time, urllib.parse, urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+DADOS = Path(__file__).resolve().parents[1] / 'app' / 'dados'
+FONTES = DADOS / 'fontes'
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
+      'Accept': 'application/json', 'Accept-Language': 'pt-BR,pt;q=0.9'}
+BASE = ('2025-07', '2025-08')  # meses-base do índice (=100): antes da alta, com dado em todas as fontes
+
+NCMS = {
+    '84733042': 'Módulos de memória (pente RAM)',
+    '85423229': 'Chips de memória (DRAM e outras)',
+    '85423221': 'Chips de memória flash',
+    '84733041': 'Placas-mãe',
+}
+COMEX = 'https://api-comexstat.mdic.gov.br/general?filter='
+ZOOM = ('https://api-v1.zoom.com.br/restql/run-query/sherlock/product_price_history/1'
+        '?tenant=DEFAULT&product_id={id}&period=months&amount=12')
+
+
+def baixar_json(url, tentativas=3):
+    for i in range(tentativas):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return json.loads(r.read().decode('utf-8', 'replace'))
+        except Exception as erro:  # noqa: BLE001 - qualquer falha de rede vira nova tentativa
+            if i == tentativas - 1:
+                raise
+            print(f'  falhou ({erro}); tentando de novo', file=sys.stderr)
+            time.sleep(5 * (i + 1))
+
+
+def ler(nome):
+    p = FONTES / nome
+    return list(csv.DictReader(p.open(encoding='utf-8'))) if p.exists() else []
+
+
+def gravar(nome, campos, linhas):
+    FONTES.mkdir(parents=True, exist_ok=True)
+    with (FONTES / nome).open('w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, campos, lineterminator='\n')
+        w.writeheader()
+        w.writerows(linhas)
+
+
+# ---------------------------------------------------------------- Comex Stat
+def filtro_comex(ncms, ano0, ano1):
+    return {'yearStart': str(ano0), 'yearEnd': str(ano1), 'typeForm': 2, 'typeOrder': 1,
+            'filterList': [{'id': 'noNcmpt'}], 'filterArray': [{'item': list(ncms), 'idInput': 'noNcmpt'}],
+            'detailDatabase': [{'id': 'noNcmpt', 'text': ''}], 'monthDetail': True, 'metricFOB': True,
+            'metricKG': True, 'metricStatistic': True, 'monthStart': '01', 'monthEnd': '12',
+            'formQueue': 'general', 'langDefault': 'pt'}
+
+
+def linhas_comex(resposta):
+    """Resposta da API -> linhas de comex.csv (só meses com quantidade)."""
+    out = []
+    for x in resposta['data']['list']:
+        fob, qt = int(x['vlFob']), int(x['qtEstat'])
+        if x['coNcm'] not in NCMS or qt <= 0:
+            continue
+        out.append({'mes': f"{x['coAno']}-{x['coMes']}", 'ncm': x['coNcm'], 'descricao': NCMS[x['coNcm']],
+                    'valor_fob_usd': fob, 'quantidade': qt, 'usd_por_unidade': round(fob / qt, 2)})
+    return out
+
+
+def comex():
+    hoje = dt.date.today()
+    resposta = baixar_json(COMEX + urllib.parse.quote(json.dumps(filtro_comex(NCMS, 2019, hoje.year))))
+    novas = linhas_comex(resposta)
+    if not novas:
+        raise SystemExit('Comex Stat respondeu sem linhas; nada gravado.')
+    todas = {(l['mes'], l['ncm']): l for l in ler('comex.csv')}
+    todas.update({(l['mes'], l['ncm']): l for l in novas})
+    gravar('comex.csv', ['mes', 'ncm', 'descricao', 'valor_fob_usd', 'quantidade', 'usd_por_unidade'],
+           [todas[k] for k in sorted(todas)])
+    print(f'Comex Stat: {len(novas)} meses x NCM lidos, até {max(l["mes"] for l in novas)}')
+
+
+# ---------------------------------------------------------------- Zoom
+def mensal_zoom(ident, dias):
+    """[{date, price}] diário -> {mes: (mediana, dias)}."""
+    por_mes = defaultdict(list)
+    for d in dias:
+        if d.get('price'):
+            por_mes[d['date'][:7]].append(float(d['price']))
+    return {m: (round(statistics.median(v), 2), len(v)) for m, v in por_mes.items()}
+
+
+def zoom():
+    produtos = ler('zoom_produtos.csv')
+    antigos = {(l['id'], l['mes']): l for l in ler('zoom_mensal.csv')}
+    lidos = 0
+    for p in produtos:
+        try:
+            r = baixar_json(ZOOM.format(id=urllib.parse.quote(p['id'])))['product_price_history']
+        except Exception as erro:  # noqa: BLE001
+            print(f'  {p["id"]}: {erro}', file=sys.stderr)
+            continue
+        if not isinstance(r.get('result'), list):
+            print(f'  {p["id"]}: sem histórico', file=sys.stderr)
+            continue
+        for mes, (med, n) in mensal_zoom(p['id'], r['result']).items():
+            antigos[(p['id'], mes)] = {'id': p['id'], 'mes': mes, 'mediana': f'{med:.2f}', 'dias': n}
+        lidos += 1
+        time.sleep(1)
+    gravar('zoom_mensal.csv', ['id', 'mes', 'mediana', 'dias'], [antigos[k] for k in sorted(antigos)])
+    print(f'Zoom: {lidos} de {len(produtos)} produtos lidos')
+
+
+# ---------------------------------------------------------------- PCPartPicker (imagens)
+# Geometria dos gráficos de 1176 x 484 px salvos em dez/2026: a borda direita do traço (x=1149) é o
+# dia em que a página foi salva e cada dia ocupa 2 px. Linhas de grade cinza (150,150,150) dão a
+# escala: a de cima vale o rótulo mais alto, a de baixo vale $0.
+BORDA_DIREITA, PX_DIA = 1149, 2
+
+
+def ler_grafico(caminho, topo, salvo_em):
+    from PIL import Image
+    import numpy as np
+    im = np.array(Image.open(caminho).convert('RGB')).astype(int)
+    alt, larg, _ = im.shape
+    cinza = np.abs(im - 150).max(axis=2) < 4
+    linhas = [y for y in range(alt) if cinza[y, 60:larg - 30].sum() > larg * 0.5]
+    linhas = [y for i, y in enumerate(linhas) if i == 0 or y - linhas[i - 1] > 2]
+    y_topo, y_zero = linhas[0], linhas[-1]
+    preto = im.sum(axis=2) < 60
+    por_dia = defaultdict(list)
+    for x in range(56 + 16, BORDA_DIREITA + 1):
+        ys = np.where(preto[y_topo:y_zero + 1, x])[0]
+        if len(ys) == 0 or len(ys) > 25:  # sem traço, ou linha vertical de marcação
+            continue
+        valor = (y_zero - (float(np.median(ys)) + y_topo)) / (y_zero - y_topo) * topo
+        if valor < topo * 0.02:  # traço colado no zero = período sem dado
+            continue
+        dia = salvo_em - dt.timedelta(days=(BORDA_DIREITA - x) // PX_DIA)
+        por_dia[dia].append(valor)
+    return {d: round(sum(v) / len(v), 1) for d, v in por_dia.items()}
+
+
+def pcpartpicker(pasta, salvo_em, topos):
+    arquivos = sorted(Path(pasta).glob('*.usd.ram.*.png'))
+    if len(arquivos) != len(topos):
+        raise SystemExit(f'{len(arquivos)} gráficos e {len(topos)} topos: passe um topo por gráfico, na ordem: '
+                         + ', '.join(a.name.split('.')[5:8].__str__() for a in arquivos))
+    todas = {(l['serie'], l['data']): l for l in ler('pcpartpicker_memoria.csv')}
+    for arq, topo in zip(arquivos, topos):
+        serie = '.'.join(arq.name.split('.')[4:8])
+        for dia, v in ler_grafico(arq, topo, salvo_em).items():
+            todas[(serie, dia.isoformat())] = {'serie': serie, 'data': dia.isoformat(), 'preco_medio_usd': v}
+        print(f'PCPartPicker: {serie} lido')
+    gravar('pcpartpicker_memoria.csv', ['serie', 'data', 'preco_medio_usd'], [todas[k] for k in sorted(todas)])
+
+
+# ---------------------------------------------------------------- índice comparável
+def base100(serie):
+    """{mes: valor} -> {mes: índice}, base = média dos meses BASE presentes."""
+    b = [serie[m] for m in BASE if m in serie]
+    if not b:
+        return {}
+    ref = sum(b) / len(b)
+    return {m: round(v / ref * 100, 1) for m, v in sorted(serie.items())}
+
+
+def mediana_de_indices(indices):
+    por_mes = defaultdict(list)
+    for ind in indices:
+        for m, v in ind.items():
+            por_mes[m].append(v)
+    return {m: (round(statistics.median(v), 1), len(v)) for m, v in sorted(por_mes.items())}
+
+
+def encadear(mensal, inicio, nivel, minimo_dias=5):
+    """Índice encadeado: a cada mês, média geométrica da variação dos produtos que têm preço nos
+    dois meses (variação limitada a 1/3x..3x, para um erro de cadastro não dominar). A mediana
+    não serve aqui: a maioria dos anúncios fica parada num mês qualquer e a mediana daria 1.
+    mensal: {id: {mes: preço}}. Começa em `nivel` no mês `inicio`."""
+    meses = sorted({m for p in mensal.values() for m in p if m >= inicio})
+    out, atual = {}, nivel
+    for i, m in enumerate(meses):
+        if i:
+            ant = meses[i - 1]
+            razoes = [min(3, max(1 / 3, p[m] / p[ant])) for p in mensal.values() if m in p and ant in p]
+            if not razoes:
+                continue
+            atual *= statistics.geometric_mean(razoes)
+            out[m] = (round(atual, 1), len(razoes))
+        else:
+            out[m] = (round(atual, 1), sum(1 for p in mensal.values() if m in p))
+    return out
+
+
+def indice():
+    linhas = []
+
+    def add(fonte, serie, pontos, unidade, valores=None):
+        for m, (v, n) in pontos.items():
+            linhas.append({'mes': m, 'fonte': fonte, 'serie': serie, 'indice': v, 'n': n,
+                           'valor': '' if valores is None else valores.get(m, ''), 'unidade': unidade})
+
+    # Arquivo da Internet: R$/GB de desktop, mês a mês (índice já calculado pelo histórico).
+    arq = {}
+    for l in csv.DictReader((DADOS / 'indice_arquivo.csv').open(encoding='utf-8')):
+        if l['gb'] == 'todas':
+            arq.setdefault(l['tipo'], {})[l['data'][:7]] = (float(l['mediana_por_gb']), int(l['n']))
+    for tipo, s in arq.items():
+        ind = base100({m: v for m, (v, _) in s.items()})
+        add('arquivo', tipo, {m: (ind[m], s[m][1]) for m in ind}, 'R$/GB', {m: s[m][0] for m in s})
+
+    # Comex Stat: US$ por unidade importada, em janela de 3 meses (soma do valor / soma da
+    # quantidade). Mês a mês o número pula muito, porque cada mês chega uma mistura diferente.
+    por_ncm = defaultdict(dict)
+    for l in ler('comex.csv'):
+        por_ncm[l['ncm']][l['mes']] = (float(l['valor_fob_usd']), float(l['quantidade']))
+    for ncm, s in por_ncm.items():
+        meses = sorted(s)
+        movel = {}
+        for i in range(2, len(meses)):
+            janela = [s[m] for m in meses[i - 2:i + 1]]
+            movel[meses[i]] = round(sum(f for f, _ in janela) / sum(q for _, q in janela), 2)
+        ind = base100(movel)
+        add('comex', ncm, {m: (v, 3) for m, v in ind.items()}, 'US$/unidade (3 meses)', movel)
+
+    # PCPartPicker: média do mês de cada kit -> índice do kit -> mediana entre os kits do tipo.
+    kits = defaultdict(lambda: defaultdict(list))
+    for l in ler('pcpartpicker_memoria.csv'):
+        kits[l['serie']][l['data'][:7]].append(float(l['preco_medio_usd']))
+    for tipo in ('ddr4', 'ddr5'):
+        indices = [base100({m: sum(v) / len(v) for m, v in s.items()}) for k, s in kits.items() if f'.{tipo}.' in k]
+        if indices:
+            add('pcpartpicker', tipo.upper(), mediana_de_indices([i for i in indices if i]), 'índice')
+
+    # Zoom: só 12 meses, então é encadeado e preso ao nível do Arquivo no primeiro mês em comum.
+    tipos = {l['id']: l['tipo'] for l in ler('zoom_produtos.csv')}
+    mensal = defaultdict(lambda: defaultdict(dict))
+    for l in ler('zoom_mensal.csv'):
+        if int(l['dias']) >= 5 and l['id'] in tipos:
+            mensal[tipos[l['id']]][l['id']][l['mes']] = float(l['mediana'])
+    for tipo, prods in mensal.items():
+        inicio = min(m for p in prods.values() for m in p)
+        nivel = next((r['indice'] for r in linhas if r['fonte'] == 'arquivo' and r['serie'] == tipo and r['mes'] == inicio), None)
+        if nivel is None:
+            print(f'Zoom {tipo}: Arquivo sem o mês {inicio}; índice do Zoom não calculado', file=sys.stderr)
+            continue
+        add('zoom', tipo, encadear(prods, inicio, nivel), 'índice')
+
+    linhas.sort(key=lambda r: (r['fonte'], r['serie'], r['mes']))
+    gravar('indice.csv', ['mes', 'fonte', 'serie', 'indice', 'n', 'valor', 'unidade'], linhas)
+    print(f'Índice: {len(linhas)} pontos')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('partes', nargs='+', choices=['comex', 'zoom', 'pcpartpicker', 'indice'])
+    ap.add_argument('--pasta', help='pasta "..._files" da página do PCPartPicker salva')
+    ap.add_argument('--data', type=dt.date.fromisoformat, help='dia em que a página foi salva (AAAA-MM-DD)')
+    ap.add_argument('--topos', help='rótulo mais alto do eixo de cada gráfico, separado por vírgula')
+    a = ap.parse_args()
+    falhou = False
+    for parte in a.partes:
+        try:
+            if parte == 'comex':
+                comex()
+            elif parte == 'zoom':
+                zoom()
+            elif parte == 'pcpartpicker':
+                if not (a.pasta and a.data and a.topos):
+                    raise SystemExit('pcpartpicker precisa de --pasta, --data e --topos')
+                pcpartpicker(a.pasta, a.data, [float(t) for t in a.topos.split(',')])
+            else:
+                indice()
+        except Exception as erro:  # noqa: BLE001 - uma fonte fora do ar não derruba as outras
+            print(f'{parte}: {erro}', file=sys.stderr)
+            falhou = True
+    sys.exit(1 if falhou else 0)
+
+
+if __name__ == '__main__':
+    main()

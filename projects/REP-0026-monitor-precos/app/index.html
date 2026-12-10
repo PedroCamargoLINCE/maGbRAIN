@@ -131,7 +131,7 @@ td.spark-c svg{display:block;width:96px;height:26px}
 </head>
 <body>
 <nav class="topo" aria-label="Seções">
-  <a href="#resposta">Resposta</a><a href="#brasil">Brasil</a><a href="#mundo">Mundo</a><a href="#produtos">Produtos</a><a href="#contexto">Notícias</a><a href="#fontes">Fontes</a><a href="internacional.html">China e EUA →</a>
+  <a href="#resposta">Resposta</a><a href="#brasil">Brasil</a><a href="#outras">Outras fontes</a><a href="#mundo">Mundo</a><a href="#produtos">Produtos</a><a href="#contexto">Notícias</a><a href="#fontes">Fontes</a><a href="internacional.html">China e EUA →</a>
 </nav>
 <main>
 <header>
@@ -162,6 +162,22 @@ td.spark-c svg{display:block;width:96px;height:26px}
     </div>
     <div id="br-grafico"></div>
     <p class="nota"><span class="ponto cheio"></span> mês com 5 produtos ou mais · <span class="ponto vazio-p"></span> amostra pequena (3 ou 4 produtos) · linha tracejada: meses sem dados no meio</p>
+  </div>
+</section>
+
+<section id="outras" aria-labelledby="t-outras">
+  <h2 id="t-outras">Outras fontes contam a mesma história?</h2>
+  <p class="sub">Quatro medidas independentes, cada uma com seus defeitos, postas na mesma régua: <b>média de julho e agosto de 2025 = 100</b>. Um valor de 400 quer dizer que o preço ficou 4 vezes o daquela época.</p>
+  <div class="cartao">
+    <div class="controles">
+      <div class="pilulas" role="group" aria-label="Tipo de memória">
+        <button type="button" data-fonte-tipo="DDR4" aria-pressed="true">DDR4</button><button type="button" data-fonte-tipo="DDR5" aria-pressed="false">DDR5</button>
+      </div>
+      <label>Período <select id="of-periodo"><option value="24" selected>dois anos</option><option value="0">desde 2019</option><option value="12">último ano</option></select></label>
+    </div>
+    <div id="of-grafico"></div>
+    <div class="rolagem"><table id="of-tabela"></table></div>
+    <p class="nota">Passe o mouse para ver o valor original de cada fonte. A importação mede atacado e mistura capacidades e pentes de servidor, então serve para ver a direção, não o preço de prateleira.</p>
   </div>
 </section>
 
@@ -229,8 +245,14 @@ td.spark-c svg{display:block;width:96px;height:26px}
       <dd>Antes da primeira coleta automática, lemos a TrendForce (spot e contrato) e cinco produtos da KaBuM.</dd>
       <dt><span class="tag noticia">notícia</span> Imprensa especializada</dt>
       <dd>Pontos e percentuais citados por Canaltech, Hardware.com.br, Tom's Hardware, PC Gamer e outros, sempre com o link. Datas com "≈" são aproximadas no próprio texto da notícia.</dd>
-      <dt>O que não temos</dt>
-      <dd>Comparadores com histórico pronto (Zoom, Buscapé, PCPartPicker) bloqueiam leitura automática. Por isso o histórico depende das cópias do Arquivo da Internet.</dd>
+      <dt>Importação (Comex Stat, governo federal), todo mês</dt>
+      <dd>Valor (US$ FOB) e quantidade de tudo o que o Brasil importa, por código NCM, desde 2019. Dividindo um pelo outro sai quanto o país pagou por pente de memória (NCM 8473.30.42), por chip de memória (8542.32.29) ou por placa-mãe (8473.30.41). O gráfico usa janelas de 3 meses, porque mês a mês a mistura de produtos muda muito.</dd>
+      <dt>Zoom, histórico de 12 meses</dt>
+      <dd>A página de cada produto do Zoom mostra o menor preço diário entre as lojas no último ano. O monitor guarda a mediana de cada mês de 19 memórias DDR4 do catálogo do Zoom (desktop e notebook; o catálogo não tem DDR5) e junta os meses num índice encadeado, preso ao nível do Arquivo da Internet em dezembro de 2025, o primeiro mês do Zoom.</dd>
+      <dt>PCPartPicker (EUA), lido das imagens</dt>
+      <dd>O PCPartPicker mostra o preço médio diário de 13 kits de memória nos EUA nos últimos 18 meses, mas só como imagem e atrás de verificação anti-robô. Uma pessoa salva a página e o monitor lê a linha de média pixel a pixel (2 px por dia; erro de até ~1% da escala). Salvo em 10/12/2026.</dd>
+      <dt>O que ainda não temos</dt>
+      <dd>Buscapé e Pangoly (que tem preço médio em reais desde 2022) ficam atrás de verificação anti-robô; o Pangoly pode entrar do mesmo jeito que o PCPartPicker, salvo à mão.</dd>
     </dl>
   </div>
 </section>
@@ -371,12 +393,12 @@ async function carregar() {
     try { const r = await fetch('dados/' + nome, {cache: 'no-cache'}); if (!r.ok) throw 0; return tipo === 'json' ? r.json() : csv(await r.text()); }
     catch { return null; }
   };
-  [D.indice, D.precos, D.spot, D.contrato, D.produtos, D.contexto, D.atualizado, D.arquivo, D.indiceArq] = await Promise.all([
-    pegar('indice.csv'), pegar('precos.csv'), pegar('spot.csv'), pegar('contrato.csv'), pegar('produtos.json', 'json'), pegar('contexto.json', 'json'), pegar('atualizado.json', 'json'), pegar('arquivo.csv'), pegar('indice_arquivo.csv')]);
+  [D.indice, D.precos, D.spot, D.contrato, D.produtos, D.contexto, D.atualizado, D.arquivo, D.indiceArq, D.fontes] = await Promise.all([
+    pegar('indice.csv'), pegar('precos.csv'), pegar('spot.csv'), pegar('contrato.csv'), pegar('produtos.json', 'json'), pegar('contexto.json', 'json'), pegar('atualizado.json', 'json'), pegar('arquivo.csv'), pegar('indice_arquivo.csv'), pegar('fontes/indice.csv')]);
   if (!D.spot && !D.precos) {
     document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="vazio" style="margin-bottom:16px">Não consegui ler a pasta <code>dados/</code>. Se abriu o arquivo direto do disco, rode <code>python -m http.server</code> dentro de <code>app/</code> e abra http://localhost:8000.</div>');
   }
-  D.arquivo ||= []; D.indiceArq ||= [];
+  D.arquivo ||= []; D.indiceArq ||= []; D.fontes ||= [];
   juntarArquivo();
   D.indice ||= []; D.precos ||= []; D.spot ||= []; D.contrato ||= []; D.produtos ||= {}; D.contexto ||= {modelos: [], fatos: []};
   const coletas = [...new Set(D.indice.map(l => l.data))].sort();
@@ -402,6 +424,12 @@ function montarSeletores() {
   $('#spot-item').innerHTML = itens.map(i => `<option>${esc(i)}</option>`).join('');
   for (const id of ['#br-gb', '#br-periodo']) $(id).onchange = desenharBrasil;
   $('#spot-item').onchange = desenharSpot;
+  for (const b of document.querySelectorAll('[data-fonte-tipo]')) b.onclick = () => {
+    fonteTipo = b.dataset.fonteTipo;
+    for (const o of document.querySelectorAll('[data-fonte-tipo]')) o.setAttribute('aria-pressed', o === b);
+    desenharFontes();
+  };
+  $('#of-periodo').onchange = desenharFontes;
   for (const b of document.querySelectorAll('[data-medida]')) b.onclick = () => {
     medida = b.dataset.medida;
     for (const o of document.querySelectorAll('[data-medida]')) o.setAttribute('aria-pressed', String(o === b));
@@ -411,7 +439,7 @@ function montarSeletores() {
   $('#p-busca').oninput = () => { limiteProdutos = 30; desenharProdutos(); };
 }
 
-function desenharTudo() { desenharResumo(); desenharBrasil(); desenharSpot(); desenharModelos(); desenharProdutos(); desenharFatos(); }
+function desenharTudo() { desenharResumo(); desenharBrasil(); desenharFontes(); desenharSpot(); desenharModelos(); desenharProdutos(); desenharFatos(); }
 
 // ------------------------------------------------------------------ resumo
 function seta(v) { if (v == null || isNaN(v)) return '<span class="neutro">—</span>'; const c = v < -0.05 ? 'desce' : v > 0.05 ? 'sobe' : 'neutro'; return `<span class="seta ${c}">${v < -0.05 ? '▼' : v > 0.05 ? '▲' : '■'} ${PCT(v)}</span>`; }
@@ -495,6 +523,33 @@ function desenharBrasil() {
     marcos: inicioDiaria && D.indiceArq.length ? [{x: parseData(inicioDiaria), rotulo: 'leitura diária →'}] : [],
     vazio: 'Sem pontos suficientes para esse filtro ainda.'
   });
+}
+
+// ------------------------------------------------------------------ outras fontes
+let fonteTipo = 'DDR4';
+const FONTES = [
+  {fonte: 'arquivo', nome: 'Lojas BR (Arquivo da Internet)', cor: '--s1', fmt: v => BRL(v) + '/GB', det: n => `${n} produtos`},
+  {fonte: 'zoom', nome: 'Zoom (menor preço, BR)', cor: '--s3', so: 'DDR4', det: n => `${n} produtos com preço nos dois meses`},
+  {fonte: 'pcpartpicker', nome: 'PCPartPicker (EUA)', cor: '--s2', det: n => `mediana de ${n} kits`},
+  {fonte: 'comex', serie: '84733042', nome: 'Importação BR: US$ por pente', cor: '--tinta-2', tracejado: true, fmt: v => 'US$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + ' por unidade', det: () => 'janela de 3 meses'},
+];
+function desenharFontes() {
+  const periodo = +$('#of-periodo').value, corte = periodo ? new Date(Date.now() - periodo * 30.44 * 864e5) : null;
+  const series = FONTES.filter(f => !f.so || f.so === fonteTipo).map(f => {
+    const linhas = D.fontes.filter(l => l.fonte === f.fonte && l.serie === (f.serie || fonteTipo));
+    return {...f, cor: cor(f.cor), lacuna: 50, linhas, pontos: linhas.map(l => ({
+      x: parseData(l.mes + '-15'), y: +l.indice, rotuloX: nomeMes(l.mes),
+      html: (l.valor !== '' && f.fmt ? esc(f.fmt(+l.valor)) + ' · ' : '') + esc(f.det(l.n))})).filter(p => !corte || p.x >= corte)};
+  }).filter(s => s.pontos.length);
+  grafico($('#of-grafico'), series, {fmtY: v => v.toLocaleString('pt-BR', {maximumFractionDigits: 0}), altura: 320, vazio: 'Sem dados das outras fontes ainda.'});
+  // Tabela: último mês de cada fonte e quanto mudou em 3 e 12 meses.
+  const linha = s => {
+    const l = s.linhas, u = l.at(-1); if (!u) return '';
+    const ha = k => l.find(x => x.mes === mesesAntes(u.mes, k));
+    const v = k => { const a = ha(k); return a ? seta((+u.indice / +a.indice - 1) * 100) : '<span class="neutro">—</span>'; };
+    return `<tr><td><span style="color:${s.cor}">■</span> ${esc(s.nome)}</td><td>${esc(nomeMes(u.mes))}</td><td><b>${(+u.indice).toLocaleString('pt-BR', {maximumFractionDigits: 0})}</b></td><td>${v(3)}</td><td>${v(12)}</td></tr>`;
+  };
+  $('#of-tabela').innerHTML = series.length ? `<thead><tr><th>Fonte</th><th>Último mês</th><th>Índice</th><th>em 3 meses</th><th>em 12 meses</th></tr></thead><tbody>${series.map(linha).join('')}</tbody>` : '';
 }
 
 // ------------------------------------------------------------------ mundo

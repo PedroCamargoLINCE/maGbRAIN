@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-10-monitor-precos-outras-fontes",
+  "date": "2026-12-10",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Três fontes novas de histórico no monitor de preços (importações do Comex Stat, histórico do Zoom e gráficos do PCPartPicker lidos das imagens), comparadas com o Arquivo da Internet num índice comum.",
+  "types": [
+    "research",
+    "code",
+    "test"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro (PedroCamargoLINCE) pediu outras fontes de séries históricas, aprovou a proposta e salvou as páginas do PCPartPicker na thread do projeto em 10/12/2026; perfil confirmado em 18/11/2026.",
+  "tools": [
+    "Claude Code",
+    "GitHub Actions"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-10-outras-fontes.md"
+    },
+    {
+      "label": "Índice das outras fontes",
+      "path": "projects/REP-0026-monitor-precos/app/dados/fontes/indice.csv"
+    }
+  ]
+}
