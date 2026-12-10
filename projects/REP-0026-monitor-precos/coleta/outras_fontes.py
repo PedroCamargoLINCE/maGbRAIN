@@ -17,19 +17,25 @@ Partes (rode uma ou várias):
   pangoly       Lê os arquivos JSON do Pangoly (média, mínimo e máximo diários em reais, região
                 Brasil, desde jul/2022) que uma pessoa baixou pelo próprio navegador, de
                 /en/price-trends/data/ram/<categoria> (ver handoffs/2026-12-10-outras-fontes.md).
-                Precisa de --pasta; os arquivos se chamam pangoly-<categoria>*.json.
+                Precisa de --pasta; os arquivos se chamam pangoly-<categoria>*.json (uma
+                categoria de memória) ou pangoly-todos*.json (todas as categorias do menu).
+                A série diária inteira fica em brutos/pangoly_diario.csv.gz (fora do site); a
+                página lê médias semanais, um arquivo por tipo de peça em dados/fontes/pangoly/.
   indice        Junta tudo num índice comparável (média de julho e agosto de 2025 = 100) em
                 dados/fontes/indice.csv, que a página lê.
 
 Uso: python outras_fontes.py comex zoom indice
 Nenhum valor é estimado: se uma fonte falhar, ela fica com o que já tinha.
 """
-import argparse, csv, datetime as dt, json, statistics, sys, time, urllib.parse, urllib.request
+import argparse, csv, datetime as dt, gzip, io, json, statistics, sys, time, urllib.parse, urllib.request
 from collections import defaultdict
 from pathlib import Path
 
 DADOS = Path(__file__).resolve().parents[1] / 'app' / 'dados'
 FONTES = DADOS / 'fontes'
+BRUTOS = Path(__file__).resolve().parents[1] / 'brutos'
+PANGOLY_DIARIO = BRUTOS / 'pangoly_diario.csv.gz'
+CAMPOS_PANGOLY = ['categoria', 'data', 'media', 'minimo', 'maximo']
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
       'Accept': 'application/json', 'Accept-Language': 'pt-BR,pt;q=0.9'}
 BASE = ('2025-07', '2025-08')  # meses-base do índice (=100): antes da alta, com dado em todas as fontes
@@ -189,10 +195,32 @@ def linhas_pangoly(categoria, dados):
              'maximo': maxi.get(dia(t), '')} for t, v in dados['avg']]
 
 
+def ler_pangoly():
+    if not PANGOLY_DIARIO.exists():
+        return []
+    with gzip.open(PANGOLY_DIARIO, 'rt', encoding='utf-8', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def semanal_pangoly(linhas):
+    """Linhas diárias -> média de cada semana (segunda-feira) por categoria, para a página."""
+    sem = defaultdict(lambda: defaultdict(list))
+    for l in linhas:
+        d = dt.date.fromisoformat(l['data'])
+        sem[l['categoria']][(d - dt.timedelta(days=d.weekday())).isoformat()].append(l)
+    out = []
+    for c in sorted(sem):
+        for s, ls in sorted(sem[c].items()):
+            media = lambda k: round(statistics.fmean(float(x[k]) for x in ls if x[k] != ''), 2) if any(x[k] != '' for x in ls) else ''
+            out.append({'categoria': c, 'semana': s, 'media': media('media'), 'minimo': media('minimo'),
+                        'maximo': media('maximo'), 'dias': len(ls)})
+    return out
+
+
 def pangoly(pasta):
     """Aceita pangoly-<categoria>*.json (só memória, uma categoria por arquivo) e
     pangoly-todos*.json ({"<tipo>/<categoria>": {avg, min, max} | null}, todas as do menu)."""
-    todas = {(l['categoria'], l['data']): l for l in ler('pangoly.csv')}
+    todas = {(l['categoria'], l['data']): l for l in ler_pangoly()}
     lidos = 0
     for arq in sorted(Path(pasta).glob('pangoly-*.json')):
         try:
@@ -203,7 +231,7 @@ def pangoly(pasta):
         if 'avg' in dados:
             series = {'ram/' + arq.stem.split(' ')[0].replace('pangoly-', ''): dados}
         else:
-            series = {k: v for k, v in dados.items() if v and v.get('avg')}
+            series = {k: v for k, v in dados.items() if isinstance(v, dict) and v.get('avg')}
         for categoria, d in series.items():
             for l in linhas_pangoly(categoria, d):
                 todas[(l['categoria'], l['data'])] = l
@@ -211,7 +239,29 @@ def pangoly(pasta):
         print(f'Pangoly: {arq.name} lido ({len(series)} séries)')
     if not lidos:
         raise SystemExit('nenhum JSON do Pangoly com dados na pasta')
-    gravar('pangoly.csv', ['categoria', 'data', 'media', 'minimo', 'maximo'], [todas[k] for k in sorted(todas)])
+    linhas = [todas[k] for k in sorted(todas)]
+    BRUTOS.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, CAMPOS_PANGOLY, lineterminator='\n')
+    w.writeheader()
+    w.writerows(linhas)
+    with gzip.GzipFile(PANGOLY_DIARIO, 'wb', mtime=0) as f:  # mtime=0: mesmo conteúdo, mesmo arquivo
+        f.write(buf.getvalue().encode('utf-8'))
+    semanas = semanal_pangoly(linhas)
+    pasta_site = FONTES / 'pangoly'
+    pasta_site.mkdir(parents=True, exist_ok=True)
+    tipos = sorted({l['categoria'].split('/')[0] for l in semanas})
+    for antigo in pasta_site.glob('*.csv'):
+        if antigo.stem not in tipos:
+            antigo.unlink()
+    for t in tipos:
+        gravar(f'pangoly/{t}.csv', ['categoria', 'semana', 'media', 'minimo', 'maximo', 'dias'],
+               [l for l in semanas if l['categoria'].split('/')[0] == t])
+    cats = sorted({l['categoria'] for l in linhas})
+    resumo = {'ate': max(l['data'] for l in linhas), 'desde': min(l['data'] for l in linhas),
+              'categorias': {t: [c.split('/', 1)[1] for c in cats if c.split('/')[0] == t] for t in tipos}}
+    (pasta_site / 'categorias.json').write_text(json.dumps(resumo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'Pangoly: {len(cats)} categorias, {len(linhas)} dias-categoria, até {resumo["ate"]}')
 
 
 # ---------------------------------------------------------------- índice comparável
@@ -295,12 +345,16 @@ def indice():
     # Pangoly: média mensal de cada capacidade -> índice -> mediana entre as capacidades do tipo.
     # O valor mostrado é o R$/GB mediano entre as capacidades.
     cats = defaultdict(lambda: defaultdict(list))
-    for l in ler('pangoly.csv'):
+    for l in ler_pangoly():
         cats[l['categoria']][l['data'][:7]].append(float(l['media']))
     for tipo in ('ddr4', 'ddr5'):
         sel = {c: {m: sum(v) / len(v) for m, v in s.items()} for c, s in cats.items() if c.startswith('ram/') and c.endswith(tipo)}
         if not sel:
             continue
+        # Só as capacidades que existem desde o começo: uma que entra no meio (48 GB, 96 GB) mudaria a
+        # mediana por mudar a cesta, não o preço.
+        inicio = min(min(s) for s in sel.values())
+        sel = {c: s for c, s in sel.items() if min(s) == inicio}
         ind = mediana_de_indices([base100(s) for s in sel.values()])
         por_gb = defaultdict(list)
         for c, s in sel.items():

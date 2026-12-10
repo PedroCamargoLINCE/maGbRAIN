@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-10-monitor-precos-pangoly",
+  "date": "2026-12-10",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Pangoly como série principal da memória RAM no monitor de preços e página nova com o preço médio de 135 categorias de peça (processador, placa de vídeo, memória, SSD, HD, placa-mãe, fonte, monitor, gabinete e cooler) desde 2022.",
+  "types": [
+    "research",
+    "code",
+    "test"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro (PedroCamargoLINCE) pediu o Pangoly como série principal e todas as categorias, e baixou os dados na thread do projeto em 10/12/2026; perfil confirmado em 18/11/2026.",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-10-pangoly-todas-as-pecas.md"
+    },
+    {
+      "label": "Página com todas as peças",
+      "path": "projects/REP-0026-monitor-precos/app/historico.html"
+    }
+  ]
+}

@@ -30,14 +30,14 @@
 
 <section id="brasil" aria-labelledby="t-br">
   <h2 id="t-br">Como o preço chegou até aqui</h2>
-  <p class="sub">Preço típico das memórias de desktop no Brasil, mês a mês<span id="br-ate"></span>.</p>
+  <p class="sub">Preço médio das memórias de desktop nas lojas do Brasil, semana a semana<span id="br-ate"></span>, segundo o Pangoly.</p>
   <div class="painel">
     <div class="controles">
       <div class="pilulas" role="group" aria-label="Medida">
         <button type="button" data-medida="por_gb" aria-pressed="true">R$ por GB</button><button type="button" data-medida="pente" aria-pressed="false">R$ por produto</button>
       </div>
-      <label>Capacidade <select id="br-gb"><option value="todas">todas</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></label>
-      <label>Período <select id="br-periodo"><option value="0">tudo</option><option value="12">último ano</option><option value="6">6 meses</option></select></label>
+      <label>Capacidade <select id="br-gb"><option value="todas">todas</option></select></label>
+      <label>Período <select id="br-periodo"><option value="0">desde 2022</option><option value="24">dois anos</option><option value="12">último ano</option><option value="6">6 meses</option></select></label>
     </div>
     <div id="br-grafico"></div>
     <div class="legenda" id="br-legenda"></div>
@@ -163,21 +163,26 @@ const COR = {DDR4: '--s1', DDR5: '--s2'};
 // ------------------------------------------------------------------ dados
 const D = {};
 async function carregar() {
-  [D.indice, D.precos, D.spot, D.contrato, D.produtos, D.contexto, D.atualizado, D.arquivo, D.indiceArq, D.fontes] = await Promise.all([
-    pegar('dados/indice.csv'), pegar('dados/precos.csv'), pegar('dados/spot.csv'), pegar('dados/contrato.csv'), pegar('dados/produtos.json', 'json'), pegar('dados/contexto.json', 'json'), pegar('dados/atualizado.json', 'json'), pegar('dados/arquivo.csv'), pegar('dados/indice_arquivo.csv'), pegar('dados/fontes/indice.csv')]);
+  [D.indice, D.precos, D.spot, D.contrato, D.produtos, D.contexto, D.atualizado, D.arquivo, D.indiceArq, D.fontes, D.pangoly, D.pangolyInfo] = await Promise.all([
+    pegar('dados/indice.csv'), pegar('dados/precos.csv'), pegar('dados/spot.csv'), pegar('dados/contrato.csv'), pegar('dados/produtos.json', 'json'), pegar('dados/contexto.json', 'json'), pegar('dados/atualizado.json', 'json'), pegar('dados/arquivo.csv'), pegar('dados/indice_arquivo.csv'), pegar('dados/fontes/indice.csv'), pegar('dados/fontes/pangoly/ram.csv'), pegar('dados/fontes/pangoly/categorias.json', 'json')]);
   if (!D.spot && !D.precos) {
     $('main').insertAdjacentHTML('afterbegin', '<div class="vazio" style="margin-bottom:16px">Não consegui ler a pasta <code>dados/</code>. Se abriu o arquivo direto do disco, rode <code>python -m http.server</code> dentro de <code>app/</code> e abra http://localhost:8000.</div>');
   }
-  D.arquivo ||= []; D.indiceArq ||= []; D.fontes ||= [];
+  D.arquivo ||= []; D.indiceArq ||= []; D.fontes ||= []; D.pangoly ||= [];
   juntarArquivo();
+  prepararPangoly();
   D.indice ||= []; D.precos ||= []; D.spot ||= []; D.contrato ||= []; D.produtos ||= {}; D.contexto ||= {modelos: [], fatos: []};
   const coletas = [...new Set(D.indice.map(l => l.data))].sort();
   const meses = [...new Set(D.indiceArq.map(l => l.data))].sort();
   const ultima = D.atualizado?.ultima_coleta || coletas.at(-1);
   $('#estado-coleta').innerHTML = ultima ? `Atualizado em <b>${dataBR(parseData(ultima))}</b>` : 'A leitura diária ainda não rodou.';
-  if (meses.length) {
+  if (D.pangoly.length) {
+    const ate = D.pangolyInfo?.ate || D.pangoly.at(-1).semana;
+    $('#br-ate').textContent = `, de ${mesExtenso(D.pangoly[0].semana)} a ${dataBR(parseData(ate))}`;
+    $('#br-nota').innerHTML = `Cada ponto é a média da semana do preço médio que o Pangoly calcula, todo dia, com as ofertas de memória das lojas brasileiras que ele acompanha. A capacidade "todas" é a mediana entre as capacidades que o Pangoly acompanha desde 2022 (${Object.entries(D.pgCesta).map(([t, g]) => `${g.map(Number).sort((a, b) => a - b).join(', ')} GB na ${t}`).join('; ')}). A série é baixada à mão (o site bloqueia leitura automática), por isso termina em ${dataBR(parseData(ate))}; o que veio depois está na leitura diária da KaBuM, mais abaixo e no quadro do topo.`;
+  } else if (meses.length) {
     $('#br-ate').textContent = `, de ${mesExtenso(meses[0])} até hoje`;
-    $('#br-nota').textContent = `Os pontos mensais vêm de ${D.arquivo.filter(l => l.disponivel !== '0').length} preços lidos em cópias antigas das páginas da KaBuM, Pichau e Terabyte (${mesExtenso(meses[0])} a ${mesExtenso(meses.at(-1))}); o ponto final, da leitura diária do catálogo inteiro da KaBuM. A comparação entre as duas fontes é aproximada.`;
+    $('#br-nota').textContent = `Os pontos mensais vêm de ${D.arquivo.filter(l => l.disponivel !== '0').length} preços lidos em cópias antigas das páginas da KaBuM, Pichau e Terabyte; o ponto final, da leitura diária do catálogo inteiro da KaBuM.`;
   }
   D.itemSpot = [...new Set(D.spot.map(l => l.item))].sort((a, b) => serieSpot(b).length - serieSpot(a).length || a.localeCompare(b))[0];
   ligarControles();
@@ -216,12 +221,48 @@ function ligarControles() {
 function desenharTudo() { desenharResumo(); desenharBrasil(); desenharFontes(); desenharFaixas(); desenharSpot(); desenharModelos(); desenharProdutos(); desenharFatos(); }
 
 // ------------------------------------------------------------------ resposta
-// Série brasileira de R$/GB por tipo: um ponto por mês (Arquivo) + a última leitura de cada mês da coleta diária.
+// ------------------------------------------------------------------ Pangoly (série principal)
+// ram.csv: categoria (ram/16gb-ddr4), semana, media, minimo, maximo, dias. Fica em D.pg[tipo][gb] = [{x, semana, media, ...}].
+function prepararPangoly() {
+  D.pg = {DDR4: {}, DDR5: {}};
+  for (const l of D.pangoly) {
+    const m = /^ram\/(\d+)gb-(ddr\d)$/.exec(l.categoria);
+    if (!m || !D.pg[m[2].toUpperCase()]) continue;
+    (D.pg[m[2].toUpperCase()][m[1]] ||= []).push({x: parseData(l.semana), semana: l.semana, gb: +m[1], media: +l.media, minimo: +l.minimo || null, maximo: +l.maximo || null, dias: +l.dias});
+  }
+  // "todas" usa só as capacidades que existem desde o começo da série do tipo (as que entram no meio,
+  // como 48 e 96 GB, mudariam a mediana por mudar a cesta, não o preço).
+  D.pgCesta = {};
+  for (const [t, caps] of Object.entries(D.pg)) {
+    const ini = Math.min(...Object.values(caps).map(l => +l[0].x));
+    D.pgCesta[t] = Object.keys(caps).filter(g => +caps[g][0].x - ini <= 28 * 864e5);
+  }
+  const gbs = [...new Set(Object.values(D.pg).flatMap(t => Object.keys(t)))].map(Number).sort((a, b) => a - b);
+  if (gbs.length) $('#br-gb').innerHTML = '<option value="todas">todas</option>' + gbs.map(g => `<option value="${g}">${g} GB</option>`).join('');
+}
+// Pontos semanais de um tipo. gb = 'todas' -> mediana, semana a semana, entre as capacidades que têm preço.
+function semanasPangoly(tipo, gb, porGB = true) {
+  const caps = D.pg?.[tipo] || {};
+  const val = q => porGB ? q.media / q.gb : q.media;
+  if (gb !== 'todas') return (caps[gb] || []).map(q => ({...q, y: val(q), caps: 1}));
+  const porSemana = {};
+  for (const g of D.pgCesta[tipo] || []) for (const q of caps[g]) (porSemana[q.semana] ||= []).push(q);
+  return Object.entries(porSemana).sort().map(([semana, qs]) => ({x: parseData(semana), semana, y: mediana(qs.map(val)), caps: qs.length, qs}));
+}
+function mediana(v) { const s = [...v].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }
+// Série brasileira de R$/GB por tipo, um ponto por mês: Pangoly (média das semanas do mês) e, depois
+// do último mês do Pangoly, a leitura diária da KaBuM ajustada ao nível do Pangoly no mês em que as duas existem.
 function serieBR(tipo, gb = 'todas') {
   const porMes = {};
-  for (const l of D.indiceArq) if (l.tipo === tipo && String(l.gb) === gb) porMes[l.data.slice(0, 7)] = {...l, mensal: true};
-  for (const l of [...D.indice].sort((a, b) => a.data.localeCompare(b.data))) if (l.tipo === tipo && String(l.gb) === gb) porMes[l.data.slice(0, 7)] = l;
-  return Object.entries(porMes).sort().map(([mes, l]) => ({mes, data: l.data, v: +l.mediana_por_gb, n: +l.n, fonte: l.fonte}));
+  for (const q of semanasPangoly(tipo, gb)) (porMes[q.semana.slice(0, 7)] ||= []).push(q);
+  const pg = Object.entries(porMes).sort().map(([mes, qs]) => ({mes, data: qs.at(-1).semana, v: qs.reduce((a, q) => a + q.y, 0) / qs.length, n: Math.max(...qs.map(q => q.caps)), fonte: 'Pangoly'}));
+  const kab = {};
+  for (const l of [...D.indice].sort((a, b) => a.data.localeCompare(b.data))) if (l.tipo === tipo && String(l.gb) === gb) kab[l.data.slice(0, 7)] = l;
+  if (!pg.length) return Object.entries(kab).sort().map(([mes, l]) => ({mes, data: l.data, v: +l.mediana_por_gb, n: +l.n, fonte: l.fonte}));
+  const ult = pg.at(-1), ponte = kab[ult.mes];
+  if (ponte) for (const [mes, l] of Object.entries(kab).sort()) if (mes > ult.mes)
+    pg.push({mes, data: l.data, v: +l.mediana_por_gb * ult.v / +ponte.mediana_por_gb, n: +l.n, fonte: 'coletor', ajustado: true});
+  return pg;
 }
 function mesesAntes(mes, k) { const [a, m] = mes.split('-').map(Number); const t = a * 12 + m - 1 - k; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; }
 function leituraBR(tipo) {
@@ -246,7 +287,7 @@ function desenharResumo() {
     blocos.push(`<div class="leitura"><div class="rot"><i style="background:var(${COR[r.tipo]})"></i>${r.tipo} no Brasil</div>
       <div class="val">${BRL(r.u.v)}<small>por GB</small></div><div class="fichas">${fichas.join('')}</div>
       <div class="mini">${spark(serie, cor(COR[r.tipo]), 300, 44, cor(COR[r.tipo] + '-f'))}</div>
-      <div class="pe">${nomeMes(r.u.mes)} · ${r.u.n} produtos${r.u.n < 5 ? ' (amostra pequena)' : ''} ${tagFonte(r.u.fonte)}</div></div>`);
+      <div class="pe">${r.u.fonte === 'Pangoly' ? `média de ${nomeMes(r.u.mes)} · Pangoly, ${r.u.n} capacidades` : `${nomeMes(r.u.mes)} · ${r.u.n} produtos${r.u.ajustado ? ', no nível do Pangoly' : ''}${r.u.n < 5 ? ' (amostra pequena)' : ''}`} ${tagFonte(r.u.fonte)}</div></div>`);
   }
   if (!leituras.length) {
     const fb = D.precos.find(l => l.id === '172365');
@@ -273,13 +314,34 @@ function desenharResumo() {
   const caiu = leituras.every(r => r.vsPico <= -5), algum = leituras.some(r => r.vsPico <= -5);
   const [classe, estado, titulo] = caiu ? ['queda', 'desce', 'Baixou um pouco desde o pico, mas segue muito acima de antes da alta.']
     : algum ? ['meio', 'neutro', `Em parte: ${leituras.find(r => r.vsPico <= -5).tipo} recuou do pico, ${leituras.find(r => r.vsPico > -5).tipo} não.`]
-    : ['alta', 'sobe', 'Não baixou. No Brasil, a RAM está no ponto mais caro dos últimos dois anos.'];
+    : ['alta', 'sobe', `Não baixou. No Brasil, a RAM está no ponto mais caro desde ${D.pg && Object.keys(D.pg.DDR4).length ? 'pelo menos 2022' : 'o começo da série'}.`];
   v.className = 'veredito ' + classe;
   v.innerHTML = `<span class="estado">${TRI[estado]}${{queda: 'Recuando', meio: 'Em parte', alta: 'No pico'}[classe]}</span><p>${titulo}${spotTxt}</p>`;
 }
 
 // ------------------------------------------------------------------ Brasil
 function desenharBrasil() {
+  if (!D.pangoly.length) return desenharBrasilArquivo();
+  const gb = $('#br-gb').value, periodo = +$('#br-periodo').value, porGB = medida === 'por_gb';
+  const corte = periodo ? new Date(Date.now() - periodo * 30.44 * 864e5) : null;
+  const fmt = v => BRL(v) + (porGB ? '/GB' : '');
+  const series = ['DDR4', 'DDR5'].map(t => ({
+    nome: t, cor: cor(COR[t]), lacuna: 21, semPontos: true,
+    pontos: semanasPangoly(t, gb, porGB).filter(q => !corte || q.x >= corte).map(q => ({x: q.x, y: q.y,
+      rotuloX: 'semana de ' + dataBR(q.x),
+      html: gb === 'todas'
+        ? `mediana de ${q.caps} capacidades: ${q.qs.sort((a, b) => a.gb - b.gb).map(c => `${c.gb} GB ${BRL(porGB ? c.media / c.gb : c.media)}`).join(', ')}`
+        : `${q.minimo ? `do mais barato ao mais caro: ${BRL(porGB ? q.minimo / q.gb : q.minimo)} a ${BRL(porGB ? q.maximo / q.gb : q.maximo)}` : ''}`}))
+  })).filter(s => s.pontos.length);
+  const eventos = (D.contexto.fatos || []).map(f => ({x: parseData(f.data), texto: f.texto,
+    html: `<b>${dataBR(parseData(f.data))}</b> · ${esc(f.fonte)}<br>${esc(f.texto)}`}));
+  const tem = series.some(s => s.pontos.length > 1);
+  grafico($('#br-grafico'), tem ? series : [], {fmtY: fmt, fmtEixo: BRL0, altura: 380, rotulosFim: true, doZero: true, eventos,
+    vazio: 'O Pangoly não tem essa capacidade nesse tipo de memória.'});
+  $('#br-legenda').innerHTML = tem ? '<span><i class="marco"></i>notícia (passe o mouse ou toque)</span>' : '';
+}
+// Sem o arquivo do Pangoly: a série antiga (Arquivo da Internet mês a mês + leitura diária da KaBuM).
+function desenharBrasilArquivo() {
   const gb = $('#br-gb').value, periodo = +$('#br-periodo').value;
   const corte = periodo ? new Date(Date.now() - periodo * 30.44 * 864e5) : null;
   const linhas = [...D.indiceArq.map(l => ({...l, mensal: true})), ...D.indice];
@@ -290,16 +352,10 @@ function desenharBrasil() {
       rotuloX: l.mensal ? nomeMes(l.data) : null,
       html: `${esc(l.n)} produtos${+l.n < 5 ? ' (amostra pequena)' : ''}<br>metade custava entre ${BRL(+l.p25)} e ${BRL(+l.p75)}<br>${tagFonte(l.fonte)}`}))
   })).map(s => ({...s, pontos: corte ? s.pontos.filter(p => p.x >= corte) : s.pontos})).filter(s => s.pontos.length);
-  const inicioDiaria = D.indice.map(l => l.data).sort()[0];
-  const eventos = (D.contexto.fatos || []).map(f => ({x: parseData(f.data), texto: f.texto,
-    html: `<b>${dataBR(parseData(f.data))}</b> · ${esc(f.fonte)}<br>${esc(f.texto)}`}));
   const tem = series.some(s => s.pontos.length > 1);
-  grafico($('#br-grafico'), tem ? series : [], {
-    fmtY: v => BRL(v) + (medida === 'por_gb' ? '/GB' : ''), fmtEixo: BRL0, altura: 380, rotulosFim: true, doZero: true, eventos,
-    marcos: inicioDiaria && D.indiceArq.length ? [{x: parseData(inicioDiaria), rotulo: 'leitura diária'}] : [],
-    vazio: 'Sem pontos suficientes para esse filtro ainda.'
-  });
-  $('#br-legenda').innerHTML = tem ? '<span><i class="oco"></i>amostra pequena (3 ou 4 produtos)</span><span><i style="background:repeating-linear-gradient(90deg,var(--tinta-2) 0 2px,transparent 2px 6px)"></i>meses sem dados no meio</span><span><i class="marco"></i>notícia (passe o mouse ou toque)</span>' : '';
+  grafico($('#br-grafico'), tem ? series : [], {fmtY: v => BRL(v) + (medida === 'por_gb' ? '/GB' : ''), fmtEixo: BRL0, altura: 380, rotulosFim: true, doZero: true,
+    vazio: 'Sem pontos suficientes para esse filtro ainda.'});
+  $('#br-legenda').innerHTML = '';
 }
 
 // ------------------------------------------------------------------ outras fontes

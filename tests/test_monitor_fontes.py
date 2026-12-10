@@ -1,4 +1,5 @@
-import csv, importlib.util, tempfile, unittest
+import csv, importlib.util, json, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +49,32 @@ class Pangoly(unittest.TestCase):
                          [{'categoria': '8gb-ddr4', 'data': '2022-07-11', 'media': 242.67, 'minimo': 200.0, 'maximo': 300.0}])
 
 
+    def test_semanal(self):
+        linhas = [{'categoria': 'cpu/am4-vermeer', 'data': d, 'media': m, 'minimo': '', 'maximo': 30}
+                  for d, m in [('2026-12-07', 10), ('2026-12-08', 20), ('2026-12-14', 40)]]
+        self.assertEqual(of.semanal_pangoly(linhas), [
+            {'categoria': 'cpu/am4-vermeer', 'semana': '2026-12-07', 'media': 15.0, 'minimo': '', 'maximo': 30.0, 'dias': 2},
+            {'categoria': 'cpu/am4-vermeer', 'semana': '2026-12-14', 'media': 40.0, 'minimo': '', 'maximo': 30.0, 'dias': 1}])
+
+    def test_arquivo_com_todas_as_categorias(self):
+        ms = 1796774400000  # 2026-12-07
+        todos = {'cpu/am4-vermeer': {'avg': [[ms, 1000.0]], 'min': [[ms, 900.0]], 'max': [[ms, 1100.0]]},
+                 'psu/850w-standard': None, 'ram/8gb-ddr4': {'avg': [[ms, 700.0]]}}
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            (t / 'in').mkdir()
+            (t / 'in' / 'pangoly-todos.json').write_text(json.dumps(todos), encoding='utf-8')
+            with mock.patch.object(of, 'FONTES', t / 'fontes'), mock.patch.object(of, 'BRUTOS', t / 'brutos'), \
+                    mock.patch.object(of, 'PANGOLY_DIARIO', t / 'brutos' / 'd.csv.gz'):
+                of.pangoly(t / 'in')
+                self.assertEqual(len(of.ler_pangoly()), 2)
+                info = json.loads((t / 'fontes' / 'pangoly' / 'categorias.json').read_text(encoding='utf-8'))
+                self.assertEqual(info['categorias'], {'cpu': ['am4-vermeer'], 'ram': ['8gb-ddr4']})
+                cpu = list(csv.DictReader((t / 'fontes' / 'pangoly' / 'cpu.csv').open(encoding='utf-8')))
+                self.assertEqual(cpu[0]['semana'], '2026-12-07')
+                self.assertEqual(cpu[0]['media'], '1000.0')
+
+
 class Indice(unittest.TestCase):
     def test_base100(self):
         self.assertEqual(of.base100({'2025-07': 10, '2025-08': 30, '2026-01': 80}),
@@ -61,6 +88,13 @@ class Indice(unittest.TestCase):
             self.assertIn(f, fontes)
         for l in linhas:
             self.assertGreater(float(l['indice']), 0)
+
+    def test_pangoly_no_site(self):
+        info = json.loads((of.FONTES / 'pangoly' / 'categorias.json').read_text(encoding='utf-8'))
+        for tipo, cats in info['categorias'].items():
+            linhas = list(csv.DictReader((of.FONTES / 'pangoly' / f'{tipo}.csv').open(encoding='utf-8')))
+            self.assertEqual({l['categoria'].split('/', 1)[1] for l in linhas}, set(cats))
+        self.assertIn('16gb-ddr4', info['categorias']['ram'])
 
 
 class PCPartPicker(unittest.TestCase):
