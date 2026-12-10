@@ -1,12 +1,12 @@
 name: Monitor de preços (coleta diária)
-# REP-0026: lê os preços da KaBuM e o spot da TrendForce uma vez por dia,
+# REP-0026: lê os preços da KaBuM (memória RAM, placa de vídeo, processador e SSD) e o spot da TrendForce uma vez por dia,
 # grava em projects/REP-0026-monitor-precos/app/dados/ e republica o mapa.
 on:
   schedule:
     - cron: '0 10 * * *'   # 7h em Brasília
   push:
     branches: [main]
-    paths: [projects/REP-0026-monitor-precos/coleta/coletar.py, .github/workflows/monitor-precos.yml]
+    paths: [projects/REP-0026-monitor-precos/coleta/coletar.py, projects/REP-0026-monitor-precos/coleta/componentes.py, .github/workflows/monitor-precos.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,6 +24,10 @@ jobs:
           python-version: '3.12'
       - name: Coletar
         run: python projects/REP-0026-monitor-precos/coleta/coletar.py
+      - name: Coletar placa de vídeo, processador e SSD
+        # Uma falha aqui não apaga a coleta da memória RAM.
+        continue-on-error: true
+        run: python projects/REP-0026-monitor-precos/coleta/componentes.py
       - name: Gravar os dados
         run: |
           git config user.name "github-actions[bot]"
