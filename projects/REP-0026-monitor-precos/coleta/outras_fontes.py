@@ -190,19 +190,25 @@ def linhas_pangoly(categoria, dados):
 
 
 def pangoly(pasta):
+    """Aceita pangoly-<categoria>*.json (só memória, uma categoria por arquivo) e
+    pangoly-todos*.json ({"<tipo>/<categoria>": {avg, min, max} | null}, todas as do menu)."""
     todas = {(l['categoria'], l['data']): l for l in ler('pangoly.csv')}
     lidos = 0
     for arq in sorted(Path(pasta).glob('pangoly-*.json')):
-        categoria = arq.stem.split(' ')[0].replace('pangoly-', '')
         try:
             dados = json.loads(arq.read_text(encoding='utf-8'))
         except ValueError:
             print(f'  {arq.name}: não é JSON (página do site em vez dos dados?)', file=sys.stderr)
             continue
-        for l in linhas_pangoly(categoria, dados):
-            todas[(l['categoria'], l['data'])] = l
+        if 'avg' in dados:
+            series = {'ram/' + arq.stem.split(' ')[0].replace('pangoly-', ''): dados}
+        else:
+            series = {k: v for k, v in dados.items() if v and v.get('avg')}
+        for categoria, d in series.items():
+            for l in linhas_pangoly(categoria, d):
+                todas[(l['categoria'], l['data'])] = l
         lidos += 1
-        print(f'Pangoly: {arq.name} lido ({categoria})')
+        print(f'Pangoly: {arq.name} lido ({len(series)} séries)')
     if not lidos:
         raise SystemExit('nenhum JSON do Pangoly com dados na pasta')
     gravar('pangoly.csv', ['categoria', 'data', 'media', 'minimo', 'maximo'], [todas[k] for k in sorted(todas)])
@@ -292,13 +298,13 @@ def indice():
     for l in ler('pangoly.csv'):
         cats[l['categoria']][l['data'][:7]].append(float(l['media']))
     for tipo in ('ddr4', 'ddr5'):
-        sel = {c: {m: sum(v) / len(v) for m, v in s.items()} for c, s in cats.items() if c.endswith(tipo)}
+        sel = {c: {m: sum(v) / len(v) for m, v in s.items()} for c, s in cats.items() if c.startswith('ram/') and c.endswith(tipo)}
         if not sel:
             continue
         ind = mediana_de_indices([base100(s) for s in sel.values()])
         por_gb = defaultdict(list)
         for c, s in sel.items():
-            gb = int(c.split('gb')[0])
+            gb = int(c.split('/')[1].split('gb')[0])
             for m, v in s.items():
                 por_gb[m].append(v / gb)
         add('pangoly', tipo.upper(), ind, 'R$/GB', {m: round(statistics.median(v), 2) for m, v in por_gb.items()})
