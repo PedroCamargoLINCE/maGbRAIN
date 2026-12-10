@@ -10,31 +10,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Common Crawl
+        timeout-minutes: 60
         shell: python
         run: |
-          import json, urllib.request, gzip, io, re, time
-          UA={'User-Agent':'magbrain-monitor-precos/1.0 (research)'}
-          def get(u, h=None, t=60):
-              r=urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **(h or {})}), timeout=t); return r.read()
-          col=json.loads(get('https://index.commoncrawl.org/collinfo.json'))
-          print('crawls:', [c['id'] for c in col[:30]])
-          for cid in [c['id'] for c in col[:26]][::5]:
-              for pat in ['www.kabum.com.br/produto/*', 'www.pichau.com.br/placa-de-video*', 'www.terabyteshop.com.br/produto/*']:
+          import json, urllib.request, gzip, re, time
+          UA={'User-Agent':'magbrain-monitor-precos/1.0 (pesquisa de precos; github.com/PedroCamargoLINCE/maGbRAIN)'}
+          def get(u, h=None, t=90):
+              for i in range(6):
                   try:
-                      t=time.time(); txt=get(f'https://index.commoncrawl.org/{cid}-index?url={pat}&output=json&limit=2000&filter=status:200', t=120).decode()
-                      linhas=[json.loads(l) for l in txt.splitlines() if l.strip()]
-                      gpu=[l for l in linhas if re.search(r'placa-de-video|rtx|ryzen|processador|ssd', l['url'])]
-                      print(cid, pat, len(linhas), 'rel', len(gpu), f'{time.time()-t:.1f}s', gpu[0]['url'][:100] if gpu else '')
+                      return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **(h or {})}), timeout=t).read()
                   except Exception as e:
-                      print(cid, pat, 'ERRO', e)
-          # baixa um registro WARC e procura preço
-          cid=col[2]['id']
-          txt=get(f'https://index.commoncrawl.org/{cid}-index?url=www.kabum.com.br/produto/*&output=json&limit=300&filter=status:200', t=120).decode()
-          for l in [json.loads(x) for x in txt.splitlines()][:300]:
-              if 'placa-de-video' not in l['url'] and 'processador' not in l['url']: continue
+                      if '404' in str(e): return b''
+                      print('   retry', i, e, flush=True); time.sleep(15*(i+1))
+              return None
+          col=json.loads(get('https://index.commoncrawl.org/collinfo.json'))
+          ids=[c['id'] for c in col if c['id']>='CC-MAIN-2024-46']
+          print('crawls:', ids, flush=True)
+          REL=re.compile(r'placa-de-video|rtx-?\d|rx-?\d{3,4}|processador|ryzen|core-i\d|ssd|memoria', re.I)
+          amostra=[]
+          for cid in ids[::2]:
+              for pat in ['www.kabum.com.br/produto/*', 'www.pichau.com.br/*', 'www.terabyteshop.com.br/produto/*']:
+                  time.sleep(4)
+                  txt=get(f'https://index.commoncrawl.org/{cid}-index?url={pat}&output=json&filter=status:200&fl=url,timestamp,filename,offset,length')
+                  if txt is None: print(cid, pat, 'falhou', flush=True); continue
+                  linhas=[json.loads(l) for l in txt.decode().splitlines() if l.strip().startswith('{')]
+                  rel=[l for l in linhas if REL.search(l['url'])]
+                  por={k: sum(1 for l in rel if re.search(k, l['url'], re.I)) for k in ['placa-de-video','processador','ssd','memoria']}
+                  print(cid, pat, 'total', len(linhas), 'relevantes', len(rel), por, flush=True)
+                  amostra += rel[:2]
+          ok=0
+          for l in amostra[:12]:
               off, ln = int(l['offset']), int(l['length'])
               raw=get('https://data.commoncrawl.org/'+l['filename'], {'Range': f'bytes={off}-{off+ln-1}'})
+              if not raw: print('WARC falhou'); continue
               html=gzip.decompress(raw).decode('utf-8','replace')
-              m=re.findall(r'"price"\s*:\s*"?([\d.,]+)', html)[:3]; a=re.findall(r'"availability"\s*:\s*"([^"]+)"', html)[:2]
-              print('WARC', l['timestamp'], l['url'][:90], len(html), m, a)
-              break
+              m=re.findall(r'"(?:price|lowPrice|priceWithDiscount)"\s*:\s*"?([\d.,]+)', html)[:3]; a=re.findall(r'"availability"\s*:\s*"([^"]+)"', html)[:1]
+              ok += bool(m)
+              print('WARC', l['timestamp'], l['url'][:80], m, a, flush=True)
+          print('com preco', ok)
