@@ -1,8 +1,8 @@
-name: Monitor de preços (sonda do Arquivo da Internet, temporária)
+name: Monitor de preços (sonda do Common Crawl, temporária)
 on:
   push:
     branches: [claude/project-thread-cr71f4]
-    paths: [.github/workflows/monitor-precos-sonda.yml]
+    paths: [.github/workflows/monitor-precos-sonda.yml, projects/REP-0026-monitor-precos/coleta/commoncrawl.py]
 permissions:
   contents: read
 jobs:
@@ -10,39 +10,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Common Crawl (preços nas cópias)
-        timeout-minutes: 30
+      - name: Common Crawl
+        timeout-minutes: 40
         shell: python
         run: |
-          import json, urllib.request, gzip, re, time, sys
+          import sys, time, collections
           sys.path.insert(0, 'projects/REP-0026-monitor-precos/coleta')
+          import commoncrawl as cc, componentes as c
           from historico_arquivo import ler_preco, titulo_do_endereco
-          import componentes as c
-          UA={'User-Agent':'magbrain-monitor-precos/1.0 (pesquisa de precos; github.com/PedroCamargoLINCE/maGbRAIN)'}
-          def get(u, h=None, t=90):
-              for i in range(6):
-                  try:
-                      return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **(h or {})}), timeout=t).read()
-                  except Exception as e:
-                      print('   retry', i, e, flush=True); time.sleep(15*(i+1))
-          for cid, pat in [('CC-MAIN-2026-39','www.terabyteshop.com.br/produto/*'), ('CC-MAIN-2025-47','www.kabum.com.br/produto/*'), ('CC-MAIN-2025-21','www.pichau.com.br/*')]:
-              txt=get(f'https://index.commoncrawl.org/{cid}-index?url={pat}&output=json&filter=status:200&fl=url,timestamp,filename,offset,length')
-              linhas=[json.loads(l) for l in txt.decode().splitlines() if l.strip().startswith('{')]
-              alvo=[]
-              for l in linhas:
-                  t=titulo_do_endereco(l['url'])
-                  for comp in ('gpu','cpu','ssd'):
-                      info=c.COMPONENTES[comp]['classificar'](t)
-                      if info: alvo.append((comp, info['grupo'], l)); break
-              print(cid, pat, len(linhas), 'reconhecidos', len(alvo), flush=True)
-              ok=0
-              for comp, g, l in alvo[:10]:
-                  off, ln = int(l['offset']), int(l['length'])
-                  raw=get('https://data.commoncrawl.org/'+l['filename'], {'Range': f'bytes={off}-{off+ln-1}'})
-                  html=gzip.decompress(raw).decode('utf-8','replace')
-                  corpo=html.split('\r\n\r\n',2)[-1]
-                  lido=ler_preco(corpo); ok+=bool(lido)
-                  print('  ', l['timestamp'][:8], comp, g, lido, l['url'][:70], flush=True)
-                  time.sleep(1)
-              print('com preço', ok, 'de', min(10,len(alvo)), flush=True)
-              time.sleep(10)
+          from coletar import classificar
+          rs = cc.rodadas('2024-12'); print('rodadas', rs, flush=True)
+          for rodada in [rs[0], rs[len(rs)//2]]:
+              t = time.time()
+              regs = cc.paginas(rodada, ['KaBuM', 'Pichau', 'Terabyte'])
+              print(rodada, len(regs), 'páginas', f'{time.time()-t:.0f}s', collections.Counter(r['loja'] for r in regs), flush=True)
+              grupos = collections.defaultdict(list)
+              for r in regs:
+                  tit = titulo_do_endereco(r['url'])
+                  if classificar(tit): grupos['ram'].append(r); continue
+                  for comp in ('gpu', 'cpu', 'ssd'):
+                      if c.COMPONENTES[comp]['classificar'](tit): grupos[comp].append(r); break
+              print('  reconhecidas', {k: len(v) for k, v in grupos.items()}, flush=True)
+              for comp, lista in grupos.items():
+                  ok = 0
+                  for r in lista[:6]:
+                      lido = ler_preco(cc.html(r)); ok += bool(lido)
+                      print('   ', comp, r['loja'], r['timestamp'][:8], lido, r['url'][:70], flush=True)
+                  print('  ', comp, 'com preço', ok, 'de', min(6, len(lista)), flush=True)
