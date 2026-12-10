@@ -3,10 +3,13 @@
 Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou caindo, com a tendência geral de cada componente em primeiro lugar e o histórico de cada produto em segundo. Começa pela memória RAM. Ideia em [REP-0026](../../ideas/REP-0026-monitor-precos/IDEA.md).
 
 ## O que tem aqui
-- `app/index.html`: o painel da memória RAM no Brasil, uma página estática sem dependências externas. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
+- `app/index.html`: a visão geral, com um cartão por tipo de peça (o que subiu e o que caiu em 3 meses, 12 meses e desde jul–ago/2025), todos os tipos na mesma régua e as categorias que mais mudaram. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
+- `app/ram.html`: a memória RAM no Brasil (histórico desde 2022, preço de hoje na KaBuM, produto por produto, mercado mundial de chips e notícias).
 - `app/internacional.html`: a visão "Trazer de fora" (China e EUA, com impostos). Detalhes em [INTERNACIONAL.md](INTERNACIONAL.md).
-- `app/componente.html`: a página de placa de vídeo, processador e SSD (`?c=gpu`, `?c=cpu`, `?c=ssd`). Lê `app/dados/componentes/<gpu|cpu|ssd>/` e mostra o preço típico por chip, por modelo ou por tipo e capacidade.
-- `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `COMPONENTES` no começo de `painel.js` define as abas; cada aba aparece como "em breve" enquanto a pasta de dados do componente não tiver um `indice.csv` ou `indice_arquivo.csv` com linhas, e vira link sozinha quando tiver.
+- `app/peca.html`: uma página para cada uma das outras peças (`?c=gpu`, `cpu`, `ssd`, `hd`, `placa-mae`, `fonte`, `monitor`, `gabinete`, `cooler`). Todas mostram o histórico desde 2022 por categoria (`app/dados/fontes/pangoly/`); placa de vídeo, processador e SSD mostram também a leitura diária da KaBuM (`app/dados/componentes/<gpu|cpu|ssd>/`).
+- `app/fontes.html`: fontes e método. A tabela de cada fonte com a data da última leitura, a comparação entre as fontes da memória e a explicação de cada número.
+- `app/componente.html` e `app/historico.html`: só redirecionam os endereços antigos para `peca.html`.
+- `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `PECAS` no começo de `painel.js` define as peças da barra: o tipo no Pangoly (`pg`) e, quando existe, a pasta da leitura diária (`dados`).
 - `app/fontes/`: as duas fontes da página (Bricolage Grotesque e Figtree, licença SIL OFL), servidas pelo próprio site.
 - `app/dados/`: os dados que a página lê (detalhes abaixo).
 - `coleta/coletar.py`: o coletor diário, só com a biblioteca padrão do Python.

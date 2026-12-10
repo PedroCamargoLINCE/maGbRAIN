@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-10-monitor-precos-reorganizacao",
+  "date": "2026-12-10",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Site do monitor de preços reorganizado: visão geral das 10 peças, uma página por peça com histórico desde 2022 e preço de hoje, e uma página de fontes e método.",
+  "types": [
+    "design",
+    "code",
+    "documentation"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu a nova repaginada no chat do projeto em 10/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-10-reorganizacao-do-site.md"
+    },
+    {
+      "label": "Página publicada",
+      "path": "projects/REP-0026-monitor-precos/app/index.html"
+    }
+  ]
+}

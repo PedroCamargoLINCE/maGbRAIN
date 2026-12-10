@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-10 (Pangoly como série principal e todas as peças)
+- Última atualização: 2026-12-10 (site reorganizado: visão geral, uma página por peça, fontes e método)
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -19,7 +19,11 @@
 
 - Pangoly como série principal (10/12/2026): Pedro baixou o arquivo com todas as categorias (`pangoly-todos.json`, 160 categorias do menu, 135 com dados) de jul/2022 a 10/12/2026. Série diária em `brutos/pangoly_diario.csv.gz`; médias semanais em `app/dados/fontes/pangoly/<tipo>.csv`. Gráfico da RAM e resposta do topo usam o Pangoly (DDR4 R$ 83/GB e DDR5 R$ 196/GB na média de dezembro, mediana de 4 e 3 capacidades). Página nova `app/historico.html` ("Todas desde 2022") com as 10 categorias de peça. `index.html`, `historico.html` (todos os 10 tipos) e `componente.html` abertos no Chromium em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal. `python -m unittest discover -s tests` passa (60 testes).
 
+- Reorganização do site (10/12/2026, em revisão): `index.html` virou a visão geral das 10 peças; a memória foi para `ram.html`; `peca.html` junta o histórico desde 2022 e a leitura diária de cada uma das outras 9 peças; `fontes.html` reúne as fontes e o método. `componente.html` e `historico.html` redirecionam. As seis páginas e os dois redirecionamentos foram abertos no Chromium (Playwright) em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal; testados a troca de referência (3 meses, 1 ano, antes da alta), a seleção de peças e categorias nos gráficos, a ordem da tabela, o detalhe de chip e de produto, a busca e os links com âncora de `fontes.html`. `python -m unittest discover -s tests` passa (60 testes; nenhum dado nem coletor mudou).
+
 ## O que ainda não foi verificado
+- A página publicada depois da reorganização (só muda com o merge) e leitores de tela.
+- O número de cada peça na visão geral é a mediana entre as categorias do Pangoly, não um preço: a memória aparece como 3,2× em 12 meses ali e, na página dela, em R$/GB por tipo. As duas contas estão explicadas em `fontes.html`.
 - `coleta/outras_fontes.py comex zoom` e o workflow `monitor-precos-fontes.yml` não rodaram no GitHub Actions: os dados de 10/12/2026 foram lidos pelo navegador do computador do Pedro, com as mesmas consultas. O ambiente das sessões não alcança essas APIs.
 - O Zoom só tem 19 memórias DDR4 no catálogo (nenhuma DDR5) e muitas são genéricas de notebook; o índice dele sobe mais que o das lojas.
 - Meses sem 3 produtos em estoque nas cópias: janeiro, setembro e novembro de 2026. Em 10/12/2026 o Arquivo da Internet recusava conexões dos servidores do GitHub Actions (runs 48382108816, 48429820612 e 48463275753 sem leituras novas); a rodada desde 2026-08 com até 200 páginas por loja foi feita no computador do Pedro e trouxe 175 leituras novas (agosto e outubro de 2026).
@@ -29,7 +33,7 @@
 - O Pangoly só atualiza quando alguém baixa o arquivo de novo (o site bloqueia leitura automática).
 
 ## Trabalho ativo
-Revisão do PR da repaginada visual. O histórico dos últimos meses está sendo rodado de novo em outra frente.
+Revisão do PR da reorganização do site. O histórico de dois anos de placa de vídeo, processador e SSD está sendo rodado em outra frente; quando entrar, o quadro "Hoje na loja" de `peca.html` vira linha do tempo sozinho.
 
 ## Próxima contribuição disponível
 1. Depois do merge, rodar "Monitor de preços (coleta diária)" à mão uma vez e conferir a página publicada.
