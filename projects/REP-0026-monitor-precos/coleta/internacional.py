@@ -96,14 +96,17 @@ def classificar(titulo):
 
     Anúncios do AliExpress costumam listar várias capacidades no mesmo título ("16gb 32gb 64gb"), e o preço
     mostrado é o da variação mais barata: sem saber qual é, o anúncio fica de fora."""
-    titulo = NAO_E_ECC.sub(' ', titulo)
+    titulo = NAO_E_ECC.sub(' ', titulo).replace('×', 'x')
     if FORA.search(titulo):
         return None
+    if re.search(r'\d+\s*/\s*\d+\s*(?:/\s*\d+\s*)?GB', titulo, re.I):
+        return None  # "8/16/32GB": várias capacidades
+    # "8G 16G 32GB" também conta: o AliExpress escreve as capacidades com e sem o B.
+    capacidades = {int(g) for g in re.findall(r'(?<![\dx×*])(\d+)\s*GB?\b', titulo, re.I)}
     kit = re.search(r'(\d+)\s*[x×*]\s*(\d+)\s*GB', titulo, re.I)
-    if not kit:
-        capacidades = {int(g) for g in re.findall(r'(\d+)\s*GB\b', titulo, re.I)}
-        if len(capacidades) != 1:
-            return None
+    permitidas = {int(kit.group(1)) * int(kit.group(2)), int(kit.group(2))} if kit else set(list(capacidades)[:1])
+    if not capacidades and not kit or capacidades - permitidas:
+        return None
     info = _classificar_br(titulo)
     if info and info['gb'] not in (4, 8, 16, 24, 32, 48, 64, 96, 128):
         return None
@@ -338,6 +341,8 @@ def calcular():
         print('calcular: falta cambio.csv'); return
     custos = []
     for l in ler_csv('precos.csv'):
+        if not classificar(l['titulo']):
+            continue  # leitura antiga que o leitor atual de títulos descarta
         ptax = ptax_em(tabela, l['data'])
         if ptax is None:
             continue

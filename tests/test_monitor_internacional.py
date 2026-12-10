@@ -95,6 +95,9 @@ class Leitores(unittest.TestCase):
 
     def test_classificar(self):
         self.assertEqual(inter.classificar('G.SKILL 32GB (2 x 16GB) DDR5 6000 Non-ECC Unbuffered Desktop Memory')['gb'], 32)
+        for t in ['Kingston Fury Beast DDR4 Ram 8G 16G 32GB 3600 3200MHz', 'DDR4 Desktop Memory 16GB 2666MHz 16G 3200MHz 8G']:
+            self.assertIsNone(inter.classificar(t), t)
+        self.assertEqual(inter.classificar('Kingston BEAST DDR4 16GB(2*8GB) Kit 3200MHz')['gb'], 16)
         for t in ['Crucial 16GB DDR4 3200 SODIMM Laptop Memory', 'Samsung 32GB DDR5 4800 ECC Registered Server RDIMM']:
             self.assertIsNone(inter.classificar(t), t)
 
@@ -107,7 +110,7 @@ class Calculo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             inter.DADOS = Path(d)
             inter.gravar_csv('cambio.csv', ['data', 'ptax_venda'], [{'data': '2024-09-02', 'ptax_venda': '5.6'}])
-            linhas = [{'data': '2024-09-1%d' % i, 'origem': 'EUA', 'loja': 'Newegg', 'id': str(i), 'titulo': 't', 'tipo': 'DDR4',
+            linhas = [{'data': '2024-09-1%d' % i, 'origem': 'EUA', 'loja': 'Newegg', 'id': str(i), 'titulo': 'Kingston DDR4 16GB 3200MHz', 'tipo': 'DDR4',
                        'gb': 16, 'preco_usd': 40 + i, 'fonte': 'Arquivo da Internet', 'copia': 'c%d' % i} for i in range(3)]
             inter.gravar_csv('precos.csv', inter.CAMPOS_PRECOS, linhas)
             inter.calcular()
