@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-09-monitor-precos-china-eua",
+  "date": "2026-12-09",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços: RAM da China (AliExpress) e dos EUA (Newegg, Micro Center) em reais, com os impostos de importação de cada época desde 2022 e o custo de comprar nos EUA sem importar.",
+  "types": [
+    "research",
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu a extensão no chat do projeto em 09/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Descrição, conta e limites",
+      "path": "projects/REP-0026-monitor-precos/INTERNACIONAL.md"
+    },
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-09-china-eua.md"
+    }
+  ]
+}

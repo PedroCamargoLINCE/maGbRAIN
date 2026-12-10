@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAM da China e dos EUA, em reais | Monitor de preços de peças</title>
+<meta name="description" content="Quanto custa a memória RAM da China (AliExpress) e dos EUA no Brasil, com os impostos de importação de cada época, e quanto custa comprar nos EUA.">
+<style>
+:root{
+  color-scheme:light;
+  --papel:#fff8e9; --cartao:#ffffff; --tinta:#172850; --tinta-2:#4a5778; --linha:#d9d2c2; --grade:#ece6d8;
+  --coral:#f39e89; --amarelo:#ffe276; --menta:#b9e6d0; --lilas:#e1d2fa;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894;
+  --sobe:#c0392b; --desce:#1e7d45; --neutro:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --papel:#141b2e; --cartao:#1c2540; --tinta:#f3efe4; --tinta-2:#b5bdd3; --linha:#34406a; --grade:#29345a;
+    --coral:#c9705c; --amarelo:#8a7420; --menta:#2f6b52; --lilas:#5a4a85;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888;
+    --sobe:#ff8a7a; --desce:#5fd08f; --neutro:#9ca3af;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --papel:#141b2e; --cartao:#1c2540; --tinta:#f3efe4; --tinta-2:#b5bdd3; --linha:#34406a; --grade:#29345a;
+  --coral:#c9705c; --amarelo:#8a7420; --menta:#2f6b52; --lilas:#5a4a85;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888;
+  --sobe:#ff8a7a; --desce:#5fd08f; --neutro:#9ca3af;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+header h1{margin:0;font-size:clamp(1.6rem,4vw,2.3rem);letter-spacing:-.01em}
+header p{margin:.3rem 0 0;color:var(--tinta-2)}
+.selos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.selo{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--tinta);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;background:var(--cartao)}
+.selo i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid var(--tinta)}
+.f-coletor i{background:var(--menta)} .f-arquivo i{background:var(--coral)} .f-manual i{background:var(--amarelo)} .f-noticia i{background:var(--lilas)}
+section{margin-top:32px}
+h2{font-size:1.3rem;margin:0 0 4px}
+.sub{color:var(--tinta-2);margin:0 0 14px;font-size:.95rem}
+.cartao{background:var(--cartao);border:2px solid var(--tinta);border-radius:14px;padding:16px;box-shadow:4px 4px 0 var(--tinta)}
+.grade3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.tile .rot{font-size:.85rem;color:var(--tinta-2);font-weight:600}
+.tile .val{font-size:1.9rem;font-weight:800;line-height:1.15;margin:4px 0;font-variant-numeric:tabular-nums}
+.tile .det{font-size:.85rem;color:var(--tinta-2)}
+.seta{font-weight:700} .sobe{color:var(--sobe)} .desce{color:var(--desce)} .neutro{color:var(--neutro)}
+.veredito{margin-top:16px;background:var(--amarelo);border:2px solid var(--tinta);border-radius:14px;padding:14px 16px}
+.veredito strong{display:block;margin-bottom:4px}
+.controles{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.controles label{font-size:.85rem;font-weight:600;color:var(--tinta-2);display:flex;gap:6px;align-items:center}
+select,input[type=search]{font:inherit;font-size:.9rem;color:var(--tinta);background:var(--cartao);border:1.5px solid var(--tinta);border-radius:8px;padding:5px 8px}
+input[type=search]{min-width:min(260px,100%)}
+.grafico{position:relative;width:100%}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eixo text{fill:var(--tinta-2);font-size:11px}
+.grafico .grade-l{stroke:var(--grade);stroke-width:1}
+.grafico .base{stroke:var(--linha);stroke-width:1}
+.dica{position:absolute;pointer-events:none;background:var(--tinta);color:var(--papel);border-radius:8px;padding:6px 9px;font-size:.8rem;line-height:1.35;max-width:260px;opacity:0;transition:opacity .1s;z-index:2}
+.dica b{font-variant-numeric:tabular-nums}
+.legenda{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;margin-top:8px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.vazio{border:2px dashed var(--linha);border-radius:12px;padding:18px;color:var(--tinta-2);text-align:center}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--tinta-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rolagem{overflow-x:auto}
+tr.clicavel{cursor:pointer} tr.clicavel:hover,tr.clicavel:focus{background:var(--grade);outline:none}
+tr.ativo{background:var(--grade)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;border:1px solid var(--tinta);border-radius:999px;padding:0 7px;white-space:nowrap}
+.tag.coletor{background:var(--menta)} .tag.arquivo{background:var(--coral)} .tag.manual{background:var(--amarelo)} .tag.noticia{background:var(--lilas)}
+.modelos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.modelo h3{font-size:1rem;margin:0 0 6px}
+.modelo ol{margin:8px 0 0;padding-left:18px;font-size:.85rem}
+.modelo li{margin-bottom:4px}
+.fatos{list-style:none;margin:0;padding:0}
+.fatos li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:.92rem}
+.fatos time{font-weight:700;font-variant-numeric:tabular-nums}
+.fatos a,a{color:inherit}
+.fontes{margin:0}
+.fontes dt{font-weight:700;margin-top:10px} .fontes dt:first-child{margin-top:0}
+tr.ativo td{background:var(--grade)}
+.fontes dd{margin:2px 0 0;color:var(--tinta-2)}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{margin-top:40px;font-size:.85rem;color:var(--tinta-2)}
+header{position:relative;padding-right:84px}
+.tema{position:absolute;top:4px;right:0;font:inherit;font-size:.8rem;background:var(--cartao);color:var(--tinta);border:1.5px solid var(--tinta);border-radius:999px;padding:3px 10px;cursor:pointer}
+
+.topo{position:sticky;top:0;z-index:5;display:flex;gap:4px;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;background:color-mix(in srgb,var(--papel) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--linha);scrollbar-width:none}
+.topo a{flex:none;text-decoration:none;font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px;color:var(--tinta-2)}
+.topo a:hover,.topo a:focus-visible{background:var(--grade);color:var(--tinta)}
+section{scroll-margin-top:56px}
+.olho{margin:0 0 4px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)}
+.lead{font-size:1.05rem;max-width:62ch}
+.estado{margin:10px 0 0;font-size:.85rem;color:var(--tinta-2)}
+.nota{font-size:.82rem;color:var(--tinta-2);margin:10px 0 0}
+.h3{margin:0 0 6px;font-size:1rem}
+.veredito{margin:0 0 16px;font-size:1.02rem}
+.veredito .titulo{display:block;font-size:clamp(1.15rem,2.6vw,1.45rem);line-height:1.25;margin-bottom:6px}
+.tile .spark{display:block;margin-top:8px;width:100%;height:34px}
+.tile .aviso{display:inline-block;margin-top:6px;font-size:.75rem;font-weight:700;color:var(--tinta-2)}
+.pilulas{display:inline-flex;border:1.5px solid var(--tinta);border-radius:999px;overflow:hidden}
+.pilulas button{font:inherit;font-size:.85rem;font-weight:600;border:0;background:var(--cartao);color:var(--tinta-2);padding:5px 12px;cursor:pointer}
+.pilulas button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.ponto{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--s1);vertical-align:middle}
+.ponto.cheio{background:var(--s1)} .ponto.vazio-p{background:var(--cartao)}
+details.mais{margin-top:14px;border-top:1.5px solid var(--linha);padding-top:10px}
+details.mais summary{cursor:pointer;font-weight:700;font-size:.95rem}
+details.mais[open] summary{margin-bottom:8px}
+td.spark-c{width:96px}
+td.spark-c svg{display:block;width:96px;height:26px}
+.busca{flex:1 1 220px} .busca input{width:100%}
+#p-mais button{font:inherit;font-size:.9rem;font-weight:600;margin-top:12px;background:var(--cartao);color:var(--tinta);border:1.5px solid var(--tinta);border-radius:999px;padding:6px 14px;cursor:pointer}
+.detalhe{margin-bottom:14px;padding:12px;border:1.5px solid var(--linha);border-radius:12px;background:var(--papel)}
+.detalhe h3{margin:0 0 4px;font-size:1rem}
+@media (max-width:640px){.topo{justify-content:flex-start}
+  #p-tabela,#p-tabela tbody{display:block} #p-tabela tr:first-child{display:none}
+  #p-tabela tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 4px;border-bottom:1px solid var(--linha)}
+  #p-tabela td{border:0;padding:0;text-align:left} #p-tabela td[colspan]{grid-column:1/-1}
+  #p-tabela td:nth-child(1){grid-column:1/-1} #p-tabela td:nth-child(2){display:none}
+  #p-tabela td:nth-child(3){font-weight:700} #p-tabela td:nth-child(4){text-align:right}
+  #p-tabela td:nth-child(6){text-align:right} #p-tabela td.spark-c,#p-tabela td.spark-c svg{width:100%}}
+@media (max-width:560px){.fatos li{grid-template-columns:1fr;gap:2px}.tile .val{font-size:1.6rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.s-br{--c:var(--s1)} .s-cn{--c:var(--s2)} .s-us{--c:var(--s3)}
+.tile .rot i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:middle}
+.tile.melhor{background:var(--menta)}
+.eras{list-style:none;margin:0;padding:0}
+.eras li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:.92rem}
+.eras time{font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.eras li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<nav class="topo" aria-label="Seções">
+  <a href="#resposta">Resposta</a><a href="#historia">4 anos</a><a href="#impostos">Impostos</a><a href="#anuncios">Anúncios</a><a href="#fontes">Fontes</a><a href="./">← Brasil</a>
+</nav>
+<main>
+<header>
+  <button class="tema" type="button" id="tema" aria-label="Alternar tema claro e escuro">◐ tema</button>
+  <p class="olho">maGbRAIN · REP-0026 · China e EUA</p>
+  <h1>Vale trazer a RAM de fora?</h1>
+  <p class="lead">Memória da <b>China</b> (AliExpress) e dos <b>EUA</b> (Newegg, Micro Center) convertida para reais, com o <b>imposto de importação e o ICMS de cada época</b>. Para os EUA, também o custo de <b>comprar lá e trazer na bagagem</b>, sem importação.</p>
+  <p id="estado" class="estado"></p>
+</header>
+
+<section id="resposta" aria-labelledby="t-resp">
+  <h2 id="t-resp">Quanto custa cada GB, no mês mais recente</h2>
+  <p class="sub">Mediana de R$ por GB de cada origem, com tudo pago. Brasil: preço na loja (KaBuM, Pichau, Terabyte).</p>
+  <div class="controles"><div class="pilulas" role="group" aria-label="Tipo de memória" id="sel-tipo"><button type="button" data-t="DDR4" aria-pressed="true">DDR4</button><button type="button" data-t="DDR5" aria-pressed="false">DDR5</button></div></div>
+  <div id="veredito"></div>
+  <div class="grade3" id="tiles"></div>
+</section>
+
+<section id="historia" aria-labelledby="t-hist">
+  <h2 id="t-hist">Os últimos 4 anos</h2>
+  <p class="sub">R$ por GB, mediana do mês (só meses com pelo menos 3 produtos). As linhas pontilhadas verticais marcam mudanças nas regras de importação. Linha tracejada: comprado nos EUA, sem importação.</p>
+  <div class="cartao"><div id="g-hist"></div>
+    <details class="mais"><summary>Ver os números em tabela</summary><div class="rolagem" id="t-hist-tab"></div></details>
+  </div>
+</section>
+
+<section id="impostos" aria-labelledby="t-imp">
+  <h2 id="t-imp">As regras de cada época</h2>
+  <p class="sub">Compra de pessoa física entregue em casa (regime de tributação simplificada). Estado: <span id="uf"></span>. O ICMS é "por dentro": entra na própria base.</p>
+  <div class="duas">
+    <div class="cartao"><ul class="eras" id="eras"></ul></div>
+    <div class="cartao"><h3 class="h3">Exemplo: quanto chega a custar</h3><p class="nota" style="margin-top:0">Pente de US$ 40 e kit de US$ 80, na cotação do início de cada época. China = AliExpress (cobra em reais, certificado no Remessa Conforme). EUA = loja que cobra em dólar no cartão (IOF) e não é certificada.</p><div class="rolagem" id="exemplos"></div></div>
+  </div>
+  <div class="cartao" style="margin-top:16px"><h3 class="h3">Comprar nos EUA, sem importação</h3><p class="nota" style="margin-top:0" id="viagem"></p></div>
+</section>
+
+<section id="anuncios" aria-labelledby="t-an">
+  <h2 id="t-an">Anúncios lidos</h2>
+  <p class="sub">A leitura mais recente de cada produto nos últimos 90 dias, do menor R$/GB importado para o maior.</p>
+  <div class="cartao"><div class="rolagem" id="tab-anuncios"></div></div>
+</section>
+
+<section id="fontes" aria-labelledby="t-fontes">
+  <h2 id="t-fontes">De onde vêm os dados</h2>
+  <div class="cartao"><dl class="fontes">
+    <dt><span class="tag coletor">coletor</span> AliExpress, todo dia</dt>
+    <dd>A busca pública do AliExpress (DDR4 16 e 32 GB, DDR5 16, 32 e 64 GB), lida em dólar. Fica de fora o anúncio que lista várias capacidades no título ("16gb 32gb 64gb"), porque o preço mostrado é o da variação mais barata e não dá para saber qual é. Memória de notebook e de servidor também ficam de fora.</dd>
+    <dt><span class="tag arquivo">arquivo</span> Histórico pelo Arquivo da Internet</dt>
+    <dd>Cópias antigas das páginas de produto da Newegg e da Micro Center (até uma por mês de cada), e dos anúncios do AliExpress vistos na busca. O preço vem dos dados estruturados da página; cópias com o produto sem estoque ficam fora. Cada leitura tem o link da cópia. O AliExpress monta a página no navegador e o Arquivo guarda poucas cópias dele, então a série da China tem buracos.</dd>
+    <dt>Câmbio</dt>
+    <dd>PTAX de venda do dólar do Banco Central (série 1 do SGS), do dia da leitura ou do último dia útil antes dela.</dd>
+    <dt>O que a conta não inclui</dt>
+    <dd>Frete (o AliExpress costuma entregar grátis; lojas americanas cobram à parte e o frete também paga imposto), o spread do cartão sobre o dólar, a taxa de despacho postal dos Correios e o risco de extravio ou de garantia fora do país. Antes de agosto de 2023 muita encomenda passava sem cobrança; a conta mostra o que a lei mandava pagar.</dd>
+  </dl></div>
+</section>
+
+<footer>
+  Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Preços são referência, não oferta: confira sempre na loja. Conta de impostos em <code>coleta/impostos.py</code>.
+</footer>
+</main>
+<div class="dica" id="dica" role="status"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const BRL = v => v == null ? '—' : v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const USD = v => v == null ? '—' : 'US$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const dataBR = d => d.toLocaleDateString('pt-BR', {timeZone: 'UTC'});
+const mesBR = s => parseData(s).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const parseData = s => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, m[3] ? +m[3] : 15)) : null; };
+const tagFonte = f => /Arquivo/.test(f) ? '<span class="tag arquivo">arquivo</span>' : '<span class="tag coletor">coletor</span>';
+$('#tema').onclick = () => {
+  const atual = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = atual === 'dark' ? 'light' : 'dark';
+  desenharTudo();
+};
+
+function csv(texto) {
+  const linhas = []; let campo = '', linha = [], aspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (aspas) { if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; } else if (c === '"') aspas = false; else campo += c; }
+    else if (c === '"') aspas = true;
+    else if (c === ',') { linha.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && texto[i + 1] === '\n') i++; linha.push(campo); campo = ''; if (linha.length > 1 || linha[0]) linhas.push(linha); linha = []; }
+    else campo += c;
+  }
+  if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
+  const [cab, ...resto] = linhas;
+  return resto.map(l => Object.fromEntries(cab.map((k, i) => [k, l[i] ?? ''])));
+}
+const num = v => v === '' || v == null ? null : +v;
+
+// ------------------------------------------------------------------ gráfico de linha
+const dica = $('#dica');
+function mostrarDica(html, ev) {
+  dica.innerHTML = html; dica.style.opacity = 1;
+  const w = dica.offsetWidth, h = dica.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  dica.style.left = (x + scrollX) + 'px'; dica.style.top = (y + scrollY) + 'px';
+}
+const esconderDica = () => { dica.style.opacity = 0; };
+
+/* series: [{nome, cor, pontos:[{x:Date, y, html, aprox}], degrau}] — um eixo só. */
+function grafico(alvo, series, {fmtY, altura = 280, vazio, marcos} = {}) {
+  const todos = series.flatMap(s => s.pontos);
+  if (!todos.length) { alvo.innerHTML = `<div class="vazio">${vazio || 'Sem dados ainda.'}</div>`; return; }
+  const W = Math.max(alvo.clientWidth || 600, 300), H = altura, m = {t: 14, r: 16, b: 28, l: 64};
+  let x0 = Math.min(...todos.map(p => +p.x)), x1 = Math.max(...todos.map(p => +p.x));
+  if (x0 === x1) { x0 -= 864e5 * 3; x1 += 864e5 * 3; }
+  let y0 = Math.min(...todos.map(p => p.y)), y1 = Math.max(...todos.map(p => p.y));
+  const folga = (y1 - y0) * .12 || Math.abs(y1) * .1 || 1; y0 = Math.max(0, y0 - folga); y1 += folga;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const ticksY = escala(y0, y1, 5), dias = (x1 - x0) / 864e5;
+  const ticksX = []; const nx = Math.min(6, Math.max(2, Math.floor((W - 80) / 110)));
+  for (let i = 0; i <= nx; i++) ticksX.push(x0 + (x1 - x0) * i / nx);
+  const fmtX = t => { const d = new Date(t); return dias > 400 ? d.toLocaleDateString('pt-BR', {month: 'short', year: '2-digit', timeZone: 'UTC'}) : d.toLocaleDateString('pt-BR', {day: '2-digit', month: 'short', timeZone: 'UTC'}); };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.nome).join(', '))}">`;
+  svg += ticksY.map(t => `<line class="grade-l" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><g class="eixo"><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(fmtY(t))}</text></g>`).join('');
+  svg += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
+  svg += ticksX.map(t => `<g class="eixo"><text x="${X(t)}" y="${H - 8}" text-anchor="middle">${esc(fmtX(t))}</text></g>`).join('');
+  for (const s of series) {
+    const p = [...s.pontos].sort((a, b) => a.x - b.x);
+    if (p.length > 1) {
+      let d = '';
+      // Trechos com buraco (mais de ~50 dias sem ponto) saem tracejados, para não fingir continuidade.
+      let buracos = '';
+      p.forEach((q, i) => {
+        if (!i) { d += `M${X(+q.x)},${Y(q.y)}`; return; }
+        const ant = p[i - 1];
+        if (s.lacuna && q.x - ant.x > s.lacuna * 864e5) {
+          buracos += `M${X(+ant.x)},${Y(ant.y)}L${X(+q.x)},${Y(q.y)}`;
+          d += `M${X(+q.x)},${Y(q.y)}`;
+        } else if (s.degrau) d += `H${X(+q.x)}V${Y(q.y)}`;
+        else d += `L${X(+q.x)},${Y(q.y)}`;
+      });
+      svg += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="2" stroke-linejoin="round" ${s.tracejado ? 'stroke-dasharray="5 4"' : ''}/>`;
+      if (buracos) svg += `<path d="${buracos}" fill="none" stroke="${s.cor}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7"/>`;
+    }
+    if (!s.semPontos) svg += p.map(q => { const oco = q.aprox || q.fraco; return `<circle cx="${X(+q.x)}" cy="${Y(q.y)}" r="${s.raio || (oco ? 4.5 : 4)}" fill="${oco ? 'var(--cartao)' : s.cor}" stroke="${oco ? s.cor : 'var(--cartao)'}" stroke-width="2"/>`; }).join('');
+  }
+  for (const mk of (marcos || [])) if (+mk.x >= x0 && +mk.x <= x1) svg += `<line x1="${X(+mk.x)}" x2="${X(+mk.x)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--tinta-2)" stroke-width="1" stroke-dasharray="2 3"/><text x="${X(+mk.x) - 4}" y="${m.t + 10}" text-anchor="end" font-size="11" fill="var(--tinta-2)">${esc(mk.rotulo)}</text>`;
+  svg += `<line id="cruz" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--tinta-2)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
+  svg += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" class="alvo"/></svg>`;
+  let leg = series.length > 1 ? `<div class="legenda">${series.map(s => `<span><i style="background:${s.tracejado ? `repeating-linear-gradient(90deg,${s.cor} 0 5px,transparent 5px 8px)` : s.cor}"></i>${esc(s.nome)}</span>`).join('')}</div>` : '';
+  alvo.innerHTML = `<div class="grafico">${svg}</div>${leg}`;
+  const el = alvo.querySelector('svg'), cruz = el.querySelector('#cruz');
+  const mover = ev => {
+    const r = el.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    let melhor = null, dist = Infinity;
+    for (const q of todos) { const dd = Math.abs(X(+q.x) - px); if (dd < dist) { dist = dd; melhor = q; } }
+    if (!melhor || dist > 60) { esconderDica(); cruz.setAttribute('opacity', 0); return; }
+    const mesmos = series.map(s => [s, s.pontos.find(q => +q.x === +melhor.x)]).filter(([, q]) => q);
+    cruz.setAttribute('x1', X(+melhor.x)); cruz.setAttribute('x2', X(+melhor.x)); cruz.setAttribute('opacity', 1);
+    mostrarDica(`<div>${melhor.rotuloX || (melhor.aprox ? '≈ ' : '') + dataBR(melhor.x)}</div>` + mesmos.map(([s, q]) => `<div>${series.length > 1 ? `<span style="color:${s.cor}">■</span> ${esc(s.nome)}: ` : ''}<b>${esc(fmtY(q.y))}</b>${q.html ? '<br>' + q.html : ''}</div>`).join(''), ev);
+  };
+  el.addEventListener('pointermove', mover);
+  el.addEventListener('pointerleave', () => { esconderDica(); cruz.setAttribute('opacity', 0); });
+}
+function escala(a, b, n) {
+  const passo0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(passo0)), r = passo0 / mag;
+  const passo = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(a / passo) * passo; v <= b + 1e-9; v += passo) out.push(+v.toFixed(10));
+  return out;
+}
+const cor = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// Minigráfico sem eixos: só a forma da série, para cartões e tabelas.
+
+const D = {tipo: 'DDR4'};
+// Séries: cor = origem; o cenário "comprado nos EUA" usa a cor dos EUA tracejada.
+const SERIES = [
+  {chave: 'Brasil', nome: 'Brasil (loja)', frase: 'comprar no Brasil', cor: '--s1'},
+  {chave: 'China|importado', nome: 'China, importado', frase: 'importar da China', cor: '--s2'},
+  {chave: 'EUA|importado', nome: 'EUA, importado', frase: 'importar dos EUA', cor: '--s3'},
+  {chave: 'EUA|comprado nos EUA', nome: 'EUA, comprado lá', frase: 'comprar nos EUA e trazer na mala', cor: '--s3', tracejado: true},
+];
+
+async function carregar() {
+  const pegar = async (u, json) => { try { const r = await fetch(u, {cache: 'no-cache'}); if (!r.ok) return json ? null : []; return json ? r.json() : csv(await r.text()); } catch { return json ? null : []; } };
+  [D.idx, D.custos, D.regras, D.brArq, D.brDia] = await Promise.all([
+    pegar('dados/internacional/indice.csv'), pegar('dados/internacional/custos.csv'), pegar('dados/internacional/regras.json', true),
+    pegar('dados/indice_arquivo.csv'), pegar('dados/indice.csv')]);
+  // Brasil: um ponto por mês; a coleta diária (último dia do mês) vale mais que o arquivo.
+  const br = {};
+  for (const l of D.brArq) if (l.gb === 'todas' && +l.n >= 3) br[`${l.data.slice(0, 7)}|${l.tipo}`] = {v: +l.mediana_por_gb, n: +l.n, f: 'arquivo'};
+  const dia = {};
+  for (const l of D.brDia) if (l.gb === 'todas') { const k = `${l.data.slice(0, 7)}|${l.tipo}`; if (!dia[k] || l.data > dia[k].d) dia[k] = {d: l.data, v: +l.mediana_por_gb, n: +l.n, f: 'coletor'}; }
+  Object.assign(br, dia);
+  D.br = br;
+  const r = D.regras;
+  $('#estado').textContent = r ? `Câmbio de ${dataBR(parseData(r.ptax_ultimo[0]))}: R$ ${(+r.ptax_ultimo[1]).toLocaleString('pt-BR', {minimumFractionDigits: 4})} por dólar. ${D.custos.length} leituras de preço.` : 'Ainda sem dados coletados.';
+  desenharTudo();
+}
+
+function serie(chave) {
+  const pts = [];
+  if (chave === 'Brasil') {
+    for (const [k, o] of Object.entries(D.br)) { const [mes, tipo] = k.split('|'); if (tipo === D.tipo) pts.push({x: parseData(mes), y: o.v, mes, html: `${o.n} produtos`}); }
+  } else {
+    const [origem, cen] = chave.split('|');
+    for (const l of D.idx) if (l.origem === origem && l.cenario === cen && l.tipo === D.tipo)
+      pts.push({x: parseData(l.mes), y: +l.mediana_por_gb, mes: l.mes, html: `${l.n} produtos · US$ ${(+l.mediana_usd_por_gb).toLocaleString('pt-BR')}/GB`});
+  }
+  return pts.sort((a, b) => a.x - b.x);
+}
+
+function desenharResumo() {
+  const ult = SERIES.map(s => ({...s, p: serie(s.chave).at(-1)}));
+  const comDado = ult.filter(s => s.p);
+  const melhor = comDado.length ? comDado.reduce((a, b) => a.p.y <= b.p.y ? a : b) : null;
+  $('#tiles').innerHTML = ult.map(s => `<div class="cartao tile ${s.chave === 'Brasil' ? 's-br' : s.chave.startsWith('China') ? 's-cn' : 's-us'} ${s === melhor ? 'melhor' : ''}">
+    <div class="rot"><i></i>${esc(s.nome)}</div>
+    <div class="val">${s.p ? BRL(s.p.y) + '<span style="font-size:.9rem;font-weight:600">/GB</span>' : '—'}</div>
+    <div class="det">${s.p ? `${mesBR(s.p.mes)} · ${s.p.html}` : 'sem leitura suficiente ainda'}</div></div>`).join('');
+  const br = ult[0].p;
+  let txt = 'Ainda não há leituras suficientes para comparar.';
+  if (melhor && br) {
+    const fora = comDado.filter(s => s.chave !== 'Brasil');
+    const dif = fora.map(s => `${s.frase} sai ${Math.abs(Math.round((s.p.y / br.y - 1) * 100))}% ${s.p.y < br.y ? 'mais barato' : 'mais caro'}`);
+    txt = `<strong class="titulo">${melhor.chave === 'Brasil' ? `Para ${D.tipo}, comprar no Brasil ainda compensa.` : `Para ${D.tipo}, o mais barato agora é ${esc(melhor.frase)}.`}</strong>Comparado com a loja brasileira, ${dif.join('; ') || 'não há leitura de fora no mesmo período'}. Meses de cada ponto nos cartões abaixo.`;
+  }
+  $('#veredito').innerHTML = `<div class="veredito">${txt}</div>`;
+}
+
+function desenharHistoria() {
+  const series = SERIES.map(s => ({nome: s.nome, cor: cor(s.cor), tracejado: s.tracejado, lacuna: 50, pontos: serie(s.chave)})).filter(s => s.pontos.length);
+  const marcos = (D.regras?.regras || []).slice(1).map(r => ({x: parseData(r.inicio), rotulo: r.inicio.slice(0, 7)}));
+  grafico($('#g-hist'), series, {fmtY: v => BRL(v), marcos, vazio: 'Sem leituras ainda: o histórico é preenchido pelo workflow "Monitor de preços (China e EUA)".'});
+  const meses = [...new Set(series.flatMap(s => s.pontos.map(p => p.mes)))].sort().reverse();
+  $('#t-hist-tab').innerHTML = meses.length ? `<table><tr><th>Mês</th>${series.map(s => `<th class="num">${esc(s.nome)}</th>`).join('')}</tr>${meses.map(m => `<tr><td>${mesBR(m)}</td>${series.map(s => { const p = s.pontos.find(q => q.mes === m); return `<td class="num">${p ? BRL(p.y) : '—'}</td>`; }).join('')}</tr>`).join('')}</table>` : '';
+}
+
+function desenharImpostos() {
+  const r = D.regras; if (!r) return;
+  $('#uf').textContent = r.uf;
+  $('#eras').innerHTML = r.regras.map(e => `<li><time>${dataBR(parseData(e.inicio))}</time><div><b>${esc(e.nome)}</b><br>${esc(e.resumo)} ${e.fontes.map((f, i) => `<a href="${esc(f)}" rel="noopener">[${i + 1}]</a>`).join(' ')}</div></li>`).join('');
+  const linhas = r.regras.map(e => { const ex = r.exemplos.filter(x => x.inicio === e.inicio); return `<tr><td>${dataBR(parseData(e.inicio))}</td>${ex.map(x => `<td class="num">${BRL(x.china.total_brl)}</td><td class="num">${BRL(x.eua.total_brl)}</td>`).join('')}</tr>`; }).join('');
+  $('#exemplos').innerHTML = `<table><tr><th>A partir de</th><th class="num">US$ 40 China</th><th class="num">US$ 40 EUA</th><th class="num">US$ 80 China</th><th class="num">US$ 80 EUA</th></tr>${linhas}</table>`;
+  const iof = r.iof.at(-1)[1] * 100;
+  $('#viagem').innerHTML = `Preço da loja + sales tax do estado americano (dois cenários: <b>0%</b> em estados sem esse imposto, como Delaware e Oregon, e <b>6,5%</b> em Orlando), pago no cartão com IOF (hoje ${iof.toLocaleString('pt-BR')}%). Na volta, cada viajante traz até <b>US$ ${r.cota_bagagem_usd.toLocaleString('pt-BR')}</b> sem imposto em voo; acima disso paga 50% sobre o que passar. Pentes de memória cabem folgados na cota. O gráfico e os cartões usam o cenário de Orlando.`;
+}
+
+function desenharAnuncios() {
+  const lim = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const ult = {};
+  for (const c of D.custos) if (c.tipo === D.tipo && c.data >= lim) { const k = c.loja + c.id; if (!ult[k] || c.data > ult[k].data) ult[k] = c; }
+  const l = Object.values(ult).sort((a, b) => a.importado_por_gb - b.importado_por_gb);
+  $('#tab-anuncios').innerHTML = l.length ? `<table><tr><th>Loja</th><th>Produto</th><th class="num">GB</th><th class="num">Preço</th><th class="num">Importado</th><th class="num">Comprado lá</th><th class="num">R$/GB importado</th><th>Lido em</th></tr>${l.slice(0, 60).map(c => `<tr><td>${esc(c.loja)}<br>${tagFonte(c.fonte)}</td><td><a href="${esc(c.copia)}" rel="noopener">${esc(c.titulo.slice(0, 90))}</a></td><td class="num">${c.gb}</td><td class="num">${USD(+c.preco_usd)}</td><td class="num">${BRL(+c.importado_brl)}</td><td class="num">${c.eua_orlando_brl ? BRL(+c.eua_orlando_brl) : '—'}</td><td class="num">${BRL(+c.importado_por_gb)}</td><td>${dataBR(parseData(c.data))}</td></tr>`).join('')}</table>` : `<div class="vazio">Nenhum anúncio de ${D.tipo} lido nos últimos 90 dias.</div>`;
+}
+
+function desenharTudo() { desenharResumo(); desenharHistoria(); desenharImpostos(); desenharAnuncios(); }
+document.querySelectorAll('#sel-tipo button').forEach(b => b.onclick = () => {
+  D.tipo = b.dataset.t; document.querySelectorAll('#sel-tipo button').forEach(x => x.setAttribute('aria-pressed', x === b)); desenharTudo();
+});
+let redim; addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(desenharHistoria, 150); });
+carregar();
+</script>
+</body>
+</html>
