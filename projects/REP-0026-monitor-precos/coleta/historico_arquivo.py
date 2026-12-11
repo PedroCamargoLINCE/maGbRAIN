@@ -185,7 +185,7 @@ def indice_mensal(linhas):
         p25, p75 = quartis(precos)
         saida.append({'data': mes + '-15', 'tipo': tipo, 'gb': gb, 'n': len(g), 'mediana': round(statistics.median(precos), 2),
                       'p25': round(p25, 2), 'p75': round(p75, 2), 'mediana_por_gb': round(statistics.median(por_gb), 2),
-                      'fonte': 'Arquivo da Internet (cópias de páginas da KaBuM, Pichau e Terabyte)'})
+                      'fonte': 'Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)'})
     return saida
 
 

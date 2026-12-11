@@ -1,0 +1,46 @@
+name: Monitor de preços (histórico do Common Crawl)
+# REP-0026: preços de memória RAM, placa de vídeo, processador e SSD nas cópias mensais do Common Crawl
+# (páginas da KaBuM, Pichau e Terabyte). Complementa o Arquivo da Internet, que recusa os servidores do
+# GitHub. Retoma de onde parou: roda toda segunda e à mão.
+on:
+  schedule:
+    - cron: '0 7 * * 1'   # segunda, 4h em Brasília
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Primeiro mês (AAAA-MM); vazio = dois anos atrás'
+        required: false
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: monitor-precos-historico-cc-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ler as cópias do Common Crawl
+        env:
+          DESDE: ${{ inputs.desde }}
+        run: |
+          ARGS=(--minutos 300 --paralelo 4)
+          if [ -n "$DESDE" ]; then ARGS+=(--desde "$DESDE"); fi
+          python projects/REP-0026-monitor-precos/coleta/historico_cc.py "${ARGS[@]}"
+      - name: Gravar
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/REP-0026-monitor-precos/app/dados
+          if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
+          git commit -m "REP-0026: histórico de preços do Common Crawl"
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run pages.yml --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
