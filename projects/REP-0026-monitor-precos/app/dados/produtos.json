@@ -47,6 +47,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "1003539": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória Husky Impulse Ddr4 16gb, 3200mhz, Cl22, Udimm, Preto - Hrm001163222pt",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/1003539/memoria-husky-impulse-ddr4-16gb-3200mhz-cl22-udimm-preto-hrm001163222pt",
+  "fabricante": "Husky",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "1003861": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memoria 16gb Ddr4 Dell T430 T630 R430 R530 R630 R730",
@@ -668,6 +680,18 @@
   "kit": null,
   "link": "https://www.kabum.com.br/produto/1042844/memoria-ram-para-pc-macrovip-ddr4-4gb-3200mhz-mv32n22-4",
   "fabricante": "MACROVIP",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "1044319": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memoria Para Desktop Ddr4 16gb 3200mhz Com Dessipador  Preto Prosetup  Avanshare",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/1044319/memoria-para-desktop-ddr4-16gb-3200mhz-avanshare-com-dessipador-preto",
+  "fabricante": "Prosetup",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
@@ -1487,6 +1511,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "1052720": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória Ram Adata Ddr4 4gb 2666mhz Para PC",
+  "tipo": "DDR4",
+  "gb": 4,
+  "mhz": 2666,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/1052720/memoria-ram-adata-ddr4-4gb-2666mhz-para-pc",
+  "fabricante": "Adata",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "1053596": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memoria Para Desktop Ddr5 16gb 6000mhz PC5 44800 Com Dissipador Preto Prosetup",
@@ -1905,7 +1941,7 @@
   "link": "https://www.kabum.com.br/produto/1055681/memoria-ram-corsair-vengeance-ddr5-16gb-6000mhz-rgb-preto-cmh16gx5m1e6000z36-",
   "fabricante": "Corsair",
   "marketplace": true,
-  "visto_ultimo": "2026-12-09"
+  "visto_ultimo": "2026-12-10"
  },
  "1055684": {
   "visto_primeiro": "2026-12-09",
@@ -2085,7 +2121,7 @@
   "link": "https://www.kabum.com.br/produto/1055721/memoria-ram-lexar-ddr5-16gb-5600mhz-ld5u16g56c46st-bgs",
   "fabricante": "Lexar",
   "marketplace": true,
-  "visto_ultimo": "2026-12-09"
+  "visto_ultimo": "2026-12-10"
  },
  "1055728": {
   "visto_primeiro": "2026-12-09",
@@ -2133,7 +2169,7 @@
   "link": "https://www.kabum.com.br/produto/1055737/memoria-ram-adata-xpg-gammix-d35-ddr4-16gb-3200mhz-preto-ax4u320016g16a-sbkd35-",
   "fabricante": "Adata",
   "marketplace": true,
-  "visto_ultimo": "2026-12-09"
+  "visto_ultimo": "2026-12-10"
  },
  "1055739": {
   "visto_primeiro": "2026-12-09",
@@ -2385,7 +2421,7 @@
   "link": "https://www.kabum.com.br/produto/1055774/memoria-ram-keepdata-ddr4-4gb-2400mhz-kd24n17-4g",
   "fabricante": "KEEPDATA",
   "marketplace": true,
-  "visto_ultimo": "2026-12-09"
+  "visto_ultimo": "2026-12-10"
  },
  "1055778": {
   "visto_primeiro": "2026-12-09",
@@ -2481,7 +2517,7 @@
   "link": "https://www.kabum.com.br/produto/1055798/memoria-ram-keepdata-ddr4-16gb-2400mhz-kd24n17-16g",
   "fabricante": "KEEPDATA",
   "marketplace": true,
-  "visto_ultimo": "2026-12-09"
+  "visto_ultimo": "2026-12-10"
  },
  "1055799": {
   "visto_primeiro": "2026-12-09",
@@ -2805,7 +2841,19 @@
   "link": "https://www.kabum.com.br/produto/1069786/memoria-ddr5-apacer-nox-rgb-16gb-6000mhz-cinza-ah5u16g60c622nwaa-1",
   "fabricante": "Apacer",
   "marketplace": true,
-  "visto_ultimo": "2026-12-09"
+  "visto_ultimo": "2026-12-10"
+ },
+ "1069793": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória Ddr5 Apacer Panther RGB, 16gb, 6000mhz, Preto/cinza, Ah5u16g60c6229baa-1",
+  "tipo": "DDR5",
+  "gb": 16,
+  "mhz": 6000,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/1069793/memoria-ddr5-apacer-panther-rgb-16gb-6000mhz-preto-cinza-ah5u16g60c6229baa-1",
+  "fabricante": "Apacer",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
  },
  "1069815": {
   "visto_primeiro": "2026-12-09",
@@ -5651,6 +5699,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "396283": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória NTC, 8GB, 2666MHz, DDR4 - NTCKF2666DD4-8GB",
+  "tipo": "DDR4",
+  "gb": 8,
+  "mhz": 2666,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/396283/memoria-ntc-8gb-2666mhz-ddr4-ntckf2666dd4-8gb",
+  "fabricante": "NTC",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "396934": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória DDR4 Redragon Rage, 16GB, 3200MHz, CL16, Red, Gm-702",
@@ -5912,6 +5972,18 @@
   "kit": null,
   "link": "https://www.kabum.com.br/produto/467693/memoria-crucial-ballistix-gamer-ddr4-16gb-3200mhz",
   "fabricante": "Crucial",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "468323": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória Corsair, 16GB, 4800mhz, Vengeance DDR5 - Cmsx16gx5m1a4800c40",
+  "tipo": "DDR5",
+  "gb": 16,
+  "mhz": 4800,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/468323/memoria-corsair-16gb-4800mhz-vengeance-ddr5-cmsx16gx5m1a4800c40",
+  "fabricante": "Corsair",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
@@ -6563,6 +6635,18 @@
   "marketplace": false,
   "visto_ultimo": "2026-12-10"
  },
+ "527242": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memoria  Kingston, 16GB DDR4, 2400mhz - Kvr24n17s8/16",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 2400,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/527242/memoria-kingston-16gb-ddr4-2400mhz-kvr24n17s8-16",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "531212": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Gamer Redragon Flame, 16GB, DDR4, 3200 Mhz - Gm-704",
@@ -6899,6 +6983,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "564711": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória 16gb Ddr4 3200mhz, Kingston Fury Beast RGB Para Desktop/gamers, Kf432c16bb12a/16",
+  "tipo": "DDR4",
+  "gb": 16,
+  "mhz": 3200,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/564711/memoria-gamer-kingston-fury-beast-16gb-ddr4-3200mhz-cl16-rgb-kf432c16bb12a-16",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "564716": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Ddr4 Rise Mode Z Series, 8GB, 3200mhz, Preto, Rm-d4-8g-3200z",
@@ -7199,6 +7295,18 @@
   "marketplace": false,
   "visto_ultimo": "2026-12-10"
  },
+ "630660": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória RAM Kingston Fury Beast Expo, RGB, 64GB (2X32GB), 6000MT/s, DDR5, DIMM, CL30, Preto - KF560C30BBEAK2-64",
+  "tipo": "DDR5",
+  "gb": 64,
+  "mhz": 6000,
+  "kit": "2x32GB",
+  "link": "https://www.kabum.com.br/produto/630660/memoria-ram-kingston-fury-beast-expo-rgb-64gb-2x32gb-6000mt-s-ddr5-dimm-cl30-preto-kf560c30bbeak2-64",
+  "fabricante": "Kingston",
+  "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
  "631000": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Ddr5 Xpg Lancer Blade, 16gb, 5600mhz, Black",
@@ -7439,6 +7547,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "688214": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória Gamer Adata Xpg Lancer Blade 16gb Ddr5 6000mhz RGB - Ax5u6000c4816g-slabrbk",
+  "tipo": "DDR5",
+  "gb": 16,
+  "mhz": 6000,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/688214/memoria-ram-xpg-lancer-blade-rgb-16gb-6000mts-ddr5-cl48-preto",
+  "fabricante": "Adata",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "689591": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória Adata Xpg 32gb Ddr5 5600mhz - Ad5u560032g-s",
@@ -7557,7 +7677,7 @@
   "link": "https://www.kabum.com.br/produto/698845/memoria-gamer-pcyes-udimm-16gb-ddr4-3200mhz-white",
   "fabricante": "PCYES",
   "marketplace": true,
-  "visto_ultimo": "2026-12-09"
+  "visto_ultimo": "2026-12-10"
  },
  "698956": {
   "visto_primeiro": "2026-12-09",
@@ -8313,6 +8433,18 @@
   "link": "https://www.kabum.com.br/produto/921677/memoria-ram-adata-xpg-lancer-blade-16gb-ddr5-5600mt-s-c46-branca-ax5u5600c4616g-slabwh",
   "fabricante": "XPG",
   "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
+ "921909": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Memória Kingston Fury Beast 32gb 6000mhz Ddr5 RGB Cl36 Preto",
+  "tipo": "DDR5",
+  "gb": 32,
+  "mhz": 6000,
+  "kit": null,
+  "link": "https://www.kabum.com.br/produto/921909/memoria-kingston-fury-beast-32gb-6000mhz-ddr5-rgb-cl36-preto",
+  "fabricante": "Kingston",
+  "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
  "922165": {

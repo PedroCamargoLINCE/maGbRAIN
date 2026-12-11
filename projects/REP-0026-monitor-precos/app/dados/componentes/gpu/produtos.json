@@ -1044,6 +1044,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "1087183": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa De Vídeo Colorful Igame Geforce RTX 5070 Ultra W Oc 12gb Gddr7 192 Bits - 212326127809",
+  "grupo": "RTX 5070",
+  "marca": "NVIDIA",
+  "vram": 12,
+  "link": "https://www.kabum.com.br/produto/1087183/placa-de-video-colorful-igame-geforce-rtx-5070-ultra-w-oc-12gb-gddr7-192-bits-212326127809",
+  "fabricante": "Colorful",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "1088250": {
   "visto_primeiro": "2026-12-10",
   "titulo": "Placa de Vídeo MSI RTX 5080 16G COD MW4 Edition OC NVIDIA GeForce, 16GB, GDDR7, 256-bits, PCIe 5.0 - G5080-16MW4EC",
@@ -1053,6 +1064,17 @@
   "link": "https://www.kabum.com.br/produto/1088250/placa-de-video-msi-geforce-rtx-5080-cod-mw4-edition-oc-nvidia-16gb-gddr7-g5080-16mw4ec",
   "fabricante": "MSI",
   "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
+ "1088290": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa De Video Palit Geforce RTX5070ti Gamingpro-s 16gb Gddr7 256bit Ne7507t019t2-gb2031u - Palit",
+  "grupo": "RTX 5070 Ti",
+  "marca": "NVIDIA",
+  "vram": 16,
+  "link": "https://www.kabum.com.br/produto/1088290/placa-de-video-palit-geforce-rtx5070ti-gamingpro-s-16gb-gddr7-256bit-ne7507t019t2-gb2031u-palit",
+  "fabricante": "PALIT",
+  "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
  "1088292": {
@@ -1429,6 +1451,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "1096226": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa de Vídeo ASUS Dual RTX 5060 White OC Edition NVIDIA GeForce, 8GB, GDDR7 - 90YV0N15-M0AA00",
+  "grupo": "RTX 5060",
+  "marca": "NVIDIA",
+  "vram": 8,
+  "link": "https://www.kabum.com.br/produto/1096226/placa-de-video-asus-dual-rtx-5060-white-oc-edition-nvidia-geforce-8gb-gddr7-90yv0n15-m0aa00",
+  "fabricante": "ASUS",
+  "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
  "1096331": {
   "visto_primeiro": "2026-12-10",
   "titulo": "Placa Grafica De Microprocessador Com Dispositivo De Dissipacao De Calor, Leadertech Radeon Rx 580 2x 8GB - 256 Bits",
@@ -1580,6 +1613,17 @@
   "vram": 12,
   "link": "https://www.kabum.com.br/produto/217261/placa-de-video-zotac-nvidia-geforce-rtx-3060-twin-edge-12gb-gddr6-zt-a30600e-10m",
   "fabricante": "Zotac",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "252578": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa de Vídeo Asus NVIDIA GeForce GTX 1650 TUF Gaming OC Edition, 4GB DDR6, 128 Bits - TUF-GTX1650-O4GD6-GAMI",
+  "grupo": "GTX 1650",
+  "marca": "NVIDIA",
+  "vram": 4,
+  "link": "https://www.kabum.com.br/produto/252578/placa-de-video-asus-nvidia-geforce-gtx-1650-tuf-gaming-oc-edition-4gb-ddr6-128-bits-tuf-gtx1650-o4gd6-gami",
+  "fabricante": "ASUS",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
@@ -1866,6 +1910,17 @@
   "vram": 4,
   "link": "https://www.kabum.com.br/produto/655595/placa-de-video-vxpro-rx-550-radeon-4gb-ddr5-128-bits-low-profile-hdmi-dvi-display-port-vxrx550-4gd5",
   "fabricante": "Vxpro",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "678225": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa de Vídeo Gamer Delta RX580, 8GB, 256Bits, DVI/HDMI/DP - DELTARX580",
+  "grupo": "RX 580",
+  "marca": "AMD",
+  "vram": 8,
+  "link": "https://www.kabum.com.br/produto/678225/placa-de-video-gamer-delta-rx580-8gb-256bits-dvi-hdmi-dp-deltarx580",
+  "fabricante": "Outros",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
@@ -2496,6 +2551,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "875649": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa De Vídeo Inno3d Nvidia Geforce RTX 5080 X3 Oc White, 16gb, Gddr7, Dlss, Ray Tracing, N50803-16d7x-17605211",
+  "grupo": "RTX 5080",
+  "marca": "NVIDIA",
+  "vram": 16,
+  "link": "https://www.kabum.com.br/produto/875649/gpu-inno3d-geforce-rtx-5080-x3-oc-white-16gb-256-bits-gddr7-n50803-16d7x-17605211",
+  "fabricante": "Inno3d",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "877496": {
   "visto_primeiro": "2026-12-10",
   "titulo": "Placa De Vídeo RTX 5060 Windforce Oc Nvidia Gigabyte, 8GB, GDDR7, 128 Bits - 9vn5060wo-00-G10",
@@ -2793,6 +2859,17 @@
   "marketplace": false,
   "visto_ultimo": "2026-12-10"
  },
+ "918209": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa de Vídeo ASUS Dual RTX 5060 White OC Edition NVIDIA GeForce, 8GB, GDDR7 - DUAL-RTX5060-O8G-WHITE",
+  "grupo": "RTX 5060",
+  "marca": "NVIDIA",
+  "vram": 8,
+  "link": "https://www.kabum.com.br/produto/918209/placa-de-video-asus-dual-rtx-5060-white-oc-edition-nvidia-geforce-8gb-gddr7-dual-rtx5060-o8g-white",
+  "fabricante": "ASUS",
+  "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
  "928108": {
   "visto_primeiro": "2026-12-10",
   "titulo": "Placa De Video Palit Geforce RTX 5060 8GB Oc 128bits Gddr7 Infinity 3 Ne75060t19p1-gb2063s",
@@ -2889,6 +2966,17 @@
   "vram": 4,
   "link": "https://www.kabum.com.br/produto/950561/placa-de-video-delta-rx560-4gb-gddr5",
   "fabricante": "Aitek",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "951242": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa De Vídeo Msi Nvidia Geforce RTX 5050 Shadow 8GB Gdrr6 128 Bits - 912-v538-008",
+  "grupo": "RTX 5050",
+  "marca": "NVIDIA",
+  "vram": 8,
+  "link": "https://www.kabum.com.br/produto/951242/placa-de-video-msi-geforce-rtx-5050-shadow-2x-oc-8gb-gddr6-128bits-912-v538-008",
+  "fabricante": "MSI",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
@@ -2989,6 +3077,17 @@
   "link": "https://www.kabum.com.br/produto/988703/placa-de-video-palit-geforce-rtx-5070-ti-16gb-gamingpro-s-gddr7-256bits-ne7507t019t2-gb2031u",
   "fabricante": "PALIT",
   "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
+ "989003": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "Placa De Vídeo Asus Amd Radeon Rx 9060 Xt Dual, 16gb, Gddr6, Fsr, Ray Tracing, 90yv0lg2-m0na00",
+  "grupo": "RX 9060 XT",
+  "marca": "AMD",
+  "vram": 16,
+  "link": "https://www.kabum.com.br/produto/989003/placa-de-video-amd-radeon-asus-rx9060xt-dual-series-16gb-gddr6-90yv0lg2-m0na00",
+  "fabricante": "ASUS",
+  "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
  "989623": {

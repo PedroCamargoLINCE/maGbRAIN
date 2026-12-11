@@ -2727,6 +2727,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "1097658": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD 120GB Sata Iii 2.5 \" Alta Velocidade Aluminio",
+  "grupo": "SATA 120 GB",
+  "tipo": "SATA",
+  "gb": 120,
+  "link": "https://www.kabum.com.br/produto/1097658/ssd-120gb-sata-iii-2-5-alta-velocidade-aluminio",
+  "fabricante": "Outros",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "110714": {
   "visto_primeiro": "2026-12-10",
   "titulo": "SSD Adata SU650, 960GB, 2.5\", SATA III, Leitura: 520 MB/s, Gravação: 450 MB/s, Preto - ASU650SS-960GT-R",
@@ -3497,6 +3508,17 @@
   "marketplace": false,
   "visto_ultimo": "2026-12-10"
  },
+ "351527": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD SanDisk, 1TB, 2.5\", SATA III, Leitura: 560 MB/s, Gravação: 520 MB/s, Preto - WDS100T3B0A",
+  "grupo": "SATA 1 TB",
+  "tipo": "SATA",
+  "gb": 1000,
+  "link": "https://www.kabum.com.br/produto/351527/ssd-sandisk-1tb-sata-iii-2-5-leitura-560mb-s-gravacao-520mb-s-preto-wds100t3b0a",
+  "fabricante": "SanDisk",
+  "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
  "351998": {
   "visto_primeiro": "2026-12-10",
   "titulo": "SSD Samsung 870 Evo, 1TB, SATA - mz-77e1t0b/am",
@@ -3695,6 +3717,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "395319": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD Kingston Kc3000, 2TB, M.2 2280 Pcie, Nvme, Leitura: 7000MB/s E Gravação: 7000MB/s, Para Pc E Ps5 - Skc3000d/2048g",
+  "grupo": "NVMe 2 TB",
+  "tipo": "NVMe",
+  "gb": 2000,
+  "link": "https://www.kabum.com.br/produto/395319/ssd-kingston-kc3000-2tb-m-2-2280-pcie-nvme-leitura-7000mb-s-e-gravacao-7000mb-s-para-pc-e-ps5-skc3000d-2048g",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "395320": {
   "visto_primeiro": "2026-12-10",
   "titulo": "SSD Kingston Kc3000, 512GB, M.2 2280 Pcie, Nvme, Leitura: 7000MB/s E Gravação: 3900MB/s, Para Pc E Ps5 - Skc3000s/512g",
@@ -3746,6 +3779,17 @@
   "tipo": "NVMe",
   "gb": 1024,
   "link": "https://www.kabum.com.br/produto/400137/ssd-kingston-kc3000-gen4-1024gb-m-2-2280-pcie-4-nvme-leitura-7000-mb-s-e-gravacao-6000-mb-s-preto-skc3000s-1024g",
+  "fabricante": "Kingston",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "400919": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD 1TB Sata Iii 2.5Polegadas Skc600/1024g Kingston",
+  "grupo": "SATA 1 TB",
+  "tipo": "SATA",
+  "gb": 1000,
+  "link": "https://www.kabum.com.br/produto/400919/ssd-1tb-sata-iii-2-5polegadas-skc600-1024g-kingston",
   "fabricante": "Kingston",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
@@ -3890,6 +3934,17 @@
   "gb": 480,
   "link": "https://www.kabum.com.br/produto/440571/hd-ssd-up-gamer-up500-480gb-sata-3-550-500mb-s-5500",
   "fabricante": "Up Gamer",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "442823": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD Samsung 990 Pro 2TB, Nvme M.2 2280, Leitura até 7450mb/s e Gravação até 6900mb/s.",
+  "grupo": "NVMe 2 TB",
+  "tipo": "NVMe",
+  "gb": 2000,
+  "link": "https://www.kabum.com.br/produto/442823/ssd-samsung-990-pro-2tb-nvme-m-2-2280-leitura-ate-7450mb-s-e-gravacao-ate-6900mb-s",
+  "fabricante": "Samsung",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
@@ -4597,6 +4652,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "538425": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD Sandisk Plus 2TB Nvme M.2 2280 Leitura 3200mb/s Gravação 3000mb/s",
+  "grupo": "NVMe 2 TB",
+  "tipo": "NVMe",
+  "gb": 2000,
+  "link": "https://www.kabum.com.br/produto/538425/ssd-m-2-sandisk-plus-2tb-3200mbs",
+  "fabricante": "SanDisk",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "540573": {
   "visto_primeiro": "2026-12-10",
   "titulo": "SSD 1tb WD Green, Sata Iii 6 Gb/s, Leitura 545mb/s - Wds100t3g0a",
@@ -4870,6 +4936,17 @@
   "link": "https://www.kabum.com.br/produto/593423/ssd-adata-su650-256gb-2-5-sata-iii-leitura-540-mb-s-gravacao-450-mb-s-preto-asu650ss-256gt-r",
   "fabricante": "Adata",
   "marketplace": false,
+  "visto_ultimo": "2026-12-10"
+ },
+ "593780": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD Macrovip M.2 256gb Sata 3 - Mvsam2/256gb",
+  "grupo": "SATA 240-256 GB",
+  "tipo": "SATA",
+  "gb": 256,
+  "link": "https://www.kabum.com.br/produto/593780/ssd-macrovip-m-2-256gb-sata-3-mvsam2-256gb",
+  "fabricante": "MACROVIP",
+  "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
  "598230": {
@@ -6137,6 +6214,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "905658": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD Xpg Mars 980 Pro, 1TB, M.2 2280 Nvme, Leitura 14000mbs E Gravação 10000mbs, Smar-980p-1tci",
+  "grupo": "NVMe 1 TB",
+  "tipo": "NVMe",
+  "gb": 1000,
+  "link": "https://www.kabum.com.br/produto/905658/nvme-1tb-xpg-mars-980-pro-m-2-2280-pcie-gen-5x4-leit-14000mb-s-grav-13000mb-s-smar-980p-1tci",
+  "fabricante": "XPG",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "909002": {
   "visto_primeiro": "2026-12-10",
   "titulo": "SSD Rise Mode Gamer Line, 256gb, Sata III, Leitura 530mb/s, Gravação 520mb/s, RM-SSD-256",
@@ -6610,6 +6698,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
+ "989518": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD 2TB Sandisk G28 Plus Sata 3 2.5\" Sdssda-2t00-g28 545/515 Mb/s",
+  "grupo": "SATA 2 TB",
+  "tipo": "SATA",
+  "gb": 2000,
+  "link": "https://www.kabum.com.br/produto/989518/ssd-sandisk-2tb-sata-iii-leitura-e-gravacao-545mb-s-515mb-s-sdssda-2t00-g28",
+  "fabricante": "SanDisk",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
  "989605": {
   "visto_primeiro": "2026-12-10",
   "titulo": "SSD Sata 120GB Get 71822",
@@ -6717,6 +6816,17 @@
   "gb": 1000,
   "link": "https://www.kabum.com.br/produto/998177/ssd-x4-m-2-nvme-2280-adata-legend-900-1tb-sleg-900-1tcs",
   "fabricante": "Adata",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-10"
+ },
+ "998974": {
+  "visto_primeiro": "2026-12-10",
+  "titulo": "SSD Corsair Mp700 Elite 1TB PCie 5.0x4 Nvme M.2 Até10000mb/s",
+  "grupo": "NVMe 1 TB",
+  "tipo": "NVMe",
+  "gb": 1000,
+  "link": "https://www.kabum.com.br/produto/998974/ssd-corsair-mp700-elite-1tb-pcie-5-0x4-nvme-m-2-ate10000mb-s",
+  "fabricante": "Corsair",
   "marketplace": true,
   "visto_ultimo": "2026-12-10"
  },
