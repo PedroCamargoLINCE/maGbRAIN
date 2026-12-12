@@ -43,3 +43,13 @@ data,tabela,item,media_usd,variacao_pct,fonte
 2026-12-11,spot,DDR4 8Gb (1Gx8) eTT,4.82,-1.27,coletor
 2026-12-11,spot,DDR5 16Gb (2Gx8) 4800/5600,55.0,-1.49,coletor
 2026-12-11,spot,DDR5 16Gb (2Gx8) eTT,30.7,-0.16,coletor
+2026-12-12,modulo,DDR4 UDIMM 16GB 3200,162.663,-0.24,coletor
+2026-12-12,modulo,DDR5 RDIMM 32GB 4800/5600,1565.0,-4.86,coletor
+2026-12-12,modulo,DDR5 UDIMM 16GB 4800/5600,244.0,-0.14,coletor
+2026-12-12,spot,DDR3 4Gb 512Mx8 1600/1866,13.765,0.0,coletor
+2026-12-12,spot,DDR4 16Gb (2Gx8) 3200,70.625,-1.4,coletor
+2026-12-12,spot,DDR4 16Gb (2Gx8) eTT,11.15,-1.0,coletor
+2026-12-12,spot,DDR4 8Gb (1Gx8) 3200,40.321,-0.7,coletor
+2026-12-12,spot,DDR4 8Gb (1Gx8) eTT,4.82,-1.27,coletor
+2026-12-12,spot,DDR5 16Gb (2Gx8) 4800/5600,54.833,-1.79,coletor
+2026-12-12,spot,DDR5 16Gb (2Gx8) eTT,30.7,-0.16,coletor
