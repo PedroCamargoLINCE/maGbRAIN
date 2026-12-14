@@ -41,3 +41,6 @@ IOF no cartão: 6,38% até 2022, 5,38% em 2023, 4,38% em 2024, 3,38% em 2025 e 3
 - O AliExpress monta a página de produto no navegador e o Arquivo da Internet guarda poucas cópias dele: a série histórica da China tem buracos e cresce dia a dia daqui em diante com a busca ao vivo.
 - Anúncios do AliExpress com várias capacidades no título ficam de fora (o preço mostrado é o da variação mais barata).
 - Newegg e Micro Center: o Arquivo favorece produtos populares, e a amostra muda de mês a mês.
+
+## Best Buy (API oficial)
+As lojas americanas bloqueiam a leitura a partir dos servidores do GitHub Actions (Newegg, Micro Center, PCPartPicker e camelcamelcamel respondem 403; Amazon 503; Best Buy não responde). A Best Buy tem uma API pública oficial de produtos: com a chave no segredo `BESTBUY_API_KEY` do repositório (Settings → Secrets and variables → Actions), o workflow diário lê os pentes de desktop DDR4 e DDR5 à venda online, com preço em US$. Sem a chave, essa parte é pulada. A Best Buy só dá chave para e-mail que não seja gratuito (Gmail, Yahoo etc.): um e-mail institucional serve. Cadastro em https://developer.bestbuy.com.
