@@ -21,6 +21,7 @@ https://web.archive.org/web/20241227145217/https://www.kabum.com.br/produto/1674
 https://web.archive.org/web/20241227145217/https://www.kabum.com.br/produto/538707/ssd-1tb-kbm-gaming-sata-iii-leitura-550-mb-s-gravacao-500-mb-s-kgssd1101000
 https://web.archive.org/web/20241228181728/https://www.kabum.com.br/produto/593421/ssd-adata-1tb-m-2-2280-nvme-pcie-gen-4x4-leitura-3-500mb-s-e-gravacao-2-800mb-s-aleg-800-1000gcs
 https://web.archive.org/web/20241229025122/https://www.kabum.com.br/produto/163620/ssd-500gb-wd-black-sn750-se-m-2-nvme-pcie-gen4-leitura-3600mb-s-e-gravacao-2000mb-s-wds500g1b0e
+https://web.archive.org/web/20241231005417/https://www.terabyteshop.com.br/produto/25639/ssd-adata-legend-710-256gb-m2-2280-nvme-leitura-2100mbs-e-gravacao-1000mbs-aleg-710-256gcs
 https://web.archive.org/web/20250105070805/https://www.kabum.com.br/produto/593422/ssd-pcie-adata-2tb-nvme-leitura-3-500mb-s-e-gravacao-2-800mb-s-preto-aleg-800-2000gcs
 https://web.archive.org/web/20250108103326/https://www.terabyteshop.com.br/produto/30002/ssd-gamer-ninja-shuriken-2tb-sata-iii-leitura-510mbs-e-gravacao-495mbs-gn-st-shs2tb
 https://web.archive.org/web/20250108112724/https://www.kabum.com.br/produto/551015/ssd-pcie-lexar-internal-nm620-512gb-leitura-3500mb-s-e-gravacao-2400mb-s-preto-lnm620x512g-rnnnu
@@ -30,9 +31,11 @@ https://web.archive.org/web/20250108193103/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20250108194408/https://www.kabum.com.br/produto/380744/ssd-kingston-nv2-500-gb-m-2-2280-pcie-4-0-x4-nvme-leitura-3500-mb-s-gravacao-2100-mb-s-azul-snv2s-500g
 https://web.archive.org/web/20250108202445/https://www.terabyteshop.com.br/produto/19311/ssd-patriot-burst-elite-120gb-sata-iii-leitura-560mbs-e-gravacao-540mbs-pbe120gs25ssdr
 https://web.archive.org/web/20250108213051/https://www.kabum.com.br/produto/169967/ssd-adata-xpg-1tb-s70-blade-pcie-gen4x4-m-2-2280-nvme-leitura-7400mb-s-e-gravacao-5500mb-s-3d-nand-agammixs70b-1t-cs
+https://web.archive.org/web/20250109011239/https://www.terabyteshop.com.br/produto/18727/ssd-adata-spectrix-s20g-rgb-500gb-m2-2280-nvme-leitura-2500mbs-e-gravacao-1800mbs-aspectrixs20g-500g-c
 https://web.archive.org/web/20250109205709/https://www.terabyteshop.com.br/produto/23000/ssd-kingston-nv2-1tb-m2-nvme-2280-leitura-3500mbs-e-gravacao-2100mbs-snv2s1000g
 https://web.archive.org/web/20250110111852/https://www.terabyteshop.com.br/produto/29743/ssd-msi-spatium-s270-480gb-sata-iii-leitura-500mbs-e-gravacao-450mbs-s78-440e350-p83
 https://web.archive.org/web/20250110131328/https://www.terabyteshop.com.br/produto/12175/ssd-adata-su630-240gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu630ss-240gq-r
+https://web.archive.org/web/20250111045841/https://www.terabyteshop.com.br/produto/29065/ssd-hikvision-g4000e-1tb-m2-2280-nvme-pcie-40-leitura-5100mbs-e-gravacao-4200mbs-hs-ssd-g4000e-1024g
 https://web.archive.org/web/20250114233147/https://www.kabum.com.br/produto/538712/ssd-1tb-kbm-gaming-m-2-nvme-pcie-leitura-2400-mb-s-gravacao-1700-mb-s-kgssd3101000
 https://web.archive.org/web/20250116010359/https://www.kabum.com.br/produto/272331/ssd-kingston-kc3000-1-tb-m-2-2280-pcie-4-0-x4-nvme-leitura-7000-mb-s-gravacao-6000-mb-s-preto-skc3000s-1024g
 https://web.archive.org/web/20250116114813/https://www.pichau.com.br/ssd-lexar-nm620-512gb-m-2-2280-pcie-nvme-leitura-3500-mb-s-gravacao-2400-mb-s-lnm620x512g-rnnnu
@@ -55,6 +58,8 @@ https://web.archive.org/web/20250313232953/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20250317120017/https://www.terabyteshop.com.br/produto/30539/ssd-sandisk-plus-2tb-m2-nvme-pcie-30-leitura-3200mbs-e-gravacao-3200mbs-sdssda3n-2t00-g26
 https://web.archive.org/web/20250317122724/https://www.terabyteshop.com.br/produto/29161/ssd-patriot-burst-elite-480gb-sata-iii-leitura-450mbs-e-gravacao-320mbs-pbe480gs25ssdr
 https://web.archive.org/web/20250319142056/https://www.kabum.com.br/produto/95217/ssd-kingston-a400-960gb-sata-iii-2-5-leitura-500mb-s-gravacao-450mb-s-preto-sa400s37-960g
+https://web.archive.org/web/20250321014218/https://www.terabyteshop.com.br/produto/13953/ssd-patriot-p300-256gb-nvme-leitura-1700mbs-e-gravacao-1100mbs-p300p256gm28us
+https://web.archive.org/web/20250321035451/https://www.terabyteshop.com.br/produto/28943/ssd-crucial-p3-plus-500gb-m2-2280-pcie-nvme-leitura-4700mbs-gravacao-1900mbs-ct500p3pssd8
 https://web.archive.org/web/20250321045038/https://www.terabyteshop.com.br/produto/20337/ssd-wd-green-sn350-1tb-m2-nvme-leitura-3200mbs-e-gravacao-2500mbs-wds100t3g0c
 https://web.archive.org/web/20250321104425/https://www.pichau.com.br/ssd-lexar-nm620-1tb-m-2-2280-pcie-nvme-leitura-3300-mb-s-gravacao-3000-mb-s-lnm620x001t-rnnnu
 https://web.archive.org/web/20250323031602/https://www.terabyteshop.com.br/produto/8696/ssd-sandisk-plus-480gb-sdssda-480g-g26-leitura-535mbs-e-gravacao-445mbs-sata-iii
@@ -73,6 +78,7 @@ https://web.archive.org/web/20250415064133/https://www.kabum.com.br/produto/4008
 https://web.archive.org/web/20250416231318/https://www.kabum.com.br/produto/499278/ssd-sandisk-plus-nvme-1tb-m-2-pcle-gen3-leitura-3-200-e-gravacao-acima-de-3-200-preto-sdssda3n-1t00-g26
 https://web.archive.org/web/20250418215202/https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g
 https://web.archive.org/web/20250419030804/https://www.terabyteshop.com.br/produto/24210/ssd-wd-green-1tb-sata-iii-leitura-545mbs-e-gravacao-550mbs-wds100t3g0a
+https://web.archive.org/web/20250419035334/https://www.terabyteshop.com.br/produto/18727/ssd-adata-spectrix-s20g-rgb-500gb-m2-2280-nvme-leitura-2500mbs-e-gravacao-1800mbs-aspectrixs20g-500g-c
 https://web.archive.org/web/20250420041014/https://www.kabum.com.br/produto/633107/ssd-kingston-1tb-padrao-nv3-m-2-2280-nvme-4-0-gen-4x4-leitura-6000-e-gravacao-4000mbps-ultra-rapido-snv3s-1000g
 https://web.archive.org/web/20250421084410/https://www.terabyteshop.com.br/produto/31565/ssd-kingston-nv3-2tb-m2-nvme-2280-pcie-40-leitura-6000mbs-e-gravacao-5000mbs-snv3s2000g
 https://web.archive.org/web/20250422211703/https://www.terabyteshop.com.br/produto/7443/ssd-kingston-a400-240gb-sa400s37240g-sata-iii-leitura-500mbs-gravacao-350mbs
@@ -91,10 +97,12 @@ https://web.archive.org/web/20250525073435/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20250525075846/https://www.terabyteshop.com.br/produto/33249/ssd-gigabyte-ai-top-100e-2tb-m2-2280-nvme-14-pcie-40-leitura-7000mbs-gravacao-5900mbs-ai100e2tb
 https://web.archive.org/web/20250525101013/https://www.terabyteshop.com.br/produto/32900/ssd-adata-legend-710-1tb-m2-2280-nvme-leitura-2400mbs-gravacao-1800mbs-aleg-710-1tcs-m
 https://web.archive.org/web/20250525103732/https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g
+https://web.archive.org/web/20250525104833/https://www.terabyteshop.com.br/produto/12221/ssd-adata-su650-480gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu650ss-480gt-r
 https://web.archive.org/web/20250525121703/https://www.pichau.com.br/ssd-mancer-reaper-rf-480gb-2-5-sata-iii-6gb-s-leitura-500mb-s-gravacao-450mb-s-mcr-rprf-480gb
 https://web.archive.org/web/20250525132000/https://www.terabyteshop.com.br/produto/12175/ssd-adata-su630-240gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu630ss-240gq-r
 https://web.archive.org/web/20250525140415/https://www.terabyteshop.com.br/produto/26315/ssd-adata-su650-256gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu650ss-256gt-r
 https://web.archive.org/web/20250525143950/https://www.pichau.com.br/ssd-mancer-reaper-rf-s-240gb-sata-iii-6gb-s-leitura-550-mb-s-gravacao-490-mb-s-mcr-rprs-240
+https://web.archive.org/web/20250525162417/https://www.terabyteshop.com.br/produto/25639/ssd-adata-legend-710-256gb-m2-2280-nvme-leitura-2100mbs-e-gravacao-1000mbs-aleg-710-256gcs
 https://web.archive.org/web/20250525163933/https://www.terabyteshop.com.br/produto/19382/ssd-kingston-a400-480gb-sata-iii-leitura-500mbs-gravacao-450mbs-sa400s37480g-imp
 https://web.archive.org/web/20250525211901/https://www.terabyteshop.com.br/produto/25625/ssd-xpg-gammmix-s70-blade-1tb-m2-2280-nvme-leitura-7400mbs-e-gravacao-5500mbs-agammixs70b-1t-cs
 https://web.archive.org/web/20250525221614/https://www.kabum.com.br/produto/85198/ssd-kingston-a400-480gb-sata-iii-2-5-leitura-500mb-s-gravacao-450mb-s-preto-sa400s37-480g
@@ -106,6 +114,7 @@ https://web.archive.org/web/20250526214839/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20250527164446/https://www.kabum.com.br/produto/105105/ssd-rise-mode-gamer-line-240gb-sata-iii-leitura-530mb-s-gravacao-520mb-s-preto-rm-ssd-240
 https://web.archive.org/web/20250528042819/https://www.kabum.com.br/produto/85197/ssd-kingston-a400-240gb-sata-iii-2-5-leitura-500mb-s-gravacao-350mb-s-preto-sa400s37-240g
 https://web.archive.org/web/20250528094301/https://www.kabum.com.br/produto/107338/ssd-kingston-kc600-256gb-sata-iii-2-5-leitura-550mb-s-gravacao-500mb-s-corporativo-preto-skc600-256g
+https://web.archive.org/web/20250528161426/https://www.terabyteshop.com.br/produto/9959/ssd-crucial-bx500-240gb-ct240bx500ssd1-leitura-540mbs-gravacao-500mbs-sata-3
 https://web.archive.org/web/20250601151956/https://www.pichau.com.br/ssd-lexar-nm620-256gb-m-2-2280-pcie-nvme-leitura-3000-mb-s-gravacao-1300-mb-s-lnm620x256g-rnnnu
 https://web.archive.org/web/20250603162750/https://www.kabum.com.br/produto/169967/ssd-adata-xpg-1tb-s70-blade-pcie-gen4x4-m-2-2280-nvme-leitura-7400mb-s-e-gravacao-5500mb-s-3d-nand-agammixs70b-1t-cs
 https://web.archive.org/web/20250603162807/https://www.kabum.com.br/produto/169968/ssd-xpg-s70-blade-2tb-pcie-gen4x4-m-2-nvme-leitura-7400mb-s-e-gravacao-6400mb-s-3d-nand-preto-agammixs70b-2t-cs
@@ -116,6 +125,7 @@ https://web.archive.org/web/20250609133803/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20250609134009/https://www.terabyteshop.com.br/produto/25631/ssd-xpg-gammmix-s70-blade-512gb-m2-2280-nvme-leitura-7200mbs-e-gravacao-2600mbs-agammixs70b-512g-cs
 https://web.archive.org/web/20250609134009/https://www.terabyteshop.com.br/produto/34701/ssd-crucial-t500-1tb-m2-2280-pcie-nvme-leitura-7300mbs-gravacao-6800mbs-ct1000t500ssd5
 https://web.archive.org/web/20250609134010/https://www.terabyteshop.com.br/produto/26313/ssd-adata-su650-960gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu650ss-960gt-r
+https://web.archive.org/web/20250609134053/https://www.terabyteshop.com.br/produto/33248/ssd-gigabyte-ai-top-100e-1tb-m2-2280-nvme-14-pcie-40-leitura-7200mbs-gravacao-6500mbs-ai100e1tb
 https://web.archive.org/web/20250609134100/https://www.terabyteshop.com.br/produto/25638/ssd-adata-legend-710-1tb-m2-2280-nvme-leitura-2400mbs-gravacao-1800mbs-aleg-710-1tcs
 https://web.archive.org/web/20250610004056/https://www.kabum.com.br/produto/626786/ssd-pcie-husky-thunderboost-1tb-m-2-nvme-leitura-2400mb-s-gravacao-1700mb-s-preto-hssd0021000
 https://web.archive.org/web/20250613195854/https://www.kabum.com.br/produto/621162/ssd-kingston-nv3-1-tb-m-2-2280-pcie-4-0-x4-nvme-leitura-6000-mb-s-gravacao-4000-mb-s-azul-snv3s-1000g
@@ -142,7 +152,9 @@ https://web.archive.org/web/20250803224127/https://www.kabum.com.br/produto/4008
 https://web.archive.org/web/20250804153638/https://www.kabum.com.br/produto/380745/ssd-kingston-nv2-1tb-m-2-2280-pcie-nvme-leitura-3500-mb-s-e-gravacao-2100-mb-s-azul-snv2s-1000g
 https://web.archive.org/web/20250804154157/https://www.pichau.com.br/ssd-lexar-nm620-512gb-m-2-2280-pcie-nvme-leitura-3500-mb-s-gravacao-2400-mb-s-lnm620x512g-rnnnu
 https://web.archive.org/web/20250806005735/https://www.terabyteshop.com.br/produto/16595/ssd-wd-green-240gb-m2-nvme-leitura-2400mbs-e-gravacao-900mbs-wds240g2g0c
+https://web.archive.org/web/20250806024157/https://www.terabyteshop.com.br/produto/7443/ssd-kingston-a400-240gb-sa400s37240g-sata-iii-leitura-500mbs-gravacao-350mbs
 https://web.archive.org/web/20250808114224/https://www.terabyteshop.com.br/produto/12175/ssd-adata-su630-240gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu630ss-240gq-r
+https://web.archive.org/web/20250808114224/https://www.terabyteshop.com.br/produto/18727/ssd-adata-spectrix-s20g-rgb-500gb-m2-2280-nvme-leitura-2500mbs-e-gravacao-1800mbs-aspectrixs20g-500g-c
 https://web.archive.org/web/20250818184706/https://www.kabum.com.br/produto/633107/ssd-kingston-1tb-padrao-nv3-m-2-2280-nvme-4-0-gen-4x4-leitura-6000-e-gravacao-4000mbps-ultra-rapido-snv3s-1000g
 https://web.archive.org/web/20250821052425/https://www.terabyteshop.com.br/produto/34389/ssd-hiksemi-silkp-256gb-m2-2280-pcie-30-leitura-2280mbs-e-gravacao-1800mbs-hs-ssd-silkp-256g
 https://web.archive.org/web/20250822150033/https://www.kabum.com.br/produto/169967/ssd-adata-xpg-1tb-s70-blade-pcie-gen4x4-m-2-2280-nvme-leitura-7400mb-s-e-gravacao-5500mb-s-3d-nand-agammixs70b-1t-cs
@@ -158,6 +170,8 @@ https://web.archive.org/web/20250902094510/https://www.kabum.com.br/produto/6267
 https://web.archive.org/web/20250903044604/https://www.kabum.com.br/produto/632571/ssd-500gb-m-2-nvme-pcie-4-5000mb-s-leit-3000mb-s-grav-nv3-snv3s-500g-kingston
 https://web.archive.org/web/20250903154000/https://www.terabyteshop.com.br/produto/29161/ssd-patriot-burst-elite-480gb-sata-iii-leitura-450mbs-e-gravacao-320mbs-pbe480gs25ssdr
 https://web.archive.org/web/20250904084633/https://www.terabyteshop.com.br/produto/19384/ssd-kingston-a400-960gb-sata-iii-leitura-500mbs-e-gravacao-450mbs-sa400s37960g-imp
+https://web.archive.org/web/20250904183845/https://www.terabyteshop.com.br/produto/7443/ssd-kingston-a400-240gb-sa400s37240g-sata-iii-leitura-500mbs-gravacao-350mbs
+https://web.archive.org/web/20250904210513/https://www.terabyteshop.com.br/produto/9959/ssd-crucial-bx500-240gb-ct240bx500ssd1-leitura-540mbs-gravacao-500mbs-sata-3
 https://web.archive.org/web/20250905003709/https://www.terabyteshop.com.br/produto/33249/ssd-gigabyte-ai-top-100e-2tb-m2-2280-nvme-14-pcie-40-leitura-7000mbs-gravacao-5900mbs-ai100e2tb
 https://web.archive.org/web/20250905165252/https://www.terabyteshop.com.br/produto/25625/ssd-xpg-gammmix-s70-blade-1tb-m2-2280-nvme-leitura-7400mbs-e-gravacao-5500mbs-agammixs70b-1t-cs
 https://web.archive.org/web/20250905205012/https://www.terabyteshop.com.br/produto/25638/ssd-adata-legend-710-1tb-m2-2280-nvme-leitura-2400mbs-gravacao-1800mbs-aleg-710-1tcs
@@ -176,6 +190,7 @@ https://web.archive.org/web/20250914210328/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20250917101505/https://www.kabum.com.br/produto/885085/ssd-kingston-nv3-1tb-m-2-2230-nvme-pcie-4-0-leitura-6-000-mb-s-gravacao-5-000-mb-s-snv3sm3-1t0
 https://web.archive.org/web/20250918102200/https://www.terabyteshop.com.br/produto/29743/ssd-msi-spatium-s270-480gb-sata-iii-leitura-500mbs-e-gravacao-450mbs-s78-440e350-p83
 https://web.archive.org/web/20250920093630/https://www.kabum.com.br/produto/633107/ssd-kingston-1tb-padrao-nv3-m-2-2280-nvme-4-0-gen-4x4-leitura-6000-e-gravacao-4000mbps-ultra-rapido-snv3s-1000g
+https://web.archive.org/web/20250927135945/https://www.terabyteshop.com.br/produto/12221/ssd-adata-su650-480gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu650ss-480gt-r
 https://web.archive.org/web/20251001161607/https://www.terabyteshop.com.br/produto/25631/ssd-xpg-gammmix-s70-blade-512gb-m2-2280-nvme-leitura-7200mbs-e-gravacao-2600mbs-agammixs70b-512g-cs
 https://web.archive.org/web/20251001161607/https://www.terabyteshop.com.br/produto/26313/ssd-adata-su650-960gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu650ss-960gt-r
 https://web.archive.org/web/20251001161607/https://www.terabyteshop.com.br/produto/34389/ssd-hiksemi-silkp-256gb-m2-2280-pcie-30-leitura-2280mbs-e-gravacao-1800mbs-hs-ssd-silkp-256g
@@ -185,6 +200,7 @@ https://web.archive.org/web/20251003171755/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20251003171756/https://www.terabyteshop.com.br/produto/36533/ssd-kingston-fury-renegade-1tb-g5-pcie-m2-nvme-2280-leitura-14200mbs-e-gravacao-11000mbs-sfyr2s1t0
 https://web.archive.org/web/20251003171821/https://www.terabyteshop.com.br/produto/19382/ssd-kingston-a400-480gb-sata-iii-leitura-500mbs-gravacao-450mbs-sa400s37480g-imp
 https://web.archive.org/web/20251004173143/https://www.kabum.com.br/produto/621162/ssd-kingston-nv3-1-tb-m-2-2280-pcie-4-0-x4-nvme-leitura-6000-mb-s-gravacao-4000-mb-s-azul-snv3s-1000g
+https://web.archive.org/web/20251010162407/https://www.terabyteshop.com.br/produto/7443/ssd-kingston-a400-240gb-sa400s37240g-sata-iii-leitura-500mbs-gravacao-350mbs
 https://web.archive.org/web/20251015054837/https://www.kabum.com.br/produto/85197/ssd-kingston-a400-240gb-sata-iii-2-5-leitura-500mb-s-gravacao-350mb-s-preto-sa400s37-240g
 https://web.archive.org/web/20251017091233/https://www.kabum.com.br/produto/107338/ssd-kingston-kc600-256gb-sata-iii-2-5-leitura-550mb-s-gravacao-500mb-s-corporativo-preto-skc600-256g
 https://web.archive.org/web/20251017211056/https://www.kabum.com.br/produto/626785/ssd-pcie-husky-thunderboost-512gb-m-2-nvme-leitura-2200mb-s-gravacao-1600mb-s-preto-hssd002512
@@ -194,6 +210,8 @@ https://web.archive.org/web/20251020014530/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20251020092546/https://www.terabyteshop.com.br/produto/25640/ssd-adata-legend-710-512gb-m2-2280-nvme-leitura-2400mbs-gravacao-1600mbs-aleg-710-512gcs
 https://web.archive.org/web/20251020170445/https://www.terabyteshop.com.br/produto/25969/ssd-hiksemi-waves-512gb-sata-iii-leitura-530mbs-e-gravacao-450mbs-hs-ssd-waves-512g
 https://web.archive.org/web/20251021011348/https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g
+https://web.archive.org/web/20251021163541/https://www.terabyteshop.com.br/produto/29065/ssd-hikvision-g4000e-1tb-m2-2280-nvme-pcie-40-leitura-5100mbs-e-gravacao-4200mbs-hs-ssd-g4000e-1024g
+https://web.archive.org/web/20251025173145/https://www.terabyteshop.com.br/produto/25639/ssd-adata-legend-710-256gb-m2-2280-nvme-leitura-2100mbs-e-gravacao-1000mbs-aleg-710-256gcs
 https://web.archive.org/web/20251025202600/https://www.kabum.com.br/produto/369074/ssd-sandisk-plus-1tb-sata-iii-2-5-leitura-535mb-s-gravacao-350mb-s-preto-sdssda-1t00-g27
 https://web.archive.org/web/20251103140809/https://www.terabyteshop.com.br/produto/12153/ssd-adata-su650-480gb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu630ss-480gq-r
 https://web.archive.org/web/20251103184213/https://www.kabum.com.br/produto/167492/ssd-crucial-bx500-1tb-sata-6gb-s-2-5-leitura-540-mb-s-escrita-500-mb-s-preto-ct1000bx500ssd1
@@ -207,12 +225,15 @@ https://web.archive.org/web/20251105171608/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20251105190258/https://www.kabum.com.br/produto/85197/ssd-kingston-a400-240gb-sata-iii-2-5-leitura-500mb-s-gravacao-350mb-s-preto-sa400s37-240g
 https://web.archive.org/web/20251105192116/https://www.kabum.com.br/produto/169967/ssd-adata-xpg-1tb-s70-blade-pcie-gen4x4-m-2-2280-nvme-leitura-7400mb-s-e-gravacao-5500mb-s-3d-nand-agammixs70b-1t-cs
 https://web.archive.org/web/20251105195852/https://www.kabum.com.br/produto/626785/ssd-pcie-husky-thunderboost-512gb-m-2-nvme-leitura-2200mb-s-gravacao-1600mb-s-preto-hssd002512
+https://web.archive.org/web/20251108052144/https://www.terabyteshop.com.br/produto/34729/ssd-crucial-p310-1tb-m2-2280-pcie-nvme-leitura-7100mbs-gravacao-6000mbs-ct1000p310ssd8
 https://web.archive.org/web/20251112125018/https://www.kabum.com.br/produto/621162/ssd-kingston-nv3-1-tb-m-2-2280-pcie-4-0-x4-nvme-leitura-6000-mb-s-gravacao-4000-mb-s-azul-snv3s-1000g
+https://web.archive.org/web/20251112195624/https://www.terabyteshop.com.br/produto/7443/ssd-kingston-a400-240gb-sa400s37240g-sata-iii-leitura-500mbs-gravacao-350mbs
 https://web.archive.org/web/20251116014335/https://www.terabyteshop.com.br/produto/18325/ssd-geil-zenith-z3-256gb-sata-iii-leitura-520mbs-e-gravacao-470mbs-gz25z3-256gp
 https://web.archive.org/web/20251116032538/https://www.terabyteshop.com.br/produto/26317/ssd-adata-su650-1tb-sata-iii-leitura-520mbs-e-gravacao-450mbs-asu650ss-1tt-r
 https://web.archive.org/web/20251116035625/https://www.terabyteshop.com.br/produto/8696/ssd-sandisk-plus-480gb-sdssda-480g-g26-leitura-535mbs-e-gravacao-445mbs-sata-iii
 https://web.archive.org/web/20251116140806/https://www.terabyteshop.com.br/produto/37717/ssd-wd-black-sn8100-nvme-m2-2280-4tb-pcie-gen-50x4-leitura-14900mbs-e-gravacao-14000mbs-wds400t1x0m
 https://web.archive.org/web/20251117233221/https://www.terabyteshop.com.br/produto/21177/ssd-kingston-fury-renegade-2tb-m2-nvme-2280-leitura-7300mbs-e-gravacao-7000mbs-sfyrd2000g
+https://web.archive.org/web/20251118100012/https://www.terabyteshop.com.br/produto/20435/ssd-wd-black-sn770-500gb-m2-2280-nvme-leitura-5000mbs-e-gravacao-4000mbs-wds500g3x0e
 https://web.archive.org/web/20251118103547/https://www.terabyteshop.com.br/produto/25631/ssd-xpg-gammmix-s70-blade-512gb-m2-2280-nvme-leitura-7200mbs-e-gravacao-2600mbs-agammixs70b-512g-cs
 https://web.archive.org/web/20251118182913/https://www.kabum.com.br/produto/885085/ssd-kingston-nv3-1tb-m-2-2230-nvme-pcie-4-0-leitura-6-000-mb-s-gravacao-5-000-mb-s-snv3sm3-1t0
 https://web.archive.org/web/20251118213758/https://www.terabyteshop.com.br/produto/36533/ssd-kingston-fury-renegade-1tb-g5-pcie-m2-nvme-2280-leitura-14200mbs-e-gravacao-11000mbs-sfyr2s1t0
@@ -235,7 +256,9 @@ https://web.archive.org/web/20251123032052/https://www.kabum.com.br/produto/1051
 https://web.archive.org/web/20251123234930/https://www.kabum.com.br/produto/633107/ssd-kingston-1tb-padrao-nv3-m-2-2280-nvme-4-0-gen-4x4-leitura-6000-e-gravacao-4000mbps-ultra-rapido-snv3s-1000g
 https://web.archive.org/web/20251124192044/https://www.kabum.com.br/produto/483621/ssd-wd-1tb-m-2-nvme-sn350-leitura-e-gravacao-2400mb-s-2400mb-s-gen3x4-wds100t2g0c-00cdh0
 https://web.archive.org/web/20251124222237/https://www.kabum.com.br/produto/369074/ssd-sandisk-plus-1tb-sata-iii-2-5-leitura-535mb-s-gravacao-350mb-s-preto-sdssda-1t00-g27
+https://web.archive.org/web/20251126111809/https://www.terabyteshop.com.br/produto/38848/ssd-wd-green-sn3000-1tb-m2-nvme-leitura-5000mbs-e-gravacao-4200mbs-wds100t4g0e
 https://web.archive.org/web/20251127014346/https://www.pichau.com.br/ssd-team-group-t-force-z540-2tb-m-2-2280-pcie-nvme-leitura-12400mb-s-gravacao-11800mb-s-tm8ff1002t0c129
+https://web.archive.org/web/20251128074016/https://www.terabyteshop.com.br/produto/18727/ssd-adata-spectrix-s20g-rgb-500gb-m2-2280-nvme-leitura-2500mbs-e-gravacao-1800mbs-aspectrixs20g-500g-c
 https://web.archive.org/web/20251128084034/https://www.terabyteshop.com.br/produto/25584/ssd-wd-red-4tb-sata-iii-leitura-560mbs-e-gravacao-530mbs-wds400t1r0a
 https://web.archive.org/web/20251128210849/https://www.terabyteshop.com.br/produto/16595/ssd-wd-green-240gb-m2-nvme-leitura-2400mbs-e-gravacao-900mbs-wds240g2g0c
 https://web.archive.org/web/20251129055657/https://www.kabum.com.br/produto/400812/ssd-1tb-kingston-nv2-m-2-2280-pcie-nvme-leitura-3500mb-s-gravacao-2100mb-s-snv2s-1000g
@@ -250,6 +273,7 @@ https://web.archive.org/web/20251201104508/https://www.kabum.com.br/produto/8930
 https://web.archive.org/web/20251201130054/https://www.terabyteshop.com.br/produto/38848/ssd-wd-green-sn3000-1tb-m2-nvme-leitura-5000mbs-e-gravacao-4200mbs-wds100t4g0e
 https://web.archive.org/web/20251201190945/https://www.kabum.com.br/produto/943831/ssd-kingston-a400-480gb-sata-iii-2-5-leitura-500mb-s-gravacao-450mb-s-preto-kc-s44480-7s
 https://web.archive.org/web/20251201235808/https://www.terabyteshop.com.br/produto/21173/ssd-kingston-fury-renegade-500gb-m2-nvme-2280-leitura-7300mbs-e-gravacao-3900mbs-sfyrs500g
+https://web.archive.org/web/20251203044908/https://www.terabyteshop.com.br/produto/10018/ssd-kingston-uv500-120gb-suv500120g-sata-iii-leitura-520mbs-e-gravacao-320mbs
 https://web.archive.org/web/20251203073207/https://www.kabum.com.br/produto/85198/ssd-kingston-a400-480gb-sata-iii-2-5-leitura-500mb-s-gravacao-450mb-s-preto-sa400s37-480g
 https://web.archive.org/web/20251203223400/https://www.terabyteshop.com.br/produto/37315/ssd-hiksemi-future-lite-512gb-m2-2280-nvme-leitura-6320mbs-e-gravacao-3111mbs-hs-ssd-future-lite-512g
 https://web.archive.org/web/20251204122624/https://www.pichau.com.br/ssd-team-group-cx2-2tb-2-5-sata-iii-6gb-s-leitura-540-mb-s-gravacao-490-mb-s-t253x6002t0c101
@@ -258,6 +282,7 @@ https://web.archive.org/web/20251205084633/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20251205174015/https://www.kabum.com.br/produto/752218/ssd-kingston-fury-renegade-2048gb-g5-pcie-m-2-nvme-leitura-14-700mbs-e-gravacao-14-000mbs-compativel-com-ps5-sfyr2s-2t0
 https://web.archive.org/web/20251206211757/https://www.terabyteshop.com.br/produto/26085/ssd-xpg-sx8200-pro-2tb-m2-2280-nvme-leitura-3500mbs-e-gravacao-3000mbs-asx8200pnp-2tt-c
 https://web.archive.org/web/20251206215828/https://www.terabyteshop.com.br/produto/25625/ssd-xpg-gammmix-s70-blade-1tb-m2-2280-nvme-leitura-7400mbs-e-gravacao-5500mbs-agammixs70b-1t-cs
+https://web.archive.org/web/20251207021531/https://www.terabyteshop.com.br/produto/13953/ssd-patriot-p300-256gb-nvme-leitura-1700mbs-e-gravacao-1100mbs-p300p256gm28us
 https://web.archive.org/web/20251207235006/https://www.terabyteshop.com.br/produto/31564/ssd-kingston-nv3-1tb-m2-nvme-2280-pcie-40-leitura-6000mbs-e-gravacao-4000mbs-snv3s1000g
 https://web.archive.org/web/20251208084650/https://www.kabum.com.br/produto/333572/ssd-xpg-s70-blade-512gb-m-2-nvme-pcie-gen4x4-leitura-7200mb-s-e-gravacao-2600mb-s-preto-agammixs70b-512g-cs
 https://web.archive.org/web/20251208131918/https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g
@@ -275,6 +300,7 @@ https://web.archive.org/web/20260102152808/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20260103125359/https://www.terabyteshop.com.br/produto/25584/ssd-wd-red-4tb-sata-iii-leitura-560mbs-e-gravacao-530mbs-wds400t1r0a
 https://web.archive.org/web/20260104042655/https://www.terabyteshop.com.br/produto/25640/ssd-adata-legend-710-512gb-m2-2280-nvme-leitura-2400mbs-gravacao-1600mbs-aleg-710-512gcs
 https://web.archive.org/web/20260108000917/https://www.kabum.com.br/produto/85197/ssd-kingston-a400-240gb-sata-iii-2-5-leitura-500mb-s-gravacao-350mb-s-preto-sa400s37-240g
+https://web.archive.org/web/20260109144956/https://www.terabyteshop.com.br/produto/34729/ssd-crucial-p310-1tb-m2-2280-pcie-nvme-leitura-7100mbs-gravacao-6000mbs-ct1000p310ssd8
 https://web.archive.org/web/20260111153245/https://www.terabyteshop.com.br/produto/32888/ssd-kingston-nv3-4tb-m2-nvme-2280-pcie-40-leitura-6000mbs-e-gravacao-5000mbs-snv3s4000g
 https://web.archive.org/web/20260114214309/https://www.terabyteshop.com.br/produto/31565/ssd-kingston-nv3-2tb-m2-nvme-2280-pcie-40-leitura-6000mbs-e-gravacao-5000mbs-snv3s2000g
 https://web.archive.org/web/20260119210221/https://www.kabum.com.br/produto/621162/ssd-kingston-nv3-1-tb-m-2-2280-pcie-4-0-x4-nvme-leitura-6000-mb-s-gravacao-4000-mb-s-azul-snv3s-1000g
@@ -305,6 +331,7 @@ https://web.archive.org/web/20260213120844/https://www.kabum.com.br/produto/3953
 https://web.archive.org/web/20260214050115/https://www.pichau.com.br/ssd-team-group-gx1-480gb-2-5-sata-iii-6gb-s-leitura-530mb-s-gravacao-430mb-s-t253x1480g0c101
 https://web.archive.org/web/20260215174924/https://www.pichau.com.br/ssd-team-group-cx2-2tb-2-5-sata-iii-6gb-s-leitura-540-mb-s-gravacao-490-mb-s-t253x6002t0c101
 https://web.archive.org/web/20260217191339/https://www.terabyteshop.com.br/produto/18571/ssd-gigabyte-m30-512gb-m2-2280-nvme-leitura-3500mbs-e-gravacao-2600mbs-gp-gm30512g-g
+https://web.archive.org/web/20260217215534/https://www.terabyteshop.com.br/produto/34729/ssd-crucial-p310-1tb-m2-2280-pcie-nvme-leitura-7100mbs-gravacao-6000mbs-ct1000p310ssd8
 https://web.archive.org/web/20260218013455/https://www.kabum.com.br/produto/678286/ssd-kingston-nv3-4tb-m-2-2280-pcie-4-0-x4-nvme-leitura-6000-mb-s-gravacao-5000-mb-s-azul-snv3s-4000g
 https://web.archive.org/web/20260218062517/https://www.terabyteshop.com.br/produto/32888/ssd-kingston-nv3-4tb-m2-nvme-2280-pcie-40-leitura-6000mbs-e-gravacao-5000mbs-snv3s4000g
 https://web.archive.org/web/20260218065727/https://www.terabyteshop.com.br/produto/19382/ssd-kingston-a400-480gb-sata-iii-leitura-500mbs-gravacao-450mbs-sa400s37480g-imp
@@ -315,7 +342,9 @@ https://web.archive.org/web/20260223030610/https://www.kabum.com.br/produto/1051
 https://web.archive.org/web/20260223030610/https://www.kabum.com.br/produto/105106/ssd-rise-mode-gamer-line-480gb-sata-iii-leitura-530mb-s-gravacao-520mb-s-preto-rm-ssd-480
 https://web.archive.org/web/20260225194120/https://www.kabum.com.br/produto/510895/ssd-sandisk-pc-sn350-500gb-pcie-nvme-leitura-2400mb-s-e-gravacao-1500mb-s-preto-wds500g2g0c
 https://web.archive.org/web/20260226204753/https://www.kabum.com.br/produto/169967/ssd-adata-xpg-1tb-s70-blade-pcie-gen4x4-m-2-2280-nvme-leitura-7400mb-s-e-gravacao-5500mb-s-3d-nand-agammixs70b-1t-cs
+https://web.archive.org/web/20260301052307/https://www.terabyteshop.com.br/produto/34729/ssd-crucial-p310-1tb-m2-2280-pcie-nvme-leitura-7100mbs-gravacao-6000mbs-ct1000p310ssd8
 https://web.archive.org/web/20260301103807/https://www.terabyteshop.com.br/produto/31564/ssd-kingston-nv3-1tb-m2-nvme-2280-pcie-40-leitura-6000mbs-e-gravacao-4000mbs-snv3s1000g
+https://web.archive.org/web/20260301132636/https://www.terabyteshop.com.br/produto/13953/ssd-patriot-p300-256gb-nvme-leitura-1700mbs-e-gravacao-1100mbs-p300p256gm28us
 https://web.archive.org/web/20260302093419/https://www.kabum.com.br/produto/885085/ssd-kingston-nv3-1tb-m-2-2230-nvme-pcie-4-0-leitura-6-000-mb-s-gravacao-5-000-mb-s-snv3sm3-1t0
 https://web.archive.org/web/20260303184809/https://www.kabum.com.br/produto/752218/ssd-kingston-fury-renegade-2048gb-g5-pcie-m-2-nvme-leitura-14-700mbs-e-gravacao-14-000mbs-compativel-com-ps5-sfyr2s-2t0
 https://web.archive.org/web/20260304033551/https://www.terabyteshop.com.br/produto/29743/ssd-msi-spatium-s270-480gb-sata-iii-leitura-500mbs-e-gravacao-450mbs-s78-440e350-p83
@@ -447,6 +476,7 @@ https://web.archive.org/web/20260811235107/https://www.kabum.com.br/produto/6211
 https://web.archive.org/web/20260811235107/https://www.kabum.com.br/produto/626784/ssd-pcie-husky-thunderboost-256gb-m-2-nvme-leitura-1800mb-s-gravacao-1100mb-s-hssd002256
 https://web.archive.org/web/20260811235107/https://www.kabum.com.br/produto/893035/ssd-gen4-husky-thunderboost-1tb-m-2-nvme-leitura-5000-mb-s-escrita-2700-mb-s-hssd1000gen4
 https://web.archive.org/web/20260811235150/https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g
+https://web.archive.org/web/20260811235150/https://www.terabyteshop.com.br/produto/7443/ssd-kingston-a400-240gb-sa400s37240g-sata-iii-leitura-500mbs-gravacao-350mbs
 https://web.archive.org/web/20260813125604/https://www.kabum.com.br/produto/105105/ssd-rise-mode-gamer-line-240gb-sata-iii-leitura-530mb-s-gravacao-520mb-s-preto-rm-ssd-240
 https://web.archive.org/web/20260813125604/https://www.kabum.com.br/produto/105106/ssd-rise-mode-gamer-line-480gb-sata-iii-leitura-530mb-s-gravacao-520mb-s-preto-rm-ssd-480
 https://web.archive.org/web/20260814143044/https://www.kabum.com.br/produto/351526/ssd-sandisk-wd-blue-500gb-sata-iii-2-5-leitura-560mb-s-gravacao-510mb-s-preto-wds500g3b0a
@@ -539,6 +569,7 @@ https://web.archive.org/web/20261121200532/https://www.pichau.com.br/ssd-lexar-n
 https://web.archive.org/web/20261124015634/https://www.terabyteshop.com.br/produto/36533/ssd-kingston-fury-renegade-1tb-g5-pcie-m2-nvme-2280-leitura-14200mbs-e-gravacao-11000mbs-sfyr2s1t0
 https://web.archive.org/web/20261124160142/https://www.terabyteshop.com.br/produto/19382/ssd-kingston-a400-480gb-sata-iii-leitura-500mbs-gravacao-450mbs-sa400s37480g-imp
 https://web.archive.org/web/20261124160142/https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g
+https://web.archive.org/web/20261124160142/https://www.terabyteshop.com.br/produto/7443/ssd-kingston-a400-240gb-sa400s37240g-sata-iii-leitura-500mbs-gravacao-350mbs
 https://web.archive.org/web/20261125003650/https://www.kabum.com.br/produto/105016/ssd-adata-su650-480gb-2-5-sata-iii-leitura-520-mb-s-gravacao-450-mb-s-preto-asu650ss-480gt-r
 https://web.archive.org/web/20261125061528/https://www.pichau.com.br/ssd-kingston-a400-480gb-2-5-sata-iii-6gb-s-leitura-500mb-s-gravacao-450mb-s-sa400s37-480g
 https://web.archive.org/web/20261127195242/https://www.terabyteshop.com.br/produto/43761/ssd-sandisk-optimus-gx-7100-1tb-nvme-pcie-40-m2-2280-leitura-7250mbs-e-gravacao-6900mbs-sdsp71100tan-000e0
@@ -559,3 +590,5 @@ https://web.archive.org/web/20261206220150/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20261207105438/https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g
 https://web.archive.org/web/20261207123550/https://www.terabyteshop.com.br/produto/19382/ssd-kingston-a400-480gb-sata-iii-leitura-500mbs-gravacao-450mbs-sa400s37480g-imp
 https://web.archive.org/web/20261207171829/https://www.terabyteshop.com.br/produto/29161/ssd-patriot-burst-elite-480gb-sata-iii-leitura-450mbs-e-gravacao-320mbs-pbe480gs25ssdr
+https://web.archive.org/web/20261218090654/https://www.terabyteshop.com.br/produto/10527/ssd-adata-su650-240gb-asu650ss-240gt-r-sata-6gbs-25-pol-leitura-520mbs-gravacao-450mbs
+https://web.archive.org/web/20261218090654/https://www.terabyteshop.com.br/produto/25640/ssd-adata-legend-710-512gb-m2-2280-nvme-leitura-2400mbs-gravacao-1600mbs-aleg-710-512gcs
