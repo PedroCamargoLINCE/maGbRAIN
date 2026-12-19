@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       partes:
-        description: 'Partes a rodar (cambio aliexpress arquivo calcular)'
-        default: 'cambio aliexpress arquivo calcular'
+        description: 'Partes a rodar (cambio aliexpress bestbuy arquivo calcular)'
+        default: 'cambio aliexpress bestbuy arquivo calcular'
       minutos:
         description: 'Tempo máximo para o histórico'
         default: '150'
@@ -30,8 +30,10 @@ jobs:
       - name: Coletar
         run: |
           PARTES="${{ github.event.inputs.partes }}"; MIN="${{ github.event.inputs.minutos }}"
-          if [ "${{ github.event_name }}" = schedule ]; then PARTES="cambio aliexpress calcular"; fi
+          if [ "${{ github.event_name }}" = schedule ]; then PARTES="cambio aliexpress bestbuy calcular"; fi
           python projects/REP-0026-monitor-precos/coleta/internacional.py $PARTES --minutos "${MIN:-150}"
+        env:
+          BESTBUY_API_KEY: ${{ secrets.BESTBUY_API_KEY }}
       - name: Gravar os dados
         if: always()
         run: |
