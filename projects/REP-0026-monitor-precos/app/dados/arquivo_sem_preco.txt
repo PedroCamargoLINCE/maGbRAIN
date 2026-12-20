@@ -253,6 +253,7 @@ https://web.archive.org/web/20250721222639/https://www.kabum.com.br/produto/4483
 https://web.archive.org/web/20250721222748/https://www.kabum.com.br/produto/452734/memoria-ram-kingston-fury-beast-64gb-4x16gb-5600mhz-ddr5-cl40-para-intel-xmp-branco-kf556c40bwk4-64
 https://web.archive.org/web/20250722205544/https://www.kabum.com.br/produto/172366/memoria-ram-kingston-fury-beast-16gb-3200mhz-ddr4-cl16-preto-kf432c16bb1-16
 https://web.archive.org/web/20250724155210/https://www.kabum.com.br/produto/506124/memoria-ram-corsair-vengeance-32gb-2x16gb-6000mhz-ddr5-cl36-preto-cmk32gx5m2e6000c36
+https://web.archive.org/web/20250724160217/https://www.kabum.com.br/produto/630656/memoria-ram-kingston-fury-beast-expo-rgb-32gb-6000mt-s-ddr5-dimm-cl30-branco-kf560c30bwea-32
 https://web.archive.org/web/20250730225947/https://www.pichau.com.br/memoria-adata-xpg-lancer-blade-16gb-1x16gb-ddr5-6000mhz-c48-preto-ax5u6000c4816g-slabbk
 https://web.archive.org/web/20250801030527/https://www.kabum.com.br/produto/101657/memoria-ram-corsair-vengeance-lpx-16gb-2666mhz-ddr4-cl16-preto-cmk16gx4m1a2666c16
 https://web.archive.org/web/20250801030527/https://www.kabum.com.br/produto/110827/memoria-ram-corsair-vengeance-lpx-32gb-2x16gb-3600mhz-ddr4-cl18-preto-cmk32gx4m2d3600c18
@@ -295,6 +296,7 @@ https://web.archive.org/web/20250911085137/https://www.kabum.com.br/produto/4666
 https://web.archive.org/web/20250911123729/https://www.terabyteshop.com.br/produto/16841/memoria-ddr4-geil-evo-potenza-8gb-3200mhz-black-gapb48gb3200c16bsc
 https://web.archive.org/web/20250911214636/https://www.terabyteshop.com.br/produto/26102/memoria-ddr4-xpg-spectrix-d41-16gb-3200mhz-rgb-gray-ax4u320016g16a-st41
 https://web.archive.org/web/20250913011002/https://www.terabyteshop.com.br/produto/12330/memoria-ddr4-geil-evo-potenza-8gb-3000mhz-black-gapb48gb3000c16asc
+https://web.archive.org/web/20250913014509/https://www.kabum.com.br/produto/630656/memoria-ram-kingston-fury-beast-expo-rgb-32gb-6000mt-s-ddr5-dimm-cl30-branco-kf560c30bwea-32
 https://web.archive.org/web/20250913022427/https://www.kabum.com.br/produto/616568/memoria-ram-kingston-fury-beast-expo-32gb-2x16gb-6000mt-s-ddr5-dimm-cl30-preto-kf560c30bbek2-32
 https://web.archive.org/web/20250914084806/https://www.terabyteshop.com.br/produto/25632/memoria-ddr4-xpg-spectrix-d35g-rgb-8gb-3200mhz-black-ax4u32008g16a-sbkd35g
 https://web.archive.org/web/20250915134926/https://www.terabyteshop.com.br/produto/26084/memoria-ddr4-xpg-gammix-d35-8gb-3200mhz-white-ax4u32008g16a-swhd35
@@ -357,6 +359,7 @@ https://web.archive.org/web/20251102012338/https://www.kabum.com.br/produto/5485
 https://web.archive.org/web/20251102121537/https://www.terabyteshop.com.br/produto/33940/kit-upgrade-intel-core-i3-6100-placa-mae-chipset-h110-memoria-16gb-ddr4
 https://web.archive.org/web/20251102140557/https://www.terabyteshop.com.br/produto/20323/memoria-ddr4-geil-evo-potenza-amd-16gb-2x8gb-3200mhz-black-gapb416gb3200c16bdc
 https://web.archive.org/web/20251104100305/https://www.terabyteshop.com.br/produto/17556/kit-upgrade-placa-mae-h510-intel-i3-10105f-memoria-ddr4-16gb
+https://web.archive.org/web/20251104131725/https://www.kabum.com.br/produto/101657/memoria-ram-corsair-vengeance-lpx-16gb-2666mhz-ddr4-cl16-preto-cmk16gx4m1a2666c16
 https://web.archive.org/web/20251104133245/https://www.kabum.com.br/produto/156588/memoria-ram-xpg-spectrix-d50-rgb-8gb-3200mhz-ddr4-cl16-cinza-ax4u32008g16a-st50
 https://web.archive.org/web/20251104174913/https://www.terabyteshop.com.br/produto/28506/memoria-ddr5-xpg-lancer-blade-rgb-16gb-6000mhz-black-ax5u6000c3016g-slabrbk
 https://web.archive.org/web/20251105053218/https://www.kabum.com.br/produto/708332/memoria-ram-kingston-fury-beast-16gb-5600mt-s-ddr5-cl36-dimm-preto-expo-kf556c36bbe-16
