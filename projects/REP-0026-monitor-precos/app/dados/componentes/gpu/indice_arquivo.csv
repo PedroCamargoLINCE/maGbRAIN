@@ -116,3 +116,8 @@ data,grupo,n,mediana,p25,p75,mediana_por_tb,fonte
 2026-11-15,RTX 5060 Ti,9,5299.99,3652.99,5699.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
 2026-11-15,RTX 5070,7,6099.99,5799.99,6391.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
 2026-11-15,RTX 5070 Ti,3,9999.99,8999.99,11294.11,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
+2026-12-15,RTX 5060,7,3699.99,3599.99,3999.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
+2026-12-15,RTX 5060 Ti,10,5449.99,4537.49,6049.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
+2026-12-15,RTX 5070,3,8235.28,6899.99,8352.93,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
+2026-12-15,RTX 5070 Ti,4,11799.99,11299.99,17999.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
+2026-12-15,RTX 5080,8,14149.99,13999.99,14374.99,,"Arquivo da Internet e Common Crawl (cópias de páginas da KaBuM, Pichau e Terabyte)"
