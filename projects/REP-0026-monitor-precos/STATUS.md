@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-23 ("Meu PC", avisos por e-mail e leitura diária das dez peças)
+- Última atualização: 2026-12-23 (guia do primeiro PC e montador com a resposta primeiro)
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -63,3 +63,4 @@ Nenhum depois do merge do PR do "Meu PC".
 
 ## Bloqueios
 Nenhum.
+- Segunda rodada para quem nunca montou um PC (23/12/2026): `app/guia.html`, glossário nas checagens do montador, resposta do orçamento no lugar do formulário, monitor dentro do orçamento (`&tela=1` no link), lista do que fica fora do total e "Copiar lista de compras" em "Meu PC". Percorrido no Chromium em 390 px, claro e escuro, do orçamento até a última peça comprada, sem erros de script nem rolagem horizontal; montador, guia e início também em 1280 px.

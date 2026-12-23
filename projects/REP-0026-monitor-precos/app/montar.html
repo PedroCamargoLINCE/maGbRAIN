@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23d">
+<link rel="stylesheet" href="painel.css?v=2026-12-23e">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -40,6 +40,16 @@
 .orc-f .botao{margin-left:auto}
 .orc-res{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--realce);font-size:.9rem;line-height:1.5}
 .orc-res p{margin:0;max-width:90ch}
+.orc-f .com-tela{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer} .orc-f .com-tela input{width:19px;height:19px;margin:0;accent-color:var(--tinta)}
+.orc.feito .orc-f{display:none} .orc.feito{padding:20px} .orc.feito .orc-res{margin:0;padding:0;background:none}
+.orc-res h2{margin:0;font-size:1.02rem;font-family:var(--texto);font-weight:600;color:var(--tinta-2);letter-spacing:0}
+.orc-res .orc-l{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,3.4vw,1.7rem);line-height:1.25;letter-spacing:-.02em;margin:4px 0 0}
+.orc-res .orc-l b{white-space:nowrap}
+.orc-res .orc-e{margin:8px 0 0;font-weight:600;color:var(--desce)} .orc-res .orc-e.sobe{color:var(--sobe)}
+.orc-res .acoes{margin-top:14px} .orc-res .nota{margin-top:10px} .orc-res .acoes .botao{flex:0 1 auto}
+.orc-d{margin-top:14px} .orc-d summary{font-weight:600} .orc-d p{margin-top:8px;color:var(--tinta-2)}
+.papel{font-weight:500;letter-spacing:0;text-transform:none;font-size:.8rem} .papel::before{content:"· "}
+.fora-t{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.86rem;line-height:1.4;color:var(--tinta-2)} .fora-t li{font-weight:400} .fora-t b{color:var(--tinta);font-weight:700}
 .orc-res .ficha,#r-vale .ficha{font-size:.72rem;vertical-align:1px}
 .viagem-l{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-size:.86rem}
 .viagem-l a{font-weight:700}
@@ -214,7 +224,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
   .fora-campos label{flex-wrap:wrap}
   .orc{padding:12px}
   .orc-f .orc-r small{display:block;margin:4px 0 0}
-  .orc-f .botao{margin-left:0;flex:1 1 100%}
+  .orc-f .botao{margin-left:0;flex:1 1 100%} .orc.feito{padding:16px} .orc-res .acoes .botao{flex:1 1 100%}
   .link-fora{margin-left:0}
   .slot-nome{font-size:.97rem}
   .slot-pr{font-size:1rem}
@@ -232,9 +242,9 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23d"></script>
-<script src="seguir.js?v=2026-12-23d"></script>
-<script src="meupc.js?v=2026-12-23d"></script>
+<script src="painel.js?v=2026-12-23e"></script>
+<script src="seguir.js?v=2026-12-23e"></script>
+<script src="meupc.js?v=2026-12-23e"></script>
 <script>barra('montar');</script>
 <main>
 <div class="m-cab">
@@ -249,17 +259,20 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 
 <div id="conteudo" hidden>
 <section aria-labelledby="t-prontos" style="margin-top:0">
-  <div class="orc" aria-labelledby="t-orc">
+  <div class="orc" id="orc">
     <form class="orc-f" id="orc-f">
       <h2 id="t-orc" class="orc-r" style="margin:0">Quanto você quer gastar? <small>A página monta o melhor PC que cabe, com o que está à venda hoje.</small></h2>
       <label class="dolar">Até <span><i>R$</i><input type="text" id="orc-valor" inputmode="numeric" placeholder="5.000" autocomplete="off" aria-label="Quanto quer gastar, em reais"></span></label>
       <div class="pilulas orc-uso" role="group" aria-label="Para quê" id="orc-uso"></div>
+      <label class="com-tela"><input type="checkbox" id="orc-tela"> Preciso de um monitor, dentro desse valor</label>
       <button type="submit" class="botao cheio">Montar o melhor PC</button>
     </form>
     <div class="orc-res" id="orc-res" aria-live="polite" hidden></div>
   </div>
-  <h2 id="t-prontos" class="prontos-t">Ou comece por um PC pronto e troque o que quiser</h2>
-  <div class="prontos" id="prontos"></div>
+  <div id="prontos-c">
+    <h2 id="t-prontos" class="prontos-t">Ou comece por um PC pronto e troque o que quiser</h2>
+    <div class="prontos" id="prontos"></div>
+  </div>
 </section>
 
 <div class="montagem">
@@ -281,6 +294,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
         <h3>Tudo encaixa?</h3>
         <ul class="checagens" id="checagens"></ul>
       </div>
+      <div class="r-sec" id="r-fora"></div>
       <div id="r-vale-c"></div>
       <div class="r-sec" id="r-antes" hidden></div>
       <div class="acoes">
@@ -309,9 +323,9 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
     <details><summary>Como a fonte recomendada é calculada</summary>
       <p>O consumo estimado soma o pico do processador (o limite de potência do fabricante), a potência da placa de vídeo e 60 W para placa-mãe, memória, SSD e ventoinhas. A fonte recomendada tem 40% de folga sobre isso, arredondada para cima, com no mínimo 400 W. É uma conta de segurança, parecida com a recomendação dos fabricantes das placas de vídeo; o PC não consome isso o tempo todo.</p></details>
     <details><summary>Peças compradas fora do Brasil</summary>
-      <p>Em cada peça, "Comprar fora ou já tem?" deixa pôr o preço da loja em dólar. China: loja certificada no Remessa Conforme (como o AliExpress), que cobra em reais. EUA com entrega: loja que cobra em dólar no cartão (com IOF) e não é certificada. Nos dois, a conta é a mesma da página <a href="internacional.html">Importar</a>: imposto de importação pela regra em vigor, ICMS do estado por dentro e o dólar PTAX do último dia lido. EUA na mala: preço com sales tax de Orlando (ou sem, se a loja for de um estado que não cobra) e IOF; cada viajante traz até US$ 1.000 sem imposto, e o que passar paga 50%. EUA na mala sem imposto: o mesmo preço, sem imposto na volta e fora da cota, como quando alguém tira a peça da caixa e traz junto das próprias coisas (pela regra, peça de computador não é bem de uso pessoal; se a mala for fiscalizada, entra na cota). "Já tenho" tira a peça do total, mas ela continua contando para o encaixe e para a fonte. Nas memórias, os grupos "da China" são anúncios do AliExpress lidos pelo monitor, já com imposto. Frete, garantia e voltagem ficam por sua conta.</p></details>
+      <p>Em cada peça, "Comprar fora ou já tem?" deixa pôr o preço da loja em dólar. China: loja certificada no Remessa Conforme (como o AliExpress), que cobra em reais. EUA com entrega: loja que cobra em dólar no cartão (com IOF) e não é certificada. Nos dois, a conta é a mesma da página <a href="internacional.html">Importar</a>: imposto de importação pela regra em vigor, ICMS do estado por dentro e o dólar PTAX do último dia lido. EUA na mala: preço com o imposto da loja (sales tax) do destino escolhido, ou sem, se a loja não cobrar, e IOF; cada viajante traz até US$ 1.000 sem imposto, e o que passar paga 50%. EUA na mala sem imposto: o mesmo preço, sem imposto na volta e fora da cota, como quando alguém tira a peça da caixa e traz junto das próprias coisas (pela regra, peça de computador não é bem de uso pessoal; se a mala for fiscalizada, entra na cota). "Já tenho" tira a peça do total, mas ela continua contando para o encaixe e para a fonte. Nas memórias, os grupos "da China" são anúncios do AliExpress lidos pelo monitor, já com imposto. Frete, garantia e voltagem ficam por sua conta.</p></details>
     <details><summary>Como o montador escolhe as peças pelo orçamento</summary>
-      <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). As notas de placa de vídeo e processador vêm de testes publicados (veja abaixo). O peso de cada peça em cada uso, e o da memória e do SSD, é uma regra nossa: por isso os "% mais desempenho" são estimativa e servem para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte (com 80 Plus), gabinete (com duas ventoinhas, se houver placa de vídeo) e cooler ficam no mais barato que funciona; monitor e HD não entram na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
+      <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). As notas de placa de vídeo e processador vêm de testes publicados (veja abaixo). O peso de cada peça em cada uso, e o da memória e do SSD, é uma regra nossa: por isso os "% mais desempenho" são estimativa e servem para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte (com 80 Plus), gabinete (com duas ventoinhas, se houver placa de vídeo) e cooler ficam no mais barato que funciona. Se você marcar que precisa de monitor, o mais barato que serve para o uso sai do valor antes: Full HD para estudo, Full HD de 100 Hz ou mais para jogos em Full HD, 2K de 120 Hz ou mais para jogos em 2K, e 2K ou 4K para edição. HD não entra na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
     <details id="notas-desempenho"><summary>De onde vêm as notas de desempenho</summary>
       <p>Placa de vídeo: jogos em 1440p no ultra, sem ray tracing, com a RTX 4060 valendo 100. Processador: jogos em 1080p, com o Ryzen 5 5600 valendo 100. Os sites testam com jogos e computadores diferentes; para juntar tudo numa régua só, usamos os modelos que aparecem em mais de um teste. A RX 580 vendida hoje pode ser uma versão com menos núcleos que a testada.</p>
       <div class="rolagem" id="tab-notas" style="padding:0 18px 16px 38px"></div></details>
@@ -611,7 +625,7 @@ function opcoesCooler(itens) {
 const DESC_RES = {'1080p': 'Full HD (1080p)', '1440p': '2K (1440p)', '1440p ultrawide': '2K ultrawide', '4K': '4K'};
 function opcoesMonitor(itens) {
   return itens.map(p => daLoja('monitor', p, {nome: nomeCurto(p.titulo, /^Monitor\s+(Gamer\s+|Profissional\s+)?/i), curto: `${p.pol}" ${DESC_RES[p.res] || p.res}`, grupo: `${p.pol} polegadas · ${DESC_RES[p.res] || p.res}`, marca: p.res.split(' ')[0],
-    det: [`${p.pol}"`, DESC_RES[p.res] || p.res, p.hz ? `${p.hz} Hz` : null, p.painel].filter(Boolean), p: {res: p.res, hz: p.hz},
+    det: [`${p.pol}"`, DESC_RES[p.res] || p.res, p.hz ? `${p.hz} Hz` : null, p.painel].filter(Boolean), p: {res: p.res, hz: p.hz, pol: p.pol},
     hist: {pg: 'monitor', cat: catPg('monitor', `${p.pol}-${p.res}-${p.painel || ''}`.toLowerCase())}}));
 }
 function opcoesHD(itens) {
@@ -686,7 +700,7 @@ async function carregar() {
     for (const o of D.opts[s.id]) o.texto = sem([o.nome, o.curto, ...(o.det || []), o.grupo, o.titulo || ''].join(' '));
     D.por[s.id] = new Map(D.opts[s.id].map(o => [o.id, o]));
   }
-  $('#estado').innerHTML = `Diga quanto quer gastar ou escolha peça por peça. A página confere se tudo encaixa e soma os preços de <b>${dataBR(parseData(D.diaLoja))}</b> na KaBuM.`;
+  D.estado = `Diga quanto quer gastar ou escolha peça por peça. A página confere se tudo encaixa e soma os preços de <b>${dataBR(parseData(D.diaLoja))}</b> na KaBuM.`;
   ligar();
   // Começa pelo PC do link, depois pelo último montado neste navegador e, sem nenhum, pelo de jogos em Full HD.
   const doLink = lerLink(location.hash.slice(1));
@@ -697,14 +711,19 @@ async function carregar() {
   D.usoSel = (doLink || salvo)?.orc?.uso || 'jogos1080';
   if (doLink && doLink.orc && !Object.keys(doLink.esc).length) {
     // Link só com o orçamento (#orc=5000&uso=jogos1080): monta na hora, com os preços do dia.
-    $('#orc-valor').value = doLink.orc.valor.toLocaleString('pt-BR');
+    porNoFormulario(doLink.orc);
     $('#conteudo').hidden = false;
-    aplicarOrcamento(doLink.orc.valor, doLink.orc.uso, true);
+    aplicarOrcamento(doLink.orc.valor, doLink.orc.uso, true, doLink.orc.tela);
     return;
   }
   if (inicio && Object.keys(inicio.esc).length) {
     D.esc = inicio.esc; D.pronto = inicio.pronto; D.fora = inicio.fora || {}; D.icms20 = inicio.icms20;
-    if (inicio.orc) { D.orc = inicio.orc; $('#orc-valor').value = inicio.orc.valor.toLocaleString('pt-BR'); }
+    if (inicio.orc) { 
+      D.orc = inicio.orc; porNoFormulario(inicio.orc);
+      // Acima do valor: refaz a conta para saber se este ainda é o PC mais barato que serve.
+      const paraPC = D.orc.valor - (D.orc.tela ? opc('monitor')?.preco || 0 : 0);
+      if (custoPC(D.esc) > paraPC) { const r = montarPorOrcamento(paraPC, D.orc.uso); if (r) D.orc.minimo = custoPC(r.inicio); }
+    }
     if (inicio.faltou) mostrarToast(`${inicio.faltou === 1 ? 'Uma peça' : inicio.faltou + ' peças'} do PC salvo saíram da loja. Escolha outra no lugar.`);
   } else aplicarPronto('fullhd', true);
   $('#conteudo').hidden = false;
@@ -729,7 +748,7 @@ function lerLink(s) {
     if (esc[slot] && MODOS[modo]) fora[slot] = {modo, usd: +usd || null, semTax: sem === '1'};
   }
   const valor = Math.round(+q.get('orc')), uso = q.get('uso');
-  const orc = valor > 0 && USOS[uso] ? {valor, uso} : null;
+  const orc = valor > 0 && USOS[uso] ? {valor, uso, ...(q.get('tela') === '1' && {tela: true})} : null;
   return {esc, pronto: q.get('pronto'), faltou, fora, icms20: q.get('icms') === '20', orc};
 }
 function salvar() {
@@ -739,7 +758,7 @@ function salvar() {
   const fora = Object.entries(D.fora).filter(([k, f]) => D.esc[k] && f.modo !== 'br').map(([k, f]) => [k, f.modo, f.usd || '', f.semTax ? 1 : ''].join('~').replace(/~+$/, ''));
   if (fora.length) q.set('fora', fora.join('_'));
   if (D.icms20) q.set('icms', '20');
-  if (D.orc && !D.orc.semPc) { q.set('orc', D.orc.valor); q.set('uso', D.orc.uso); }
+  if (D.orc && !D.orc.semPc) { q.set('orc', D.orc.valor); q.set('uso', D.orc.uso); if (D.orc.tela) q.set('tela', '1'); }
   const s = q.toString();
   history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
   try { localStorage.setItem('monitor-montar', s); } catch {}
@@ -929,6 +948,14 @@ const USOS = {
   jogos1440: {nome: 'Jogos em 2K', curto: 'jogos em 2K (1440p)', ramMin: 16, ssdMin: 1000, gpuMin: 95},
   edicao: {nome: 'Edição de vídeo e IA', curto: 'edição de vídeo e IA', ramMin: 32, ssdMin: 1000, gpuMin: 80},
 };
+// Monitor que serve para cada uso, quando a pessoa pede para incluir um no orçamento.
+const TELA = {
+  escritorio: o => o.p.res === '1080p' && o.p.pol >= 21,
+  jogos1080: o => o.p.res === '1080p' && o.p.pol >= 21 && o.p.hz >= 100,
+  jogos1440: o => o.p.res === '1440p' && o.p.hz >= 120,
+  edicao: o => (o.p.res === '1440p' || o.p.res === '4K') && o.p.pol >= 24,
+};
+const telaPara = uso => maisBarato(D.opts.monitor.filter(TELA[uso]));
 // SSD de 960 GB conta como 1 TB, de 480 GB como 512 GB e assim por diante (por isso os limites com 10% de folga).
 // Teto macio: passou do ponto em que o uso aproveita, cada unidade a mais vale só uma fração.
 const teto = (x, k, resto) => x <= k ? x : k + (x - k) * resto;
@@ -1064,15 +1091,17 @@ function avisoSemFonte(...os) {
   return v.length ? ` ${v.length === 1 ? 'A nota de desempenho de' : 'As notas de desempenho de'} ${v.join(' e ')} ${v.length === 1 ? 'é estimativa' : 'são estimativas'}, sem teste publicado.` : '';
 }
 const pctGanho = g => Math.max(1, Math.round(g * 100)) + '%';
-// Explicação do PC montado pelo orçamento (vale também depois que a pessoa troca alguma peça).
+// O PC montado pelo orçamento em duas partes: a resposta (curta) e o porquê (vale também depois que a pessoa troca alguma peça).
 function textoOrcamento() {
   const O = D.orc, U = USOS[O.uso];
-  if (O.semPc) return `Com as peças à venda hoje, não consegui montar um PC para ${U.curto}.`;
-  const total = custoPC(D.esc), sobra = O.valor - total;
+  if (O.semPc) return {resposta: `Com as peças à venda hoje, não consegui montar um PC para ${U.curto}.`, porque: ''};
+  const tela = O.tela ? opc('monitor') : null, total = custoPC(D.esc) + (tela?.preco || 0), sobra = O.valor - total;
   const pesos = SLOTS.map(s => ({s, v: opc(s.id)?.preco || 0})).sort((a, b) => b.v - a.v);
   const maior = pesos[0];
-  let t = `Com <b>${reais0(O.valor)}</b> para ${U.curto}: o PC sai <b>${reais0(total)}</b>`;
-  t += sobra >= 0 ? `, sobram <b>${reais0(sobra)}</b>.` : `, <b class="sobe">${reais0(-sobra)} acima</b> do que você quer gastar${O.minimo ? ': é o PC mais barato que encaixa e serve para isso hoje' : ''}.`;
+  const resposta = `Sai <b>${reais0(total)}</b>${tela ? ' com o monitor' : ''}` + (sobra >= 0 ? `. ${Math.round(sobra) === 1 ? 'Sobra' : 'Sobram'} <b>${reais0(sobra)}</b> dos ${reais0(O.valor)}.`
+    : `, <b class="sobe">${reais0(-sobra)} acima</b> dos ${reais0(O.valor)}${O.minimo && total - (tela?.preco || 0) <= O.minimo + 1 ? '. É o mais barato que encaixa e serve para isso hoje' : ''}.`);
+  let t = '';
+  if (tela) t += ` O monitor de ${esc(tela.curto.replace(/ \(.*\)$/, ''))} leva ${reais0(tela.preco)}; o resto foi para o PC.`;
   if (maior.v > 0) t += ` O que mais pesou foi ${ARTIGO[maior.s.id]} ${maior.s.min} (${opc(maior.s.id).curto.replace(/ \(.*\)$/, '')}), com ${Math.round(maior.v / total * 100)}% do dinheiro.`;
   const ts = trocas(D.esc, O.uso, false);
   const cabem = ts.filter(x => x.custo > 0 && x.custo <= sobra && x.ganho >= 0.01);
@@ -1087,17 +1116,20 @@ function textoOrcamento() {
     const prox = ts.filter(x => x.custo > sobra && x.ganho >= 0.01).sort((a, b) => a.custo - b.custo)[0];
     if (prox) t += ` O próximo degrau seria trocar ${nomeTroca(prox)}, por mais ${reais0(prox.custo)} (~${pctGanho(prox.ganho)} mais desempenho).`;
   }
-  return t;
+  return {resposta, porque: t.trim()};
 }
-function aplicarOrcamento(valor, uso, calado) {
+function porNoFormulario(orc) { $('#orc-valor').value = orc.valor.toLocaleString('pt-BR'); $('#orc-tela').checked = !!orc.tela; D.usoSel = orc.uso; }
+function aplicarOrcamento(valor, uso, calado, comTela) {
   const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, orcAntes = D.orc;
-  const r = montarPorOrcamento(valor, uso);
+  const tela = comTela ? telaPara(uso) : null, paraPC = valor - (tela?.preco || 0);
+  const r = montarPorOrcamento(paraPC, uso);
   if (!r) { D.orc = {valor, uso, semPc: true}; desenhar(); return; }
-  D.usoSel = uso;
-  const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id]).map(e => [e.id, D.esc[e.id]]));
-  D.esc = {...r.esc, ...extras}; D.pronto = null; D.aberto = null;
+  D.usoSel = uso; D.editando = false;
+  // Um monitor que veio do orçamento anterior sai se a pessoa desmarcou; o que ela escolheu à mão fica.
+  const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id] && !(e.id === 'monitor' && (tela || orcAntes?.tela))).map(e => [e.id, D.esc[e.id]]));
+  D.esc = {...r.esc, ...extras, ...(tela && {monitor: tela.id})}; D.pronto = null; D.aberto = null;
   D.fora = Object.fromEntries(Object.entries(D.fora).filter(([k]) => extras[k]));
-  D.orc = {valor, uso, minimo: custoPC(r.inicio) > valor};
+  D.orc = {valor, uso, minimo: custoPC(r.inicio), ...(tela && {tela: true})};
   desenhar();
   if (!calado) mostrarToast(`Montei o melhor PC que achei para ${USOS[uso].curto} com ${reais0(valor)}.`, () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); });
 }
@@ -1108,12 +1140,24 @@ function desenharNotas() {
   const cab = t => `<tr><th>${t}</th><th class="num">Nota</th><th>Fonte</th></tr>`;
   $('#tab-notas').innerHTML = `<table>${cab('Placa de vídeo')}${linhas(D.opts.gpu, desempGPU, o => o.grupo + (o.p.vram ? ` ${o.p.vram} GB` : ''))}${cab('Processador')}${linhas(D.opts.cpu, o => desempCPU(o.curto), o => semF(o.curto))}</table>`;
 }
-function desenharOrcamento() {
-  const res = $('#orc-res');
+function desenharOrcamento(conf = conferir(D.esc)) {
+  const res = $('#orc-res'), feito = !!D.orc && !D.orc.semPc && !D.editando;
   for (const b of document.querySelectorAll('#orc-uso button')) b.setAttribute('aria-pressed', String(b.dataset.u === D.usoSel));
-  if (!D.orc) { res.hidden = true; return; }
-  res.hidden = false;
-  res.innerHTML = `<p>${textoOrcamento()}${avisoSemFonte(opc('cpu'), opc('gpu'))} <a href="#notas-desempenho" id="ver-notas">De onde vêm as notas</a> <span class="ficha">estimativa</span></p>`;
+  // Com o PC montado, a resposta fica no lugar do formulário e dos PCs prontos; "Mudar valor ou uso" traz os dois de volta.
+  $('#orc').classList.toggle('feito', feito); $('#prontos-c').hidden = feito;
+  $('#estado').innerHTML = feito ? `Preços à vista de <b>${dataBR(parseData(D.diaLoja))}</b> na KaBuM. Não gostou de alguma peça? Toque nela para trocar.` : D.estado;
+  res.hidden = !D.orc || !!D.editando;
+  if (res.hidden) return;
+  const {resposta, porque} = textoOrcamento();
+  if (!feito) { res.innerHTML = `<p>${resposta}</p>`; return; }
+  const ruins = conf.filter(c => c.nivel === 'erro').length, avisos = conf.filter(c => c.nivel === 'aviso').length;
+  res.innerHTML = `<h2>Seu PC para ${USOS[D.orc.uso].curto}</h2><p class="orc-l">${resposta}</p>
+    <p class="orc-e${ruins ? ' sobe' : ''}">${ruins ? `${ruins === 1 ? 'Uma coisa não encaixa' : ruins + ' coisas não encaixam'}: veja em vermelho abaixo.` : `Todas as peças encaixam${avisos ? `, com ${avisos === 1 ? 'um aviso' : avisos + ' avisos'}` : ''}.`}</p>
+    <div class="acoes"><button type="button" class="botao cheio" id="orc-ac">Acompanhar este PC</button><button type="button" class="botao leve" id="orc-mudar">Mudar valor ou uso</button></div>
+    <p class="nota">Acompanhar guarda a lista em "Meu PC" e mostra quais peças comprar agora e quais podem esperar.</p>
+    <details class="orc-d"><summary>Por que estas peças</summary><p>${porque}${avisoSemFonte(opc('cpu'), opc('gpu'))} <a href="#notas-desempenho" id="ver-notas">De onde vêm as notas</a> <span class="ficha">estimativa</span></p></details>`;
+  $('#orc-ac').onclick = () => $('#acompanhar').click();
+  $('#orc-mudar').onclick = () => { D.editando = true; desenharOrcamento(conf); $('#orc-valor').focus(); $('#orc-valor').select(); };
   $('#ver-notas').onclick = ev => { ev.preventDefault(); const d = $('#notas-desempenho'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); };
 }
 // "Onde vale gastar mais": a troca até ~R$ 600 que mais rende e a economia que menos custa em desempenho, no PC da tela.
@@ -1440,12 +1484,12 @@ function desenhar() {
     return `<li class="${cls}" style="--c:var(${s.cor === '--neutro' ? '--tinta-2' : s.cor})">
       <button type="button" class="slot-b" data-slot="${s.id}" aria-label="${esc(s.nome)}: ${esc(o ? o.nome : 'escolher')}. Trocar.">
         <span class="ico">${icone(s.icone)}</span>
-        <span class="slot-txt"><span class="slot-rot">${esc(s.curto || s.nome)}</span><span class="slot-nome">${esc(o ? o.nome : s.extra ? 'Nenhum' : 'Escolher ' + s.min)}</span>${det ? `<span class="slot-det">${esc(det)}</span>` : ''}</span>
+        <span class="slot-txt"><span class="slot-rot">${esc(s.curto || s.nome)} <span class="papel">${EXPLICA[TIPO_DO_SLOT[s.id]].papel}</span></span><span class="slot-nome">${esc(o ? o.nome : s.extra ? 'Nenhum' : 'Escolher ' + s.min)}</span>${det ? `<span class="slot-det">${esc(det)}</span>` : ''}</span>
         <span class="slot-pr">${o ? preco(o, s.id) : `<span class="escolher">${s.extra ? 'Adicionar' : 'Escolher'}</span>`}</span>${IC.chev}
       </button>
       ${o && (o.fonte || podeFora(s.id)) ? `<div class="slot-pe">${D.fora[s.id] && D.fora[s.id].modo !== 'br' ? `<span class="tag-fora">${esc(MODOS[D.fora[s.id].modo].nome)}${D.fora[s.id].usd && D.fora[s.id].modo !== 'tenho' ? ' · ' + emDolar(D.fora[s.id].usd) : ''}</span>` : o.fonte ? linkLoja(o) : ''}${podeFora(s.id) ? `<button type="button" class="link-fora" data-fora-abrir="${s.id}" aria-expanded="${D.aberto === s.id}">${D.fora[s.id] ? 'Mudar onde comprar' : o.china ? 'Já tenho?' : 'Comprar fora ou já tem?'}</button>` : ''}</div>` : ''}
       ${o && D.aberto === s.id ? painelFora(s.id) : ''}
-      ${alerta ? `<p class="alerta ${alerta.nivel}">${IC.alerta}<span>${esc(alerta.texto)}</span></p>` : ''}
+      ${alerta ? `<p class="alerta ${alerta.nivel}">${IC.alerta}<span>${comTermos(esc(alerta.texto))}</span></p>` : ''}
     </li>`;
   };
   $('#slots').innerHTML = SLOTS.map(linha).join('');
@@ -1459,7 +1503,7 @@ function desenhar() {
   };
   ligarFora();
   desenharProntos();
-  desenharOrcamento();
+  desenharOrcamento(conf);
   desenharResumo(conf);
   desenharTempo();
   salvar();
@@ -1511,8 +1555,13 @@ function desenharResumo(conf) {
     sp.onpointermove = dica; sp.onpointerdown = dica; sp.onpointerleave = esconderDica;
   }
   const ordem = {erro: 0, aviso: 1, info: 2, ok: 3};
-  $('#checagens').innerHTML = conf.length ? [...conf].sort((a, b) => ordem[a.nivel] - ordem[b.nivel]).map(c => `<li class="${c.nivel}"><span class="si">${IC[c.nivel]}</span><span>${esc(c.texto)}</span></li>`).join('')
+  $('#checagens').innerHTML = conf.length ? [...conf].sort((a, b) => ordem[a.nivel] - ordem[b.nivel]).map(c => `<li class="${c.nivel}"><span class="si">${IC[c.nivel]}</span><span>${comTermos(esc(c.texto))}</span></li>`).join('')
     : '<li class="info"><span class="si">' + IC.info + '</span><span>Escolha o processador para começar.</span></li>';
+  $('#r-fora').hidden = !pecas.length;
+  $('#r-fora').innerHTML = `<h3>O que ainda não está no total</h3><ul class="fora-t">${opc('monitor') ? '' : '<li><b>Monitor.</b> <button type="button" class="link-fora" id="fora-tela">Escolher um</button></li>'}
+    <li><b>Teclado, mouse e som.</b></li><li><b>Windows.</b> A licença é paga à parte; o Linux é de graça.</li><li><b>Frete.</b> A loja calcula pelo seu CEP.</li>
+    <li><b>Montagem.</b> Dá para fazer em casa com uma chave Phillips (<a href="guia.html#montar">veja como</a>) ou pagar uma loja.</li></ul>`;
+  if ($('#fora-tela')) $('#fora-tela').onclick = () => abrir('monitor');
   $('#r-vale-c').innerHTML = ondeVale();
   for (const b of document.querySelectorAll('.vale-b')) b.onclick = () => aplicarVale(b.dataset.k);
   const ruins = conf.filter(c => c.nivel === 'erro').length;
@@ -1694,13 +1743,14 @@ function ligar() {
   $('#esc-busca').onkeydown = ev => { if (ev.key === 'Enter') { const b = $('#esc-lista .op:not(.fora)'); if (b) b.click(); } };
   $('#zerar').onclick = zerar;
   $('#orc-uso').innerHTML = Object.entries(USOS).map(([k, u]) => `<button type="button" data-u="${k}" aria-pressed="false">${esc(u.nome)}</button>`).join('');
-  for (const b of $('#orc-uso').querySelectorAll('button')) b.onclick = () => { D.usoSel = b.dataset.u; desenharOrcamento(); };
+  for (const b of $('#orc-uso').querySelectorAll('button')) b.onclick = () => { D.usoSel = b.dataset.u; for (const x of $('#orc-uso').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); };
   $('#orc-f').onsubmit = ev => {
     ev.preventDefault();
     const v = +String($('#orc-valor').value).split(',')[0].replace(/\D/g, '');
     if (!(v >= 100)) { $('#orc-valor').focus(); mostrarToast('Escreva quanto quer gastar, em reais (por exemplo, 5.000).'); return; }
     $('#orc-valor').value = v.toLocaleString('pt-BR');
-    aplicarOrcamento(v, D.usoSel || 'jogos1080');
+    aplicarOrcamento(v, D.usoSel || 'jogos1080', false, $('#orc-tela').checked);
+    $('#orc').scrollIntoView({behavior: 'smooth', block: 'nearest'});
   };
   $('#acompanhar').onclick = () => {
     const itens = TODOS.filter(s => opc(s.id)?.preco > 0 && D.fora[s.id]?.modo !== 'tenho' && !opc(s.id).china).map(s => { const o = opc(s.id); return {slot: s.id, tipo: TIPO_DO_SLOT[s.id], id: o.id, nome: o.nome, preco: o.preco}; });
@@ -1722,9 +1772,9 @@ function ligar() {
     const l = lerLink(location.hash.slice(1));
     // Só reage quando o endereço mudou por fora (link colado, voltar do navegador): salvar() usa replaceState.
     if (!l) return;
-    if (!Object.keys(l.esc).length) { if (l.orc) { $('#orc-valor').value = l.orc.valor.toLocaleString('pt-BR'); D.usoSel = l.orc.uso; aplicarOrcamento(l.orc.valor, l.orc.uso, true); } return; }
+    if (!Object.keys(l.esc).length) { if (l.orc) { porNoFormulario(l.orc); aplicarOrcamento(l.orc.valor, l.orc.uso, true, l.orc.tela); } return; }
     D.esc = l.esc; D.pronto = l.pronto; D.fora = l.fora || {}; D.icms20 = l.icms20; D.orc = l.orc; D.aberto = null;
-    if (l.orc) { $('#orc-valor').value = l.orc.valor.toLocaleString('pt-BR'); D.usoSel = l.orc.uso; }
+    if (l.orc) porNoFormulario(l.orc);
     desenhar();
   });
   aoTrocarTema = () => desenharTempo();
