@@ -3887,6 +3887,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
+ "1080083": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Memória RAM Corsair Vengeance RGB, 32GB (2x16GB), 6000MHz, DDR5, CL36, Preto - CMH32GX5M2E6000C36",
+  "tipo": "DDR5",
+  "gb": 32,
+  "mhz": 6000,
+  "kit": "2x16GB",
+  "link": "https://www.kabum.com.br/produto/1080083/memoria-ram-corsair-vengeance-rgb-32gb-2x16gb-6000mhz-ddr5-cl36-intel-xmp-30-preto-cmh32gx5m2e6000c36",
+  "fabricante": "Corsair",
+  "marketplace": false,
+  "visto_ultimo": "2026-12-23"
+ },
  "1080084": {
   "visto_primeiro": "2026-12-09",
   "titulo": "Memória RAM Corsair Vengeance, 32GB (2x16GB), 6000MHz, DDR5, CL30, Intel XMP 3.0, Preto - CMK32GX5M2B6000C30",
@@ -4161,7 +4173,7 @@
   "link": "https://www.kabum.com.br/produto/1086006/kit-2-memoria-ram-kingston-fury-hyperx-ddr4-16gb-3200mhz-cl16-udimm-desktop",
   "fabricante": "Kingston",
   "marketplace": true,
-  "visto_ultimo": "2026-12-20"
+  "visto_ultimo": "2026-12-23"
  },
  "1086007": {
   "visto_primeiro": "2026-12-09",
@@ -4173,7 +4185,7 @@
   "link": "https://www.kabum.com.br/produto/1086007/kit-2-memoria-ram-hyperx-fury-ddr4-8gb-3200mhz-cl16-dimm-preta-desktop",
   "fabricante": "Kingston",
   "marketplace": true,
-  "visto_ultimo": "2026-12-20"
+  "visto_ultimo": "2026-12-23"
  },
  "1086013": {
   "visto_primeiro": "2026-12-09",
@@ -4221,7 +4233,7 @@
   "link": "https://www.kabum.com.br/produto/1086034/kit-2-memoria-ram-kingston-8gb-ddr4-3200mhz-kvr26n19s8-8-dimm-desktop",
   "fabricante": "Kingston",
   "marketplace": true,
-  "visto_ultimo": "2026-12-22"
+  "visto_ultimo": "2026-12-23"
  },
  "1086035": {
   "visto_primeiro": "2026-12-09",

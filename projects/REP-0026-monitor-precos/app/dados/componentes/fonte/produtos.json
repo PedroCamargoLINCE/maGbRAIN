@@ -1506,6 +1506,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
+ "1079774": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Fonte Dr. Office 200w, Bivolt Manual, Preto, Do-ps-n200fn",
+  "grupo": "200 W sem selo",
+  "watts": 200,
+  "selo": null,
+  "link": "https://www.kabum.com.br/produto/1079774/fonte-dr-office-200w-bivolt-manual-preto-do-ps-n200fn",
+  "fabricante": "Dr.Office",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
  "1079810": {
   "visto_primeiro": "2026-12-23",
   "titulo": "Fonte Be Quiet Pure Power 13 M, 1200w, 80 Plus Gold, Pfc Ativo, Full Modular, Preto, Bp029us",
@@ -1646,6 +1657,17 @@
   "selo": "Gold",
   "link": "https://www.kabum.com.br/produto/1081698/fonte-fsp-vita-gm-850w-80-plus-gold-cybenetics-gold-pfc-ativo-atx-3-1-pcie-5-1-full-modular-ppa8504202",
   "fabricante": "FSP",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "1081766": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Fonte Be Quiet System Power 11 U, 750w, 80 Plus Bronze, Atx 3.1, Pfc Ativo, Preto, Bp012u2",
+  "grupo": "750 W Bronze",
+  "watts": 750,
+  "selo": "Bronze",
+  "link": "https://www.kabum.com.br/produto/1081766/fonte-be-quiet-system-power-11-u-750w-80-plus-bronze-atx-3-1-pfc-ativo-preto-bp012u2",
+  "fabricante": "Be quiet",
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
@@ -1876,6 +1898,17 @@
   "watts": 500,
   "selo": null,
   "link": "https://www.kabum.com.br/produto/1092384/fonte-pure-power-core-500w-pfc-ativo-preto-pp-ps-crn500fn",
+  "fabricante": "Outros",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "1093007": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Fonte De Alimentação Gstorm Airflow Atx 650w 80 Plus Bronze",
+  "grupo": "650 W Bronze",
+  "watts": 650,
+  "selo": "Bronze",
+  "link": "https://www.kabum.com.br/produto/1093007/fonte-de-alimentacao-gstorm-airflow-atx-650w-80-plus-bronze",
   "fabricante": "Outros",
   "marketplace": true,
   "visto_ultimo": "2026-12-23"

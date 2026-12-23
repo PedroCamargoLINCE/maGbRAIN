@@ -195,7 +195,7 @@
   "link": "https://www.kabum.com.br/produto/1022084/placa-de-video-afox-geforce-gtx-1050-ti-atx-dual-fan-4gb-gddr5-128-bits-af1050ti-4096d5h5-v8",
   "fabricante": "Afox",
   "marketplace": true,
-  "visto_ultimo": "2026-12-22"
+  "visto_ultimo": "2026-12-23"
  },
  "1022085": {
   "visto_primeiro": "2026-12-10",
@@ -910,7 +910,7 @@
   "link": "https://www.kabum.com.br/produto/1076356/placa-de-video-asus-dual-evo-nvidia-geforce-rtx-5060-8gb-gddr7-dual-rtx5060-o8g-evo",
   "fabricante": "ASUS",
   "marketplace": false,
-  "visto_ultimo": "2026-12-22"
+  "visto_ultimo": "2026-12-23"
  },
  "1076357": {
   "visto_primeiro": "2026-12-10",
@@ -1374,6 +1374,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
+ "1088222": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Placa De Vídeo Gigabyte Nvidia Geforce RTX 3060 Windforce Oc, 12gb Gddr6, Dlss, Ray Tracing, Gv-n3060wf2oc-12gd",
+  "grupo": "RTX 3060",
+  "marca": "NVIDIA",
+  "vram": 12,
+  "link": "https://www.kabum.com.br/produto/1088222/placa-de-video-gigabyte-nvidia-geforce-rtx-3060-windforce-oc-12gb-gddr6-dlss-ray-tracing-gv-n3060wf2oc-12gd",
+  "fabricante": "Gigabyte",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
  "1088250": {
   "visto_primeiro": "2026-12-10",
   "titulo": "Placa de Vídeo MSI RTX 5080 16G COD MW4 Edition OC NVIDIA GeForce, 16GB, GDDR7, 256-bits, PCIe 5.0 - G5080-16MW4EC",
@@ -1746,7 +1757,7 @@
   "link": "https://www.kabum.com.br/produto/1094974/placa-de-video-peladn-geforce-gtx1050ti-kaitian-4gb-gddr5-128-bit-dual-fan-hdmi-dp-dvi-branco",
   "fabricante": "Outros",
   "marketplace": true,
-  "visto_ultimo": "2026-12-22"
+  "visto_ultimo": "2026-12-23"
  },
  "1094988": {
   "visto_primeiro": "2026-12-10",
@@ -2604,7 +2615,7 @@
   "link": "https://www.kabum.com.br/produto/706476/placa-de-video-asus-prime-rtx-5070-o12g-nvidia-geforce-12gb-gddr7-blackwell-e-dlss4-ray-tracing-edicao-oc-90yv0m10-m0na00",
   "fabricante": "ASUS",
   "marketplace": false,
-  "visto_ultimo": "2026-12-22"
+  "visto_ultimo": "2026-12-23"
  },
  "711210": {
   "visto_primeiro": "2026-12-10",
@@ -3398,6 +3409,17 @@
   "marketplace": false,
   "visto_ultimo": "2026-12-18"
  },
+ "877566": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Placa de Vídeo MSI RTX 5060 8G SHADOW 2X OC Geforce NVIDIA, 8GB GDDR7, 128 bits, 2535 MHz, DLSS 4, Ray Tracing - G5060-8S2C",
+  "grupo": "RTX 5060",
+  "marca": "NVIDIA",
+  "vram": 8,
+  "link": "https://www.kabum.com.br/produto/877566/placa-de-video-msi-rtx-5060-8g-shadow-2x-oc-geforce-nvidia-8gb-gddr7-128-bits-2535-mhz-dlss-4-ray-tracing-g5060-8s2c",
+  "fabricante": "MSI",
+  "marketplace": false,
+  "visto_ultimo": "2026-12-23"
+ },
  "878603": {
   "visto_primeiro": "2026-12-10",
   "titulo": "Placa de Vídeo MSI RTX 5060 Ti 16G SHADOW 2X OC PLUS Geforce NVIDIA, 16GB GDDR7, 128 bits, 2617 MHz, DLSS 4, Ray Tracing - G506T-16S2CP",
@@ -3692,6 +3714,17 @@
   "vram": 8,
   "link": "https://www.kabum.com.br/produto/905341/placa-de-video-rtx5050-8gb-gddr6-128bits-msi-ventus-2x-oc-912-v538-0",
   "fabricante": "MSI",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "905826": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Placa De Vídeo Gigabyte Nvidia Geforce RTX 5060 Ti Windforce Oc, 8GB, Gddr7, Dlss, Ray Tracing, Gv-n506twf2oc-8gd",
+  "grupo": "RTX 5060 Ti",
+  "marca": "NVIDIA",
+  "vram": 8,
+  "link": "https://www.kabum.com.br/produto/905826/placa-de-video-nvidia-geforce-gigabyte-rtx5060ti-windforce-oc-8gb-gddr7-128-bits-gv-n506twf2oc-8gd-0118047-01",
+  "fabricante": "Gigabyte",
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },

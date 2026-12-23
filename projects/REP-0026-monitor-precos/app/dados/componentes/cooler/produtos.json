@@ -143,6 +143,18 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
+ "1003611": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Water Cooler Round5 Boreah Black, ARGB, 240mm, Com Display, Intel-amd, Pwm, Preto, R5-wc-boreah-240b-2234",
+  "grupo": "Water cooler 240 mm",
+  "mm": 240,
+  "ar": false,
+  "tdp": null,
+  "link": "https://www.kabum.com.br/produto/1003611/water-cooler-round5-boreah-240mm-argb-com-display-preto",
+  "fabricante": "ROUND5",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
  "1003668": {
   "visto_primeiro": "2026-12-23",
   "titulo": "Water Cooler Gamdias Aura Gl 360 V2 Wh ARGB 360mm Amd/intel Branco",
@@ -3224,6 +3236,18 @@
   "tdp": null,
   "link": "https://www.kabum.com.br/produto/1087210/cooler-para-processador-intel-lga-1700-12-13-14-geracao-m23901-001",
   "fabricante": "Intel",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "1087351": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Water Cooler Tryx Holo White 360mm ARGB Amd/intel Com Display Branco L-h360a-dm3m-g0w",
+  "grupo": "Water cooler 360 mm",
+  "mm": 360,
+  "ar": false,
+  "tdp": null,
+  "link": "https://www.kabum.com.br/produto/1087351/water-cooler-tryx-holo-white-360mm-argb-amd-intel-com-display-branco-l-h360a-dm3m-g0w",
+  "fabricante": "Tryx",
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },

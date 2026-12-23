@@ -228,7 +228,7 @@
   "link": "https://www.kabum.com.br/produto/1013984/ssd-480gb-sa500-2-5-sata-iii-netac",
   "fabricante": "Netac",
   "marketplace": true,
-  "visto_ultimo": "2026-12-22"
+  "visto_ultimo": "2026-12-23"
  },
  "1015171": {
   "visto_primeiro": "2026-12-10",
@@ -2089,6 +2089,28 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
+ "1060997": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "SSD Lexar Nm610 Pro 500gb, M.2 2280, PCie Gen3 X4, Nvme 1.4, Leitura Até 3300 Mb/s - Lnmn610p500g-rnnn",
+  "grupo": "NVMe 480-512 GB",
+  "tipo": "NVMe",
+  "gb": 500,
+  "link": "https://www.kabum.com.br/produto/1060997/ssd-lexar-nm610-pro-500gb-m-2-2280-pcie-gen3-x4-nvme-1-4-leitura-ate-3300-mb-s-lnmn610p500g-rnnn",
+  "fabricante": "Lexar",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "1061156": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "SSD 512gb Gta Tech M.2 Nvme PCie 3.0 2000mb/s Leit - 1600mb/s Grav",
+  "grupo": "NVMe 480-512 GB",
+  "tipo": "NVMe",
+  "gb": 512,
+  "link": "https://www.kabum.com.br/produto/1061156/ssd-512gb-gta-tech-m-2-nvme-pcie-3-0-2000mb-s-leit-1600mb-s-grav",
+  "fabricante": "GTA TECH",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
  "1064738": {
   "visto_primeiro": "2026-12-10",
   "titulo": "SSD 480GB Sata Iii 2,5 Star St-400 Oem",
@@ -2098,7 +2120,7 @@
   "link": "https://www.kabum.com.br/produto/1064738/ssd-480gb-sata-iii-2-5-star-st-400-oem",
   "fabricante": "Outros",
   "marketplace": true,
-  "visto_ultimo": "2026-12-22"
+  "visto_ultimo": "2026-12-23"
  },
  "1064826": {
   "visto_primeiro": "2026-12-10",
@@ -2219,7 +2241,7 @@
   "link": "https://www.kabum.com.br/produto/1069762/ssd-480gb-wd-green-sata-3-2-5-pol-leitura-545-mbps-e-gravacao-430mbps-wds480g3g0a",
   "fabricante": "Importada",
   "marketplace": true,
-  "visto_ultimo": "2026-12-21"
+  "visto_ultimo": "2026-12-23"
  },
  "1070577": {
   "visto_primeiro": "2026-12-16",
@@ -3475,6 +3497,17 @@
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
+ "1101906": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "SSD Msata  256gb M.2.",
+  "grupo": "SATA 240-256 GB",
+  "tipo": "SATA",
+  "gb": 256,
+  "link": "https://www.kabum.com.br/produto/1101906/ssd-msata-256gb-m-2-",
+  "fabricante": "Outros",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
  "1101981": {
   "visto_primeiro": "2026-12-23",
   "titulo": "SSD 256gb Prodrive Sata Iii 2.5 \" Pds25256bl",
@@ -3494,6 +3527,17 @@
   "gb": 240,
   "link": "https://www.kabum.com.br/produto/1102039/ssd-pcyes-py240-240gb-sata-iii-2-5-leitura-500mb-s-escrita-400mb-s",
   "fabricante": "PCYES",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "1102223": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "SSD Patriot Burst Elite 120GB Sata Iii 2.5\" – Pbe120gs25ssdr",
+  "grupo": "SATA 120 GB",
+  "tipo": "SATA",
+  "gb": 120,
+  "link": "https://www.kabum.com.br/produto/1102223/ssd-patriot-burst-elite-120gb-sata-iii-2-5-pbe120gs25ssdr",
+  "fabricante": "Patriot",
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
@@ -3781,7 +3825,7 @@
   "link": "https://www.kabum.com.br/produto/191316/ssd-m-2-2280-256gb-nvme-1-3-leitura-1700mb-s-gravacao-1100mb-s-p300p256gm28",
   "fabricante": "Patriot",
   "marketplace": true,
-  "visto_ultimo": "2026-12-21"
+  "visto_ultimo": "2026-12-23"
  },
  "191326": {
   "visto_primeiro": "2026-12-10",

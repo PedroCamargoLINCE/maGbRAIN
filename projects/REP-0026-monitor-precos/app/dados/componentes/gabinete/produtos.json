@@ -956,6 +956,17 @@
   "marketplace": false,
   "visto_ultimo": "2026-12-23"
  },
+ "1039041": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Gabinete Gamer Kalkan Vesir, Mid Tower, Vidro Temperado, Micro Atx, Sem Fonte, Sem Fans, Preto, Klk00083",
+  "grupo": "Micro-ATX",
+  "forma": "Micro-ATX",
+  "com_fonte": false,
+  "link": "https://www.kabum.com.br/produto/1039041/gabinete-gamer-kalkan-vesir-preto-sem-fan-klk00083",
+  "fabricante": "KALKAN",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
  "1040630": {
   "visto_primeiro": "2026-12-23",
   "titulo": "Gabinete Gamer Cooler Master Elite 600, Mid-tower, Vidro Temperado, Atx, Branco, Sem Fonte, Sem Fans, E600-wgnn-s00",
@@ -1305,6 +1316,17 @@
   "com_fonte": false,
   "link": "https://www.kabum.com.br/produto/1057856/gabinete-gamer-vingar-misterium-mid-tower-s-fan-vidro-temperado-usb-c-suporte-atx-preto",
   "fabricante": "Outros",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "1057896": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Gabinete C3tech Mt-38bk Micro-atx Usb 2.0 P2 S/ Fan C/ Fonte",
+  "grupo": "Micro-ATX",
+  "forma": "Micro-ATX",
+  "com_fonte": false,
+  "link": "https://www.kabum.com.br/produto/1057896/gabinete-c3tech-mt-38bk-micro-atx-usb-2-0-p2-s-fan-c-fonte",
+  "fabricante": "C3Techtech",
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
@@ -2537,6 +2559,17 @@
   "com_fonte": false,
   "link": "https://www.kabum.com.br/produto/1093076/gabinete-gamer-gstorm-sentinel-micro-atx-itx-1-fan-rainbow-vidro-temperado-branco",
   "fabricante": "Outros",
+  "marketplace": true,
+  "visto_ultimo": "2026-12-23"
+ },
+ "1093435": {
+  "visto_primeiro": "2026-12-23",
+  "titulo": "Gabinete Slim Duex Compact Itx 3.0, Com Fonte 450w",
+  "grupo": "Mini-ITX",
+  "forma": "Mini-ITX",
+  "com_fonte": true,
+  "link": "https://www.kabum.com.br/produto/1093435/gabinete-slim-duex-compact-itx-3-0-com-fonte-450w",
+  "fabricante": "Duex",
   "marketplace": true,
   "visto_ultimo": "2026-12-23"
  },
