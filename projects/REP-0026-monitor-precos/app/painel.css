@@ -356,3 +356,7 @@ a.leitura:hover{background:var(--realce)}
 .explica{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;max-width:78ch}
 .explica svg{flex:none;width:26px;height:26px;color:var(--tinta-2);margin-top:1px}
 .explica p{margin:0} .explica small{display:block;font-size:.9rem;color:var(--tinta-2)}
+/* palavra do glossário: tocar explica */
+.termo{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;text-align:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.termo:hover{background:var(--realce)}
+.dica.larga{font-size:.88rem;padding:11px 14px;max-width:min(300px,calc(100vw - 24px))}

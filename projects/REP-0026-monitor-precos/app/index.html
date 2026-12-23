@@ -6,7 +6,7 @@
 <title>Monitor de preços: monte seu PC pagando menos</title>
 <meta name="description" content="Diga quanto quer gastar e veja o melhor PC que cabe no orçamento, com preços lidos todo dia. O site confere se as peças encaixam, diz se é boa hora de comprar e avisa quando o preço cai.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23d">
+<link rel="stylesheet" href="painel.css?v=2026-12-23e">
 <link rel="alternate" type="application/atom+xml" title="Quedas de preço do dia" href="ofertas.xml">
 <style>
 .abre{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 44px;align-items:center;padding:14px 0 6px}
@@ -30,6 +30,8 @@
 .usos input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
 .usos label:has(input:checked){border-color:var(--tinta);background:var(--realce);box-shadow:inset 0 0 0 1px var(--tinta)}
 .usos label:has(input:focus-visible){outline:2.5px solid var(--foco);outline-offset:2px}
+.tela{position:relative;display:flex;gap:12px;align-items:center;margin-top:12px;font-weight:700;font-size:.92rem;line-height:1.3;cursor:pointer} .tela small{display:block;font-weight:500;font-size:.79rem;color:var(--tinta-2)}
+.tela input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--tinta)}
 .botao.cheio{background:var(--tinta);color:var(--papel)} .botao.cheio:hover{background:var(--tinta-2);border-color:var(--tinta-2)}
 .pedido .botao{display:block;width:100%;margin-top:16px;padding:13px 18px;font-size:1.02rem}
 .pedido .erro{margin:8px 0 0;font-size:.86rem;color:var(--sobe);font-weight:600}
@@ -68,9 +70,9 @@
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23d"></script>
-<script src="seguir.js?v=2026-12-23d"></script>
-<script src="meupc.js?v=2026-12-23d"></script>
+<script src="painel.js?v=2026-12-23e"></script>
+<script src="seguir.js?v=2026-12-23e"></script>
+<script src="meupc.js?v=2026-12-23e"></script>
 <script>barra('inicio');</script>
 <main>
 <div class="abre">
@@ -90,9 +92,10 @@
         <label><input type="radio" name="uso" value="jogos1440">Jogos em 2K<small>Monitor mais nítido (1440p)</small></label>
         <label><input type="radio" name="uso" value="edicao">Edição de vídeo e IA<small>Programas pesados</small></label>
       </div></fieldset>
+    <label class="tela"><input type="checkbox" id="tela"><span>Também preciso de um monitor<small>Ele entra no valor que você escreveu</small></span></label>
     <p class="erro" id="erro" role="alert" hidden>Escreva um valor em reais, por exemplo 5.000.</p>
     <button class="botao cheio" type="submit">Montar meu PC</button>
-    <p class="outro">Já sabe o que quer? <a href="montar.html">Escolha peça por peça</a></p>
+    <p class="outro">Já sabe o que quer? <a href="montar.html">Escolha peça por peça</a><br>Primeira vez? <a href="guia.html">Leia o guia</a></p>
   </form>
 </div>
 
@@ -117,6 +120,7 @@
 <section id="mais" aria-labelledby="t-mais">
   <h2 id="t-mais">Mais para explorar</h2>
   <div class="atalhos" style="margin-top:14px">
+    <a class="atalho" href="guia.html"><b>Guia do primeiro PC</b><span>O que cada peça faz, como comprar e como montar.</span><script>document.write(icone('seta'))</script></a>
     <a class="atalho" href="comprar-eua.html"><b>Alguém vai aos EUA?</b><span>O que vale trazer na mala, com imposto e cota já na conta.</span><script>document.write(icone('seta'))</script></a>
     <a class="atalho" href="tendencias.html"><b>Gráficos desde 2022</b><span>Todas as peças na mesma régua e as categorias que mais mudaram.</span><script>document.write(icone('seta'))</script></a>
     <a class="atalho" href="fontes.html"><b>De onde vêm os preços</b><span>Cada fonte, o que ela mede e até quando vai.</span><script>document.write(icone('seta'))</script></a>
@@ -140,7 +144,7 @@ $('#pedido').onsubmit = ev => {
   const v = lerValor();
   $('#erro').hidden = v >= 100;
   if (!(v >= 100)) { campo.focus(); return; }
-  location.href = `montar.html#orc=${v}&uso=${document.querySelector('[name=uso]:checked').value}`;
+  location.href = `montar.html#orc=${v}&uso=${document.querySelector('[name=uso]:checked').value}${$('#tela').checked ? '&tela=1' : ''}`;
 };
 
 // ------------------------------------------------------------------ resumo do PC salvo

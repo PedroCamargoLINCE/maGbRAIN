@@ -4,6 +4,7 @@ Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou 
 
 ## O que tem aqui
 - `app/index.html`: o início, para quem nunca montou um PC: quanto quer gastar e para quê, se é boa hora de comprar cada peça (em palavras, com a linha de dois anos e a variação de 3 e 12 meses ao lado) e as maiores quedas do dia. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
+- `app/guia.html`: "Guia do primeiro PC". O que cada peça faz, compra, montagem passo a passo (com marcas guardadas no navegador), primeira vez que liga e glossário. Os textos das peças e do glossário vêm de `EXPLICA` e `GLOSSARIO`, em `painel.js`; o montador usa o mesmo glossário nas palavras sublinhadas.
 - `app/meu-pc.html` e `app/meupc.js`: "Meu PC". O PC guardado pelo montador, neste navegador: total dia a dia, conselho por peça (comprar, esperar, não demorar), parecida mais barata, peças já compradas, o que trazer dos EUA dentro da cota e o botão do aviso por e-mail.
 - `app/tendencias.html`: "Gráficos". Um cartão por tipo de peça (3 meses, 12 meses e desde jul–ago/2025), todos na mesma régua e as categorias que mais mudaram. Era a página inicial até 23/12/2026.
 - `app/ofertas.html`, `app/ofertas.xml` e `app/seguir.js`: quedas do dia, produtos seguidos com alvo, e as quedas em RSS (Atom).

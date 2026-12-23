@@ -70,22 +70,48 @@ const hrefPeca = p => p.href || 'peca.html?c=' + p.id;
 const MENU = [{id: 'inicio', nome: 'Início', href: './'}, {id: 'montar', nome: 'Monte seu PC', curto: 'Montar', href: 'montar.html'}, {id: 'meupc', nome: 'Meu PC', href: 'meu-pc.html'},
   {id: 'ofertas', nome: 'Ofertas', href: 'ofertas.html'}, {id: 'eua', nome: 'Comprar nos EUA', curto: 'EUA', href: 'comprar-eua.html'},
   {id: 'tendencias', nome: 'Gráficos', href: 'tendencias.html', soMesa: true}];   // no celular, vai para dentro de "Mais"
-const MENU_MAIS = [{id: 'tendencias', nome: 'Gráficos', nota: 'O que subiu e o que caiu desde 2022', href: 'tendencias.html', soCelular: true},
+const MENU_MAIS = [{id: 'guia', nome: 'Guia do primeiro PC', nota: 'As peças, a compra e a montagem, sem jargão', href: 'guia.html'},
+  {id: 'tendencias', nome: 'Gráficos', nota: 'O que subiu e o que caiu desde 2022', href: 'tendencias.html', soCelular: true},
   {id: 'importar', nome: 'Importar memória', nota: 'China e EUA, com os impostos', href: 'internacional.html'},
   {id: 'fontes', nome: 'De onde vêm os preços', nota: 'Fontes e método', href: 'fontes.html'}];
 // O que cada peça faz, para quem nunca montou um PC. Aparece no início, no montador e na página de cada peça.
 const EXPLICA = {
-  cpu: {faz: 'É o cérebro do PC: faz as contas de tudo o que você abre.', dica: 'Para estudar e jogar, um intermediário recente (Ryzen 5 ou Core i5) sobra.'},
-  'placa-mae': {faz: 'É a base onde todas as outras peças se encaixam.', dica: 'Precisa ter o mesmo encaixe do processador. O montador confere isso por você.'},
-  ram: {faz: 'Guarda o que está aberto agora. Com pouca memória, o PC trava com muitas abas.', dica: '16 GB atendem quase todo mundo; 32 GB para edição e jogos pesados.'},
-  gpu: {faz: 'Desenha a imagem dos jogos e acelera edição de vídeo e IA.', dica: 'É a peça que mais pesa em jogos. Para estudar e trabalhar, dá para ficar sem.'},
-  ssd: {faz: 'Guarda o sistema, os programas e os arquivos. É o que faz o PC ligar rápido.', dica: '1 TB é um bom tamanho para jogos; 500 GB bastam para estudo.'},
-  hd: {faz: 'Guarda muitos arquivos por pouco dinheiro, mas é lento.', dica: 'Só vale para fotos, vídeos e cópias de segurança. O sistema vai no SSD.'},
-  fonte: {faz: 'Leva energia da tomada para as peças.', dica: 'Fonte ruim pode queimar o resto. Procure o selo 80 Plus e uma marca conhecida.'},
-  gabinete: {faz: 'É a caixa que segura tudo e deixa o ar passar.', dica: 'Escolha pelo tamanho e pela ventilação. Não muda o desempenho.'},
-  cooler: {faz: 'Esfria o processador.', dica: 'Alguns processadores já trazem um na caixa.'},
-  monitor: {faz: 'É a tela.', dica: 'Full HD é o básico; 2K (1440p) e 4K são mais nítidos e pedem uma placa de vídeo mais forte.'},
+  cpu: {papel: 'o cérebro', faz: 'É o cérebro do PC: faz as contas de tudo o que você abre.', dica: 'Para estudar e jogar, um intermediário recente (Ryzen 5 ou Core i5) sobra.'},
+  'placa-mae': {papel: 'a base de tudo', faz: 'É a base onde todas as outras peças se encaixam.', dica: 'Precisa ter o mesmo encaixe do processador. O montador confere isso por você.'},
+  ram: {papel: 'o que está aberto agora', faz: 'Guarda o que está aberto agora. Com pouca memória, o PC trava com muitas abas.', dica: '16 GB atendem quase todo mundo; 32 GB para edição e jogos pesados.'},
+  gpu: {papel: 'a imagem dos jogos', faz: 'Desenha a imagem dos jogos e acelera edição de vídeo e IA.', dica: 'É a peça que mais pesa em jogos. Para estudar e trabalhar, dá para ficar sem.'},
+  ssd: {papel: 'onde ficam os arquivos', faz: 'Guarda o sistema, os programas e os arquivos. É o que faz o PC ligar rápido.', dica: '1 TB é um bom tamanho para jogos; 500 GB bastam para estudo.'},
+  hd: {papel: 'muito espaço, devagar', faz: 'Guarda muitos arquivos por pouco dinheiro, mas é lento.', dica: 'Só vale para fotos, vídeos e cópias de segurança. O sistema vai no SSD.'},
+  fonte: {papel: 'a energia', faz: 'Leva energia da tomada para as peças.', dica: 'Fonte ruim pode queimar o resto. Procure o selo 80 Plus e uma marca conhecida.'},
+  gabinete: {papel: 'a caixa', faz: 'É a caixa que segura tudo e deixa o ar passar.', dica: 'Escolha pelo tamanho e pela ventilação. Não muda o desempenho.'},
+  cooler: {papel: 'esfria o processador', faz: 'Esfria o processador.', dica: 'Alguns processadores já trazem um na caixa.'},
+  monitor: {papel: 'a tela', faz: 'É a tela.', dica: 'Full HD é o básico; 2K (1440p) e 4K são mais nítidos e pedem uma placa de vídeo mais forte.'},
 };
+// Palavras técnicas que aparecem no site. `re` acha a palavra num texto; tocar nela mostra `diz`. O guia lista todas, com o `mais`.
+const GLOSSARIO = [
+  {id: 'bios', nome: 'BIOS', re: /\bBIOS\b/, diz: 'O programa que já vem gravado na placa-mãe e liga o PC. Uma versão antiga pode não reconhecer um processador mais novo.', mais: 'Se a placa saiu antes do processador, pergunte à loja a versão que vem gravada e compare com a lista de processadores (CPU support) no site do fabricante da placa. Algumas placas atualizam a BIOS por pendrive, sem processador (BIOS Flashback).'},
+  {id: 'soquete', nome: 'Encaixe (soquete)', re: /\b(encaixe|soquete)\b/i, diz: 'O formato do lugar onde o processador entra na placa-mãe. Os dois precisam ter o mesmo nome, como AM5 ou LGA1700.', mais: 'AMD: AM4 (Ryzen 3000 a 5000) e AM5 (Ryzen 7000 em diante). Intel: LGA1700 (Core de 12ª a 14ª geração) e LGA1851 (Core Ultra 200).'},
+  {id: 'ddr', nome: 'DDR4 e DDR5', re: /\bDDR[45]\b/, diz: 'Duas gerações de memória. A DDR5 é mais nova e rápida. Uma não entra no lugar da outra: quem decide é a placa-mãe.', mais: 'AM4 usa DDR4; AM5 e LGA1851 usam DDR5; LGA1700 tem placas das duas. O número em MHz (3200, 6000) é a velocidade.'},
+  {id: 'watts', nome: 'Watts (W)', re: /\b\d+ W\b/, diz: 'Medida de energia. Na fonte, é o quanto ela consegue entregar. Precisa ser mais do que o PC puxa.', mais: 'O montador soma o pico do processador, o da placa de vídeo e 60 W para o resto, e recomenda 40% de folga.'},
+  {id: 'selo', nome: '80 Plus', re: /\b80 Plus\b/, diz: 'Selo de que a fonte desperdiça pouca energia em calor. Bronze já é bom; Gold e Platinum gastam um pouco menos de luz.', mais: 'O selo mede eficiência, não proteção contra defeitos. Marca conhecida e garantia longa também contam.'},
+  {id: 'forma', nome: 'ATX, micro-ATX e mini-ITX', re: /\b(Micro-ATX|Mini-ITX|ATX)\b/i, diz: 'Tamanhos de placa-mãe, do maior para o menor. Um gabinete grande aceita as menores; um pequeno não aceita as grandes.', mais: 'Placa maior traz mais encaixes para memória, SSD e placas, mas não deixa o PC mais rápido.'},
+  {id: 'integrado', nome: 'Vídeo integrado', re: /\bvídeo integrado\b/i, diz: 'Uma placa de vídeo simples dentro do próprio processador. Mostra a imagem sem gastar com uma separada.', mais: 'Nos Intel, o F no fim do nome (i5-12400F) quer dizer sem vídeo. Nos AMD, quase todo Ryzen 7000 ou mais novo tem; nos AM4, só os que terminam em G.'},
+  {id: 'watercooler', nome: 'Water cooler', re: /\bwater cooler\b/i, diz: 'Um cooler que leva o calor do processador por líquido até um radiador com ventoinhas. Já vem fechado, não precisa pôr água.', mais: 'O número (120, 240, 360 mm) é o tamanho do radiador. Confira se o gabinete tem lugar para ele.'},
+  {id: 'ventoinha', nome: 'Ventoinhas', re: /\bventoinhas\b/i, diz: 'Os ventiladores do gabinete. Puxam ar frio pela frente e jogam o quente para trás.', mais: 'Com placa de vídeo, o mínimo confortável é uma puxando e uma soltando ar.'},
+  {id: 'wifi', nome: 'Placa-mãe com Wi-Fi', diz: 'Já traz a antena para internet sem fio. Sem ela, use cabo de rede ou um adaptador USB.', mais: 'As placas com Wi-Fi quase sempre trazem Bluetooth também.'},
+  {id: 'nvme', nome: 'NVMe e SATA', diz: 'Dois tipos de SSD. O NVMe é uma plaquinha que encaixa direto na placa-mãe e é bem mais rápido. O SATA usa cabos.', mais: 'PCIe 3.0, 4.0 e 5.0 são gerações do NVMe. No uso comum e em jogos, a diferença entre elas é pequena.'},
+  {id: 'kit', nome: 'Pente e kit', diz: 'Pente é cada plaquinha de memória. Kit são dois pentes iguais, que rendem mais do que um só do mesmo total.', mais: 'Com dois pentes, use os encaixes que o manual da placa-mãe indica (em geral o 2º e o 4º a partir do processador).'},
+  {id: 'nucleos', nome: 'Núcleos', diz: 'Quantas tarefas o processador faz ao mesmo tempo. Seis bastam para jogar e estudar.', mais: 'Entre gerações diferentes, menos núcleos novos podem render mais que muitos antigos: compare pela nota do montador.'},
+  {id: 'vram', nome: 'Memória da placa de vídeo (VRAM)', diz: 'Memória só para as imagens. Jogos pesados, telas mais nítidas e IA pedem mais.', mais: 'É separada da memória do PC: 16 GB de RAM não aumentam os 8 GB da placa de vídeo.'},
+  {id: 'resolucao', nome: 'Full HD, 2K e 4K', diz: 'Quantos pontos a tela tem. Mais pontos, imagem mais nítida e mais trabalho para a placa de vídeo.', mais: 'Full HD é 1920 × 1080 (1080p), 2K é 2560 × 1440 (1440p) e 4K é 3840 × 2160.'},
+  {id: 'hz', nome: 'Hz do monitor', diz: 'Quantas imagens por segundo a tela mostra. 60 basta para estudo; 100 ou mais deixa o jogo mais fluido.', mais: 'Só aparece se a placa de vídeo entregar esse tanto de imagens e se o Windows estiver ajustado para esse valor.'},
+];
+// Troca a primeira vez que cada palavra do glossário aparece por um botão que explica. Recebe texto já escapado e sem tags.
+function comTermos(texto) {
+  const achados = [];
+  for (const g of GLOSSARIO) { const m = g.re && g.re.exec(texto); if (m && !achados.some(a => m.index < a.fim && a.ini < m.index + m[0].length)) achados.push({g, ini: m.index, fim: m.index + m[0].length}); }
+  return achados.sort((a, b) => b.ini - a.ini).reduce((t, a) => `${t.slice(0, a.ini)}<button type="button" class="termo" data-termo="${a.g.id}">${t.slice(a.ini, a.fim)}</button>${t.slice(a.fim)}`, texto);
+}
 // É boa hora de comprar esta peça? Resume a variação de 12 e de 3 meses (ver indiceTipo) numa frase sem jargão.
 function momento(idx, peca) {
   if (!idx || idx.v12 == null) return null;
@@ -205,6 +231,19 @@ function mostrarDica(html, ev) {
   dica.style.left = (x + scrollX) + 'px'; dica.style.top = (y + scrollY) + 'px';
 }
 const esconderDica = () => { if (dica) dica.style.opacity = 0; };
+// Tocar (ou Enter) numa palavra do glossário mostra o que ela quer dizer; tocar fora, rolar ou Esc esconde.
+let termoAberto = null;
+function fecharTermo() { if (!termoAberto) return; termoAberto.removeAttribute('aria-describedby'); termoAberto = null; dica.classList.remove('larga'); esconderDica(); }
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.termo'), antes = termoAberto;
+  fecharTermo();
+  if (!b || b === antes) return;
+  const g = GLOSSARIO.find(x => x.id === b.dataset.termo), r = b.getBoundingClientRect();
+  mostrarDica(`<b>${esc(g.nome)}</b><br>${esc(g.diz)}`, {clientX: r.left - 14, clientY: r.bottom - 6});
+  dica.id = 'dica'; dica.classList.add('larga'); b.setAttribute('aria-describedby', 'dica'); termoAberto = b;
+});
+addEventListener('scroll', fecharTermo, {passive: true});
+addEventListener('keydown', ev => { if (ev.key === 'Escape') fecharTermo(); });
 
 function escala(a, b, n) {
   const passo0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(passo0)), r = passo0 / mag;

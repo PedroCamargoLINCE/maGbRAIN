@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia do primeiro PC · Monitor de preços de peças</title>
+<meta name="description" content="O que cada peça do PC faz, como comprar sem se arrepender, como montar passo a passo e o que fazer na primeira vez que liga. Sem jargão, com o detalhe técnico para quem quiser.">
+<link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="painel.css?v=2026-12-23e">
+<style>
+.indice{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.indice a{display:block;padding:8px 15px;border-radius:999px;border:1px solid var(--linha);background:var(--sup);text-decoration:none;font-weight:600;font-size:.92rem} .indice a:hover{border-color:var(--tinta)}
+section{scroll-margin-top:72px}
+.pecas-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0;padding:0;list-style:none}
+.pecas-g li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 14px;padding:16px 0;border-top:1px solid var(--linha)}
+.pecas-g svg{width:26px;height:26px;color:var(--tinta-2);margin-top:1px}
+.pecas-g h3{margin:0 0 3px;font-size:1.08rem} .pecas-g p{margin:0} .pecas-g .d{color:var(--tinta-2);font-size:.92rem;margin-top:3px}
+.pecas-g .l{margin-top:6px;font-size:.88rem;font-weight:600}
+.passos{list-style:none;margin:0;padding:0;background:var(--sup);border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.passos li{border-top:1px solid var(--grade)} .passos li:first-child{border-top:0}
+.passos label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 14px;padding:15px 18px;cursor:pointer;max-width:86ch} .passos label:hover{background:var(--realce)}
+.passos input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--desce)}
+.passos b{display:block} .passos span span{display:block;color:var(--tinta-2);font-size:.94rem;margin-top:2px}
+.passos li:has(input:checked) b{color:var(--tinta-2);text-decoration:line-through;text-decoration-thickness:1px}
+.anda-g{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:12px 0 0;font-size:.9rem;color:var(--tinta-2)}
+.lk{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.glos{margin:0;columns:2;column-gap:36px} .glos div{break-inside:avoid;padding:13px 0;border-top:1px solid var(--linha);scroll-margin-top:72px}
+.glos dt{font-weight:700} .glos dd{margin:2px 0 0} .glos dd+dd{color:var(--tinta-2);font-size:.9rem;margin-top:4px}
+.sanfona{margin-top:16px}
+@media (max-width:760px){.pecas-g{grid-template-columns:minmax(0,1fr)} .glos{columns:1} .passos label{padding:14px}}
+</style>
+</head>
+<body>
+<header class="barra" id="barra"></header>
+<script src="painel.js?v=2026-12-23e"></script>
+<script>barra('guia');</script>
+<main>
+<div class="cabeca"><div><h1>Guia do primeiro PC</h1><p class="quando">Montar um PC é encaixar umas oito peças na ordem certa. Aqui está o caminho todo; os detalhes técnicos ficam nos itens que abrem.</p></div></div>
+<ul class="indice"><li><a href="#pecas">As peças</a></li><li><a href="#comprar">Comprar</a></li><li><a href="#montar">Montar</a></li><li><a href="#ligar">Ligar</a></li><li><a href="#palavras">Palavras difíceis</a></li></ul>
+
+<section id="pecas" aria-labelledby="t-pecas">
+  <h2 id="t-pecas">O que cada peça faz</h2>
+  <p class="sub">Você não precisa decorar nada disso: <a href="montar.html">o montador</a> escolhe peças que combinam a partir do valor que você quer gastar.</p>
+  <ul class="pecas-g" id="lista-pecas"></ul>
+  <div class="sanfona">
+    <details><summary>Onde pôr o dinheiro, conforme o uso</summary><p>Para jogos, a placa de vídeo é a peça que mais muda o resultado; o processador vem depois. Para estudo e escritório, processador com vídeo integrado, 16 GB de memória e um SSD já deixam tudo rápido, sem placa de vídeo. Para edição e IA, pesam o processador, a memória (32 GB ou mais) e a memória da placa de vídeo. Placa-mãe, gabinete e cooler mais caros quase não mudam a velocidade: compre os mais simples que atendem. Na fonte, não economize a ponto de levar uma sem selo.</p></details>
+    <details><summary>O que dá para trocar depois</summary><p>Memória, SSD, HD, placa de vídeo, cooler e gabinete são fáceis de trocar. Processador também, desde que o novo use o mesmo encaixe. Trocar a placa-mãe costuma obrigar a trocar processador ou memória junto. Por isso, quem pensa em melhorar o PC aos poucos ganha com um encaixe atual (AM5 ou LGA1851) e uma fonte com folga.</p></details>
+  </div>
+</section>
+
+<section id="comprar" aria-labelledby="t-comprar">
+  <h2 id="t-comprar">Comprar sem se arrepender</h2>
+  <p class="sub">Marque o que já fez. As marcas ficam guardadas neste navegador.</p>
+  <ol class="passos" data-grupo="comprar">
+    <li><label><input type="checkbox" value="c1"><span><b>Monte a lista e acompanhe em "Meu PC"</b><span>A página diz, para cada peça, se hoje é um bom dia para comprar.</span></span></label></li>
+    <li><label><input type="checkbox" value="c2"><span><b>Compare o preço final</b><span>Some o frete. O preço que aparece aqui é o à vista; parcelado costuma sair mais caro.</span></span></label></li>
+    <li><label><input type="checkbox" value="c3"><span><b>Veja quem vende</b><span>Muitas lojas abrem espaço para outros vendedores. Os preços deste site são só do que a própria KaBuM vende e entrega.</span></span></label></li>
+    <li><label><input type="checkbox" value="c4"><span><b>Compre as peças em datas próximas, se puder</b><span>Você só consegue testar uma peça com as outras em mãos. Se uma chegar muito antes, o prazo de devolução dela acaba primeiro.</span></span></label></li>
+    <li><label><input type="checkbox" value="c5"><span><b>Guarde notas fiscais, caixas e saquinhos</b><span>A loja pode pedir para trocar uma peça com defeito.</span></span></label></li>
+  </ol>
+  <div class="sanfona">
+    <details><summary>Prazos da lei para devolver e reclamar</summary><p>Compra pela internet: 7 dias, contados do recebimento, para desistir sem dar motivo e receber o dinheiro de volta, com o frete (art. 49 do Código de Defesa do Consumidor). Defeito em produto durável: 90 dias para reclamar, além da garantia do fabricante (art. 26). O texto está no <a href="https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm" target="_blank" rel="noopener">site do Planalto</a>. Peça trazida dos EUA segue as regras de lá, e a garantia costuma valer só lá.</p></details>
+    <details><summary>Quando esperar uma promoção e quando não</summary><p>Se a categoria inteira vem caindo, esperar custa pouco. Se vem subindo, como a memória em 2026, a promoção de amanhã pode sair mais cara que o preço normal de hoje. O <a href="./#hora">início</a> mostra a situação de cada peça e os <a href="tendencias.html">gráficos</a>, o caminho desde 2022.</p></details>
+  </div>
+</section>
+
+<section id="montar" aria-labelledby="t-montar">
+  <h2 id="t-montar">Montar, passo a passo</h2>
+  <p class="sub">Reserve uma tarde, uma mesa limpa e uma chave Phillips. O manual da placa-mãe mostra o lugar de cada cabo: deixe aberto ao lado.</p>
+  <ol class="passos" data-grupo="montar">
+    <li><label><input type="checkbox" value="m1"><span><b>Prepare a mesa</b><span>Nada ligado na tomada. Encoste numa parte de metal sem pintura do gabinete de vez em quando, para descarregar a eletricidade do corpo. Segure as placas pelas bordas.</span></span></label></li>
+    <li><label><input type="checkbox" value="m2"><span><b>Processador na placa-mãe</b><span>Levante a alavanca, alinhe o triângulo do canto do processador com o da placa, pouse sem apertar e feche. Se não assentar sozinho, está virado: não force.</span></span></label></li>
+    <li><label><input type="checkbox" value="m3"><span><b>Memória</b><span>Abra as travas, alinhe o corte do pente com o do encaixe e aperte até ouvir o clique.</span></span></label></li>
+    <li><label><input type="checkbox" value="m4"><span><b>SSD</b><span>O NVMe entra inclinado, desce até deitar e fica preso por um parafuso ou uma trava pequena.</span></span></label></li>
+    <li><label><input type="checkbox" value="m5"><span><b>Cooler</b><span>Tire o plástico da base. Se ela não vier com pasta térmica, ponha um grão de ervilha no centro do processador. Aperte os parafusos aos poucos, em X, e ligue o fio no conector CPU_FAN.</span></span></label></li>
+    <li><label><input type="checkbox" value="m6"><span><b>Placa-mãe no gabinete</b><span>Encaixe antes a chapinha das portas, se vier solta. Confira se há um pino do gabinete atrás de cada furo da placa e só depois parafuse.</span></span></label></li>
+    <li><label><input type="checkbox" value="m7"><span><b>Fonte e cabos</b><span>O maior (24 pinos) vai na lateral da placa-mãe e o de CPU (4 ou 8 pinos) no canto de cima. Use só os cabos que vieram com a sua fonte.</span></span></label></li>
+    <li><label><input type="checkbox" value="m8"><span><b>Fios do gabinete</b><span>Botão de ligar, luzes, USB e som. São os mais chatos: o desenho está no manual da placa-mãe.</span></span></label></li>
+    <li><label><input type="checkbox" value="m9"><span><b>Placa de vídeo</b><span>Tire as chapinhas de trás do gabinete, encaixe no maior encaixe da placa-mãe até o clique, parafuse e ligue o cabo de energia dela, se houver.</span></span></label></li>
+    <li><label><input type="checkbox" value="m10"><span><b>Confira antes de fechar</b><span>Nenhum fio encostando em ventoinha, tudo bem encaixado, nenhum parafuso solto lá dentro.</span></span></label></li>
+  </ol>
+  <p class="anda-g"><span id="feitos" role="status"></span><button type="button" class="lk" id="limpar">Desmarcar tudo</button></p>
+  <div class="sanfona">
+    <details><summary>Detalhes que evitam dor de cabeça</summary><p>Com dois pentes de memória, use os encaixes que o manual indica (em geral o 2º e o 4º a partir do processador): fora deles, a memória roda na metade da largura. Nos processadores Intel e nos AMD AM5, os pinos ficam na placa-mãe e entortam fácil: não encoste neles. No AM4, os pinos ficam no processador. Cabos de fontes modulares não são iguais entre marcas, mesmo quando encaixam: misturar pode queimar peças. No conector de 12V-2x6 ou 12VHPWR das placas de vídeo mais fortes, empurre até o fim e não dobre o cabo rente ao plugue. Ar entra pela frente ou por baixo e sai por trás ou por cima.</p></details>
+    <details><summary>Prefere não montar?</summary><p>Assistências e algumas lojas montam com as peças que você comprou. Peça o preço antes, combine quem responde se uma peça quebrar e peça que liguem o PC na sua frente.</p></details>
+  </div>
+</section>
+
+<section id="ligar" aria-labelledby="t-ligar">
+  <h2 id="t-ligar">A primeira vez que liga</h2>
+  <ol class="passos" data-grupo="ligar">
+    <li><label><input type="checkbox" value="l1"><span><b>Ligue o monitor na placa de vídeo</b><span>O cabo vai na saída da placa de vídeo, mais embaixo, e não na da placa-mãe. Sem placa de vídeo, aí sim use a da placa-mãe.</span></span></label></li>
+    <li><label><input type="checkbox" value="l2"><span><b>Confira a tensão e ligue</b><span>Algumas fontes têm uma chave 115/230 V atrás: deixe na tensão da sua tomada. A primeira partida pode levar alguns minutos com a tela preta, principalmente com DDR5.</span></span></label></li>
+    <li><label><input type="checkbox" value="l3"><span><b>Instale o sistema</b><span>Em outro computador, crie um pendrive de instalação pela página oficial do <a href="https://www.microsoft.com/pt-br/software-download/windows11" target="_blank" rel="noopener">Windows</a> ou de um Linux, como o <a href="https://ubuntu.com/download/desktop" target="_blank" rel="noopener">Ubuntu</a>.</span></span></label></li>
+    <li><label><input type="checkbox" value="l4"><span><b>Instale o driver da placa de vídeo</b><span>Direto do site da NVIDIA, AMD ou Intel. Sem ele, os jogos ficam lentos.</span></span></label></li>
+    <li><label><input type="checkbox" value="l5"><span><b>Use tudo por alguns dias</b><span>Jogue, copie arquivos, teste cada porta USB e o som. Se algo falhar, você ainda está no prazo de devolver.</span></span></label></li>
+  </ol>
+  <div class="sanfona">
+    <details><summary>Não ligou ou não deu imagem?</summary><p>É comum e quase sempre é encaixe. Confira nesta ordem: a chave da fonte está ligada; o cabo de CPU está no lugar, além do de 24 pinos; o fio do botão do gabinete está nos pinos certos; a memória fez clique (tente com um pente só); o cabo do monitor está na placa de vídeo; o cabo de energia dela está ligado. Muitas placas-mãe têm luzinhas com os nomes CPU, DRAM, VGA e BOOT: a que fica acesa diz onde está o problema. Se parar em CPU com um processador mais novo que a placa, pode ser a BIOS.</p></details>
+    <details><summary>Ajustes para tirar tudo do PC</summary><p>Ligue o perfil da memória na BIOS (XMP na Intel, EXPO ou DOCP na AMD): sem ele, a memória roda abaixo da velocidade anunciada. No Windows, escolha a taxa do monitor (120, 144 Hz...) em Configurações, Tela, Tela avançada. Veja a temperatura com um programa como o HWiNFO: jogando, até uns 85 °C no processador e na placa de vídeo costuma ser normal, mas o limite de cada modelo está no site do fabricante.</p></details>
+  </div>
+</section>
+
+<section id="palavras" aria-labelledby="t-palavras">
+  <h2 id="t-palavras">Palavras difíceis</h2>
+  <p class="sub">No montador, as palavras com pontinhos embaixo também explicam: é só tocar.</p>
+  <dl class="glos" id="glos"></dl>
+</section>
+
+<footer>Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Guia geral: se o manual da sua peça disser outra coisa, vale o manual.</footer>
+</main>
+<script>
+'use strict';
+const ORDEM_G = ['cpu', 'placa-mae', 'ram', 'gpu', 'ssd', 'fonte', 'gabinete', 'cooler', 'monitor', 'hd'];
+$('#lista-pecas').innerHTML = ORDEM_G.map(id => { const p = PECAS.find(x => x.id === id), e = EXPLICA[id]; return `<li>${icone(id)}<div><h3>${esc(p.nome)}</h3><p>${esc(e.faz)}</p><p class="d">${esc(e.dica)}</p><p class="l"><a href="${hrefPeca(p)}">Ver preços</a></p></div></li>`; }).join('');
+$('#glos').innerHTML = GLOSSARIO.map(g => `<div id="${g.id}"><dt>${esc(g.nome)}</dt><dd>${esc(g.diz)}</dd><dd>${esc(g.mais)}</dd></div>`).join('');
+// Marcas de "já fiz", só neste navegador.
+const CHAVE_G = 'monitor-guia', marcas = [...document.querySelectorAll('.passos input')];
+let feitos = [];
+try { const v = JSON.parse(localStorage.getItem(CHAVE_G) || '[]'); if (Array.isArray(v)) feitos = v; } catch {}
+for (const m of marcas) m.checked = feitos.includes(m.value);
+function contar() {
+  const f = marcas.filter(m => m.checked), mont = marcas.filter(m => m.value[0] === 'm');
+  $('#feitos').textContent = `${mont.filter(m => m.checked).length} de ${mont.length} passos da montagem feitos.`;
+  $('#limpar').hidden = !f.length;
+  return f.map(m => m.value);
+}
+const guardar = () => { const v = contar(); try { localStorage.setItem(CHAVE_G, JSON.stringify(v)); } catch {} };
+for (const m of marcas) m.onchange = guardar;
+$('#limpar').onclick = () => { for (const m of marcas) m.checked = false; guardar(); };
+contar();
+// O conteúdo acima muda a altura da página: volta ao trecho pedido no endereço.
+if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>
