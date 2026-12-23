@@ -100,9 +100,9 @@ def classificar_ssd(titulo):
 
 
 # ---- placa-mãe, fonte, gabinete, cooler, monitor e HD (as peças que completam o PC)
-CHIPS_INTEL = {'LGA1851': r'[BHZWQ]8[1-9]\d', 'LGA1700': r'[BHZWQ](?:6[1-9]|7[1-9])\d', 'LGA1200': r'[BHZWQ](?:4[1-9]|5[1-9])\d',
+CHIPS_INTEL = {'LGA1851': r'[BHZ]8[1-9]\d', 'LGA1700': r'[BHZ](?:6[1-9]|7[1-9])\d', 'LGA1200': r'[BHZ](?:4[1-9]|5[1-9])\d',
                'LGA1151': r'[BHZ]3[1-9]\d'}
-CHIPS_AMD = {'AM5': r'[ABX](?:6[2-7]0|8[4-7]0)E?', 'AM4': r'[ABX](?:3[2-7]0|4[57]0|5[257]0)'}
+CHIPS_AMD = {'AM5': r'(?:A620|B650|X670|B840|B850|X870)E?', 'AM4': r'(?:A320|B350|X370|B450|X470|A520|B550|X570)'}
 
 
 def _formato(t):
@@ -123,7 +123,7 @@ def classificar_placa_mae(titulo):
         return None
     for tabela in (CHIPS_AMD, CHIPS_INTEL):
         for soq, chips in tabela.items():
-            m = re.search(rf'\b({chips})(?=[MIAE]?\b|M ?[A-Z]?\b|[A-Z]{{0,3}}\b)', t, re.I)
+            m = re.search(rf'\b({chips})(?!\d)', t, re.I)
             if not m:
                 continue
             escrito = re.search(r'\b(AM[45])\b|LGA\s?(\d{4})', t, re.I)
@@ -145,19 +145,20 @@ def classificar_fonte(titulo):
     t = _limpo(titulo)
     if not re.match(r'\W*fonte\b', t, re.I) or re.search(r'notebook|carregador|\bkit\b|gabinete|colmeia|chaveada|\bTFX\b|\bSFX\b|\bflex\b|adaptador|fita|cftv|roteador|testador|nobreak', t, re.I):
         return None
-    w = [int(x) for x in re.findall(r'\b(\d{3,4})\s*w(?:atts?)?\b', t, re.I)] or [int(x) for x in re.findall(r'\b[A-Z]{1,4}(\d{3,4})[A-Z]{0,3}\b', t) if int(x) % 50 == 0]
+    w = [int(x) for x in re.findall(r'(?:\b|[a-z])(\d{3,4})\s*w(?:at?t?s|ts)?\b', t, re.I)] or [int(x) for x in re.findall(r'\b[A-Z]{1,4}(\d{3,4})[A-Z]{0,3}\b', t) if int(x) % 50 == 0]
     w = [x for x in w if 200 <= x <= 2000]
     if not w:
         return None
-    selo = re.search(r'\b(titanium|platinum|gold|silver|prata|bronze|white|standard)\b', t, re.I) if re.search(r'80\s*(?:\+|plus)', t, re.I) else None
-    selo = {'prata': 'Silver', 'standard': 'White'}.get(selo.group(1).lower(), selo.group(1).capitalize()) if selo else ('White' if re.search(r'80\s*(?:\+|plus)', t, re.I) else None)
+    certificada = re.search(r'80\s*(?:\+|plus)|cybenetics', t, re.I)
+    selo = re.search(r'\b(titanium|platinum|gold|silver|bronze|white|standard)\b', t, re.I) if certificada else None
+    selo = selo.group(1).capitalize().replace('Standard', 'White') if selo else 'White' if certificada else None
     return {'grupo': f'{w[0]} W {selo or "sem selo"}', 'watts': w[0], 'selo': selo}
 
 
 def classificar_gabinete(titulo):
     """Maior placa-mãe que o gabinete aceita ('ATX', 'Micro-ATX' ou 'Mini-ITX')."""
     t = _limpo(titulo)
-    if not re.search(r'\bgabinete\b', t, re.I) or re.search(r'\bkit\b(?! ?\d* ?(?:fans?|coolers?|ventoinhas?))|suporte|painel|filtro|rack|servidor|\bpc gamer\b|computador|hub|controlador|adaptador|vidro para', t, re.I):
+    if not re.search(r'\bgabinete\b', t, re.I) or re.search(r'\bkit\b(?! ?\d* ?(?:fans?|coolers?|ventoinhas?))|^\W*(?:suporte|painel|filtro|vidro)|rack|servidor|\bpc gamer\b|computador|adaptador', t, re.I):
         return None
     formas = _formato(t)
     ordem = ['E-ATX', 'ATX', 'Micro-ATX', 'Mini-ITX']
@@ -181,10 +182,12 @@ def classificar_cooler(titulo):
         return None
     agua = re.search(r'water ?cooler|l[ií]quid|\baio\b|watercooler', t, re.I)
     if agua:
-        mm = re.search(r'\b(120|140|240|280|360|420)\s*(?:mm)?\b', t)
-        return {'grupo': f'Water cooler {mm.group(1)} mm', 'mm': int(mm.group(1)), 'ar': False} if mm else None
+        # O título também traz o tamanho das ventoinhas ("360, 3x 120mm"): vale o maior, que é o do radiador.
+        mm = max((int(x) for x in re.findall(r'(?:\b|[A-Z])(120|140|240|280|360|420)(?:mm)?\b', t)), default=None)
+        return {'grupo': f'Water cooler {mm} mm', 'mm': mm, 'ar': False} if mm else None
     if re.search(r'air ?cooler|cooler (?:para|p/|de) (?:processador|cpu)|cooler (?:processador|cpu)|dissipador (?:para|de) (?:processador|cpu)', t, re.I):
-        return {'grupo': 'Air cooler', 'mm': None, 'ar': True}
+        tdp = [int(x) for x in re.findall(r'\b(\d{2,3})\s*w\b', t, re.I) if 35 <= int(x) <= 300]
+        return {'grupo': 'Air cooler', 'mm': None, 'ar': True, 'tdp': max(tdp) if tdp else None}
     return None
 
 
@@ -208,6 +211,8 @@ def classificar_monitor(titulo):
         res = '1080p ultrawide' if re.search(r'ultra ?wide|2560 ?x ?1080', t, re.I) else '1080p'
     else:
         return None
+    if tam in (34, 35) and res == '1440p':
+        res = '1440p ultrawide'   # nesses tamanhos, "QHD" é 3440 x 1440
     hz = re.search(r'\b(\d{2,3})\s*hz\b', t, re.I)
     painel = re.search(r'\b(qd[- ]?oled|oled|ips|va|tn)\b', t, re.I)
     return {'grupo': f'{tam}" {res}', 'pol': tam, 'res': res, 'hz': int(hz.group(1)) if hz else None,
@@ -247,7 +252,7 @@ COMPONENTES = {
     'monitor': {'nome': 'monitor', 'categoria': 'computadores/monitores', 'classificar': classificar_monitor},
     'hd': {'nome': 'HD', 'categoria': 'hardware/disco-rigido-hd', 'classificar': classificar_hd},
 }
-EXTRAS = ('marca', 'vram', 'tipo', 'gb', 'soquete', 'ddr', 'forma', 'watts', 'selo', 'com_fonte', 'mm', 'ar', 'pol', 'res', 'hz', 'painel')
+EXTRAS = ('marca', 'vram', 'tipo', 'gb', 'soquete', 'ddr', 'forma', 'watts', 'selo', 'com_fonte', 'mm', 'ar', 'tdp', 'pol', 'res', 'hz', 'painel')
 
 
 # ---------------------------------------------------------------- índice
