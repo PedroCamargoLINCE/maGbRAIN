@@ -43,6 +43,22 @@ class MeuPC(unittest.TestCase):
         self.assertEqual((sorted(m['ids']), m['economia']), ([0, 1], 1900))
         self.assertEqual(self.js('excessoDaCota([1500], 1000, 2)'), 500)     # uma peça não se divide entre duas pessoas
 
+    def test_destino_da_viagem(self):
+        ler = lambda guardado: self.js(f"(() => {{ localStorage.getItem = () => {json.dumps(json.dumps(guardado))}; const d = lerDestino(); return [d.id, d.tax]; }})()")
+        self.assertEqual(ler(None), ['nj', 6.625])
+        self.assertEqual(ler({'destino': 'miami', 'tax': 1}), ['miami', 7])
+        self.assertEqual(ler({'destino': 'outro', 'tax': 6.5}), ['outro', 6.5])
+        # Guardado antes de existir a escolha: só o imposto. 6,5 era o valor de fábrica.
+        self.assertEqual([ler({'tax': t})[0] for t in (0, 6.5, 8)], ['zero', 'nj', 'outro'])
+        self.assertEqual(self.js("""['nj', 'orlando'].map(id => DESTINOS.find(d => d.id === id)).map(d =>
+            ['Micro Center (in store)', 'Micro Center', 'Central Computers (in store)', 'Newegg'].map(l => longeDoDestino(l, d)))"""),
+            [[False, False, True, False], [True, False, True, False]])
+
+    def test_troca_de_destino_preserva_a_lista(self):
+        g = self.js("""(() => { let g = '{"lista":["a"],"viaj":2}'; localStorage.getItem = () => g; localStorage.setItem = (k, v) => { g = v; };
+            gravarDestino('nyc'); return JSON.parse(g); })()""")
+        self.assertEqual(g, {'lista': ['a'], 'viaj': 2, 'destino': 'nyc', 'tax': 8.875})
+
     def test_endereco_do_aviso_e_lido_pela_coleta(self):
         import sys
         from urllib.parse import parse_qs, urlparse

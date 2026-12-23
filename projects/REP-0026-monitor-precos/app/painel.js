@@ -16,6 +16,55 @@ const PECAS = [
   {id: 'gabinete', nome: 'Gabinete', curto: 'Gabinete', pg: 'case', plural: 'os gabinetes'},
   {id: 'cooler', nome: 'Cooler', curto: 'Cooler', pg: 'cpu-cooler', plural: 'os coolers'},
 ];
+// Para onde vai a viagem de compras (comprar-eua, meu-pc e montar). O imposto é a alíquota total da cidade ou do estado, lida em
+// dezembro de 2026 nas páginas oficiais listadas em INTERNACIONAL.md. `lojas` diz, para as redes que mais aparecem com preço
+// de balcão nos dados, onde fica a loja mais próxima; rede ausente = não há loja por perto.
+const DESTINOS = [
+  {id: 'nj', nome: 'New Jersey', em: 'em New Jersey', tax: 6.625, lojas: {'Micro Center': 'Paterson, 263 McLean Blvd'}},
+  {id: 'nyc', nome: 'Cidade de Nova York', em: 'em Nova York', tax: 8.875, lojas: {'Micro Center': 'Brooklyn e Flushing'}},
+  {id: 'filadelfia', nome: 'Filadélfia', em: 'na Filadélfia', tax: 8, lojas: {'Micro Center': 'St. Davids, cidade vizinha'}},
+  {id: 'boston', nome: 'Boston', em: 'em Boston', tax: 6.25, lojas: {'Micro Center': 'Cambridge, cidade vizinha'}},
+  {id: 'orlando', nome: 'Orlando', em: 'em Orlando', tax: 6.5, lojas: {}},
+  {id: 'miami', nome: 'Miami', em: 'em Miami', tax: 7, lojas: {'Micro Center': 'Miami'}},
+  {id: 'houston', nome: 'Houston', em: 'em Houston', tax: 8.25, lojas: {'Micro Center': 'Houston'}},
+  {id: 'la', nome: 'Los Angeles', em: 'em Los Angeles', tax: 10.25, lojas: {'Micro Center': 'Tustin, ao sul de Los Angeles'}},
+  {id: 'sf', nome: 'São Francisco', em: 'em São Francisco', tax: 8.625, lojas: {'Micro Center': 'Santa Clara, ao sul da baía', 'Central Computers': 'região da baía'}},
+  {id: 'zero', nome: 'Delaware, Oregon, New Hampshire ou Montana', em: 'nesses estados', tax: 0, lojas: {}},
+];
+// O que está guardado em `monitor-eua` (lista de compras, viajantes e destino), ou um objeto vazio se não houver nada legível.
+const lerEUA = () => { try { const v = JSON.parse(localStorage.getItem('monitor-eua')); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+let destinoSemGuardar = null;   // navegador que não deixa guardar: a escolha vale só enquanto a página está aberta
+// Destino guardado em `monitor-eua`, junto da lista de compras. `lojas` nulo = destino que não está na lista, sem informação de loja.
+function lerDestino() {
+  const s = {...lerEUA(), ...destinoSemGuardar}, tax = s.tax, valido = typeof tax === 'number' && tax >= 0 && tax <= 15;
+  const d = DESTINOS.find(x => x.id === s.destino);
+  if (d) return d;
+  // Antes da escolha de destino só se guardava o imposto, e 6,5 era o valor de fábrica.
+  if (valido && (s.destino === 'outro' || ![0, 6.5].includes(tax))) return {id: 'outro', nome: 'Outro lugar', em: 'no seu destino', tax, lojas: null};
+  return DESTINOS.find(x => x.id === (tax === 0 ? 'zero' : 'nj'));
+}
+function gravarDestino(id, tax) {
+  const d = DESTINOS.find(x => x.id === id);
+  const v = {destino: d ? id : 'outro', tax: d ? d.tax : tax};
+  try { localStorage.setItem('monitor-eua', JSON.stringify({...lerEUA(), ...v})); destinoSemGuardar = null; } catch { destinoSemGuardar = v; }
+}
+const taxaTxt = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 3}) + '%';
+const opcoesDestino = sel => [...DESTINOS, {id: 'outro', nome: 'Outro lugar'}].map(d => `<option value="${d.id}"${d.id === sel ? ' selected' : ''}>${d.nome}${d.tax == null ? '' : `: ${d.tax ? taxaTxt(d.tax) : 'sem imposto'}`}</option>`).join('');
+// Liga a lista de destinos e o campo de imposto (só para "Outro lugar") de uma página. `mudou` recebe o destino novo.
+function ligarDestino(sel, caixa, campo, mudou) {
+  const d = lerDestino();
+  sel.innerHTML = opcoesDestino(d.id); caixa.hidden = d.id !== 'outro'; campo.value = d.tax;
+  const troca = () => {
+    const x = DESTINOS.find(v => v.id === sel.value), tax = x ? x.tax : Math.min(15, Math.max(0, +campo.value || 0));
+    caixa.hidden = !!x; if (x) campo.value = x.tax;
+    gravarDestino(sel.value, tax);
+    mudou(x || {id: 'outro', nome: 'Outro lugar', em: 'no seu destino', tax, lojas: null});
+  };
+  sel.onchange = troca; campo.oninput = troca;
+  return d;
+}
+// O preço é de balcão numa rede que não tem loja perto do destino.
+const longeDoDestino = (loja, d) => { const r = (loja || '').match(/^(Micro Center|Central Computers) \(in store\)$/); return !!(r && d.lojas && !d.lojas[r[1]]); };
 const hrefPeca = p => p.href || 'peca.html?c=' + p.id;
 // Menu: o caminho de quem quer montar um PC na frente; gráficos, importação e método dentro de "Mais".
 const MENU = [{id: 'inicio', nome: 'Início', href: './'}, {id: 'montar', nome: 'Monte seu PC', curto: 'Montar', href: 'montar.html'}, {id: 'meupc', nome: 'Meu PC', href: 'meu-pc.html'},

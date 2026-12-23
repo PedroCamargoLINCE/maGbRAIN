@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23c">
+<link rel="stylesheet" href="painel.css?v=2026-12-23d">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -86,13 +86,13 @@
 .fora-t{font-weight:700;font-size:.92rem;margin-bottom:10px}
 .fora-modo{flex-wrap:wrap;border-radius:14px}
 .fora-campos{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:.86rem;font-weight:600;color:var(--tinta-2)}
-.fora-campos label{display:flex;align-items:center;gap:8px}
+.fora-campos label{max-width:100%;min-width:0;display:flex;align-items:center;gap:8px}
 .dolar span{display:inline-flex;align-items:center;border:1px solid var(--linha);border-radius:10px;background:var(--sup);padding:0 0 0 10px}
 .dolar span:focus-within{outline:2.5px solid var(--foco);outline-offset:1px}
 .dolar i{font-style:normal;font-weight:700;color:var(--tinta)}
 .dolar input::-webkit-outer-spin-button,.dolar input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .dolar input{-moz-appearance:textfield;appearance:textfield;width:120px;border:0;background:transparent;padding:8px 10px 8px 6px;font-size:1rem;font-weight:700;color:var(--tinta);font-variant-numeric:tabular-nums;outline:0}
-.fora-campos select{max-width:100%}
+.fora-campos select{max-width:100%;min-width:0}
 .chk{font-weight:600}
 .fora-conta{margin:12px 0 10px;font-size:.86rem;line-height:1.5;color:var(--tinta);max-width:70ch}
 .fora-ok{padding:6px 16px}
@@ -232,9 +232,9 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23c"></script>
-<script src="seguir.js?v=2026-12-23c"></script>
-<script src="meupc.js?v=2026-12-23c"></script>
+<script src="painel.js?v=2026-12-23d"></script>
+<script src="seguir.js?v=2026-12-23d"></script>
+<script src="meupc.js?v=2026-12-23d"></script>
 <script>barra('montar');</script>
 <main>
 <div class="m-cab">
@@ -678,7 +678,7 @@ async function carregar() {
   // Importação: regra de imposto em vigor, dólar (PTAX) do último dia e memória da China já com imposto.
   const ptax = (cambio || []).filter(l => +l.ptax_venda > 0).at(-1);
   if (regras && ptax) {
-    D.imp = {regra: regras.regras.at(-1), iof: regras.iof.at(-1)[1], sales: regras.sales_tax.orlando, cota: regras.cota_bagagem_usd, ptax: +ptax.ptax_venda, dia: ptax.data};
+    D.imp = {regra: regras.regras.at(-1), iof: regras.iof.at(-1)[1], cota: regras.cota_bagagem_usd, ptax: +ptax.ptax_venda, dia: ptax.data};
     D.opts.ram.push(...opcoesChina(custos || []));
   }
   D.opts.gpu.unshift({id: 'nenhuma', slot: 'gpu', nome: 'Sem placa de vídeo', curto: 'vídeo do processador', preco: 0, fonte: null, grupo: 'Sem placa', det: ['Usa o vídeo integrado do processador: serve para estudo, trabalho e jogos leves'], p: {watts: 0}});
@@ -1183,7 +1183,8 @@ function importado(usd, certificada, cobraUsd) {
   return {produto, ii: ii * ptax, icms: icmsBrl, icmsAliq: icms, aliq, total: produto + ii * ptax + icmsBrl};
 }
 // Valor em dólar de uma peça trazida na mala (com sales tax), que conta para a cota de bagagem.
-const usdMala = f => f.usd * (1 + (f.semTax ? 0 : D.imp.sales));
+const taxDaMala = f => { const d = lerDestino(); return f.semTax || !d.tax ? '' : ` + sales tax de ${taxaTxt(d.tax)} (${d.id === 'outro' ? 'o seu destino' : d.nome})`; };
+const usdMala = f => f.usd * (1 + (f.semTax ? 0 : lerDestino().tax / 100));
 function contaFora(slot) {
   const f = D.fora[slot];
   if (!f || f.modo === 'br' || !D.imp) return null;
@@ -1219,10 +1220,10 @@ function textoConta(slot) {
   const dolar = `dólar a ${reais(D.imp.ptax)} (PTAX de ${dataBR(parseData(D.imp.dia))})`;
   let t;
   if (f.modo === 'livre') {
-    t = `${emDolar(f.usd)}${f.semTax ? '' : ` + sales tax de ${pctTxt(D.imp.sales)} (Orlando)`} no cartão, com IOF de ${pctTxt(D.imp.iof)}, ${dolar}: <b>${reais(c.brl)}</b>. Sem imposto na volta e fora da conta da cota de ${emDolar(D.imp.cota)}: a peça vem fora da caixa, junto com as coisas de quem viaja. Pela regra da Receita, peça de computador não é bem de uso pessoal; se a fiscalização parar a mala, ela entra na cota e o que passar paga 50%.`;
+    t = `${emDolar(f.usd)}${taxDaMala(f)} no cartão, com IOF de ${pctTxt(D.imp.iof)}, ${dolar}: <b>${reais(c.brl)}</b>. Sem imposto na volta e fora da conta da cota de ${emDolar(D.imp.cota)}: a peça vem fora da caixa, junto com as coisas de quem viaja. Pela regra da Receita, peça de computador não é bem de uso pessoal; se a fiscalização parar a mala, ela entra na cota e o que passar paga 50%.`;
   } else if (f.modo === 'mala') {
     const m = mala();
-    t = `${emDolar(f.usd)}${f.semTax ? '' : ` + sales tax de ${pctTxt(D.imp.sales)} (Orlando)`} no cartão, com IOF de ${pctTxt(D.imp.iof)}, ${dolar}: <b>${reais(c.brl)}</b>. Na volta, cada viajante traz até ${emDolar(D.imp.cota)} sem imposto; as peças na mala somam ${emDolar(m.usd)}${m.excesso ? `, ${emDolar(m.excesso)} acima da cota: 50% de imposto sobre isso, ${reais0(m.imposto)}, já no total` : ', dentro da cota'}.`;
+    t = `${emDolar(f.usd)}${taxDaMala(f)} no cartão, com IOF de ${pctTxt(D.imp.iof)}, ${dolar}: <b>${reais(c.brl)}</b>. Na volta, cada viajante traz até ${emDolar(D.imp.cota)} sem imposto; as peças na mala somam ${emDolar(m.usd)}${m.excesso ? `, ${emDolar(m.excesso)} acima da cota: 50% de imposto sobre isso, ${reais0(m.imposto)}, já no total` : ', dentro da cota'}.`;
   } else {
     const k = c.c, r = D.imp.regra;
     const ii = f.modo === 'china' ? (f.usd <= 50 ? `${pctTxt(r.ate50)} até US$ 50` : `${pctTxt(r.acima50)} acima de US$ 50${r.deducao_usd ? `, menos US$ ${r.deducao_usd}` : ''}`) : `${pctTxt(r.nao_certificada)}, loja fora do Remessa Conforme`;
@@ -1252,7 +1253,9 @@ function painelFora(slot) {
     <div class="pilulas fora-modo" role="group" aria-label="Onde comprar">${(so ? ['br', 'tenho'] : modos).map(m => `<button type="button" data-m="${m}" aria-pressed="${f.modo === m}">${so && m === 'br' ? 'Na China (preço já com imposto)' : MODOS[m].nome}</button>`).join('')}</div>
     ${['china', 'eua', 'mala', 'livre'].includes(f.modo) ? `<div class="fora-campos">
       <label class="dolar">Preço na loja <span><i>US$</i><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="${f.usd || ''}" aria-label="Preço na loja em dólar"></span></label>
-      ${f.modo === 'mala' || f.modo === 'livre' ? `<label class="chk"><input type="checkbox" ${f.semTax ? 'checked' : ''} data-semtax> Loja num estado sem sales tax</label>`
+      ${f.modo === 'mala' || f.modo === 'livre' ? `<label>Destino <select data-destino>${opcoesDestino(lerDestino().id)}</select></label>
+      <label data-taxl ${lerDestino().id === 'outro' ? '' : 'hidden'}>Sales tax % <input type="number" data-tax min="0" max="15" step="any" aria-label="Imposto da loja, em porcento"></label>
+      <label class="chk"><input type="checkbox" ${f.semTax ? 'checked' : ''} data-semtax> Loja num estado sem sales tax</label>`
         : `<label>ICMS <select data-icms><option value="17" ${D.icms20 ? '' : 'selected'}>17%: SP e a maioria</option><option value="20" ${D.icms20 ? 'selected' : ''}>20%: AC, AL, BA, CE, MG, PB, PI, RN, RR, SE</option></select></label>`}
       ${botaoEUA(slot, f)}
     </div>` : ''}
@@ -1280,6 +1283,8 @@ function ligarFora() {
   if (us) us.onclick = () => { D.fora[slot].usd = +us.dataset.eua; inp.value = us.dataset.eua; atualizarPrecos(); };
   const st = el.querySelector('[data-semtax]');
   if (st) st.onchange = () => { D.fora[slot].semTax = st.checked; atualizarPrecos(); };
+  const de = el.querySelector('[data-destino]');
+  if (de) ligarDestino(de, el.querySelector('[data-taxl]'), el.querySelector('[data-tax]'), () => atualizarPrecos());
   const ic = el.querySelector('[data-icms]');
   if (ic) ic.onchange = () => { D.icms20 = ic.value === '20'; atualizarPrecos(); };
   const vg = el.querySelector('[data-viagem]');
