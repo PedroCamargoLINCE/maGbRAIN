@@ -11,6 +11,7 @@
 <body>
 <header class="barra" id="barra"></header>
 <script src="painel.js?v=2026-12-10c"></script>
+<script src="seguir.js?v=2026-12-23"></script>
 <script>
 'use strict';
 // Uma página para todas as peças menos a memória (que tem a ram.html): ?c=gpu, cpu, ssd, hd, placa-mae, fonte, monitor, gabinete ou cooler.
@@ -284,6 +285,15 @@ async function carregarLoja() {
   // Último preço de cada produto (o coletor só grava quando muda).
   D.precoDe = {};
   for (const l of [...D.precos].sort((a, b) => a.data.localeCompare(b.data))) D.precoDe[l.id] = l;
+  // Preço dia a dia de cada produto (seguir.js) e link direto para um produto: peca.html?c=gpu&p=<id>.
+  D.diario = montarDiario(comp, D.produtos, D.precos);
+  const pedido = new URLSearchParams(location.search).get('p');
+  if (pedido && D.diario.produtos[pedido]) {
+    D.prodAberto = pedido;
+    const g = D.produtos[pedido].grupo;
+    if (D.modelos.some(o => o.nome === g)) D.aberto = g;
+    setTimeout(() => $('#detalhe').scrollIntoView({block: 'start'}), 300);
+  }
 
   const porN = [...D.modelos].sort((a, b) => b.atual - a.atual || b.u.n - a.u.n);
   D.destaques = [...D.grupos.filter(o => o.indice), ...porN].slice(0, 3);
@@ -361,23 +371,40 @@ function desenharTabela() {
   desenharDetalhe();
 }
 
+// Um produto: preço à vista de cada dia, menor e maior, e o botão de seguir.
+function caixaProduto() {
+  const a = D.prodAberto && D.diario?.produtos[D.prodAberto];
+  if (!a) return '';
+  return `<div class="detalhe" id="det-prod"><div class="topo-d"><h3>${esc(a.titulo)}</h3><span style="display:flex;gap:8px">${botaoSeguir(comp, a.id, a.titulo, a.hojeVisto ? a.v : null)}<button type="button" id="fechar-prod" class="fechar" aria-label="Fechar o produto">${icone('fechar')}</button></span></div>
+    <div class="hp"></div>
+    <p class="nota">${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Abrir na KaBuM</a> · ` : ''}${a.hojeVisto ? (a.v != null ? `hoje ${BRL(a.v)}` : 'sem estoque hoje') : `não apareceu na leitura de ${dataBR(parseData(D.diario.hoje))}`}${a.grupo ? ` · ${esc(a.grupo)}` : ''}${a.marketplace ? ' · marketplace' : ''}</p></div>`;
+}
+function ligarCaixaProduto(alvo) {
+  const a = D.prodAberto && D.diario?.produtos[D.prodAberto], hp = alvo.querySelector('#det-prod .hp');
+  if (!a || !hp) return;
+  desenharHistoricoProduto(hp, a, cor('--s2'));
+  $('#fechar-prod').onclick = () => { D.prodAberto = null; desenharDetalhe(); };
+}
 function desenharDetalhe() {
   const alvo = $('#detalhe'), o = D.modelos.find(x => x.nome === D.aberto);
-  if (!o) { alvo.innerHTML = ''; return; }
+  if (!o) { alvo.innerHTML = caixaProduto(); ligarCaixaProduto(alvo); return; }
   const prods = Object.entries(D.produtos).filter(([, p]) => p.grupo === o.nome).map(([id, p]) => {
     const l = D.precoDe[id], v = l ? Math.min(...[l.pix, l.oferta].map(num).filter(Boolean)) : NaN;
     return {id, ...p, preco: isFinite(v) ? v : null, estoque: l?.disponivel !== '0', visto: p.visto_ultimo === D.ultimoDia};
   }).filter(p => p.preco != null && p.visto).sort((a, b) => b.estoque - a.estoque || a.marketplace - b.marketplace || a.preco - b.preco);
   const copias = D.copias.filter(l => l.grupo === o.nome).sort((a, b) => b.data.localeCompare(a.data));
   const lim = D.limProd || 12;
-  alvo.innerHTML = `<div class="detalhe"><div class="topo-d"><h3>${esc(o.nome)}</h3><button type="button" id="fechar" class="fechar" aria-label="Fechar o detalhe">${icone('fechar')}</button></div>
+  alvo.innerHTML = caixaProduto() + `<div class="detalhe"><div class="topo-d"><h3>${esc(o.nome)}</h3><button type="button" id="fechar" class="fechar" aria-label="Fechar o detalhe">${icone('fechar')}</button></div>
     <div class="g"></div>
     ${prods.length ? `<div class="rolagem" style="margin-top:10px"><table><tr><th>${prods.length} produtos na KaBuM em ${dataBR(parseData(D.ultimoDia))}</th><th class="num">À vista</th></tr>${prods.slice(0, lim).map(p => `<tr>
-      <td><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>${p.marketplace ? ' <small>marketplace</small>' : ''}${p.estoque ? '' : ' <small>sem estoque</small>'}</td><td class="num">${BRL(p.preco)}</td></tr>`).join('')}</table></div>
+      <td><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>${p.marketplace ? ' <small>marketplace</small>' : ''}${p.estoque ? '' : ' <small>sem estoque</small>'}
+        <div class="prod-m" style="margin-top:5px">${botaoSeguir(comp, p.id, p.titulo, p.estoque ? p.preco : null, true)}<button type="button" class="seguir" data-prod="${esc(p.id)}" aria-pressed="${p.id === D.prodAberto}">${p.id === D.prodAberto ? 'aberto acima' : 'preço dia a dia'}</button>${D.diario?.produtos[p.id]?.noMinimo ? '<span class="selo-min">menor preço desde que o monitor lê</span>' : ''}</div></td><td class="num">${BRL(p.preco)}</td></tr>`).join('')}</table></div>
       ${prods.length > lim ? `<p style="margin:12px 0 0"><button type="button" class="botao" id="mais-prod">Mostrar mais (${prods.length - lim} restantes)</button></p>` : ''}` : ''}
     ${copias.length ? `<details class="mais"><summary>${copias.length} ${copias.length > 1 ? 'leituras em cópias arquivadas' : 'leitura em cópia arquivada'}</summary><div class="rolagem"><table>${copias.slice(0, 60).map(l => `<tr><td>${dataBR(parseData(l.data))}</td><td>${esc(l.loja)}${l.disponivel === '0' ? ' <small>sem estoque</small>' : ''}<br><small>${esc(l.titulo)}</small></td><td class="num">${BRL(+l.preco)}</td><td class="num"><a href="${esc(l.copia)}" target="_blank" rel="noopener">ver cópia</a></td></tr>`).join('')}</table></div></details>` : ''}</div>`;
   grafico(alvo.querySelector('.g'), [{nome: o.nome, cor: cor('--s1'), lacuna: 50, pontos: pontos(o)}], {fmtY: BRL, fmtEixo: BRL0, altura: 230, doZero: true});
   $('#fechar').onclick = () => { D.aberto = null; desenharTabela(); };
+  ligarCaixaProduto(alvo);
+  for (const b of alvo.querySelectorAll('[data-prod]')) b.onclick = () => { D.prodAberto = D.prodAberto === b.dataset.prod ? null : b.dataset.prod; desenharDetalhe(); if (D.prodAberto) $('#det-prod')?.scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
   const mp = $('#mais-prod'); if (mp) mp.onclick = () => { D.limProd = lim + 30; desenharDetalhe(); };
 }
 
