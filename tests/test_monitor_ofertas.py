@@ -48,14 +48,16 @@ def diario(pasta):
 class ArquivosLidos(unittest.TestCase):
     def test_paginas_leem_arquivos_que_existem(self):
         js = (APP / 'seguir.js').read_text(encoding='utf-8')
-        pastas = re.findall(r"pasta: '([^']+)'", js)
-        self.assertEqual(sorted(pastas), sorted(['dados/', 'dados/componentes/gpu/', 'dados/componentes/cpu/', 'dados/componentes/ssd/']))
+        bloco = js[js.index('const DIARIO'):js.index('const QUEDA_MIN')]
+        tipos = re.findall(r"\['([a-z-]+)', '[^']+'\]", bloco)
+        self.assertEqual(sorted(tipos), sorted(p.name for p in (APP / 'dados/componentes').iterdir() if (p / 'produtos.json').exists()))
+        pastas = ['dados/'] + [f'dados/componentes/{t}/' for t in tipos]
         self.assertIn("t.pasta + 'produtos.json'", js)
         self.assertIn("t.pasta + 'precos.csv'", js)
         for pasta in pastas:
             for nome in ['produtos.json', 'precos.csv']:
                 self.assertTrue((APP / pasta / nome).exists(), pasta + nome)
-        for pagina in ['ofertas.html', 'index.html', 'ram.html', 'peca.html']:
+        for pagina in ['ofertas.html', 'index.html', 'ram.html', 'peca.html', 'montar.html', 'meu-pc.html']:
             html = (APP / pagina).read_text(encoding='utf-8')
             self.assertRegex(html, r'<script src="painel\.js[^"]*"></script>\n<script src="seguir\.js', pagina)
             for caminho in re.findall(r"""(?:src|href)="([^"#?:]+\.(?:js|css|html))""", html):

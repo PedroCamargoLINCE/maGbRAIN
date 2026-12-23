@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -30,7 +30,7 @@
 .pronto.zero .p-ico{background:transparent;border:1.5px dashed var(--linha)}
 
 /* montar pelo orçamento */
-.orc{margin-top:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--linha);background:var(--sup)}
+.orc{margin:0 0 20px;padding:14px 16px;border-radius:16px;border:1px solid var(--linha);background:var(--sup)}
 .orc-f{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .orc-f .orc-r{flex:1 1 100%;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
 .orc-f .orc-r small{font-family:var(--texto);font-weight:500;font-size:.84rem;color:var(--tinta-2);margin-left:6px;letter-spacing:0}
@@ -232,13 +232,15 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23b"></script>
+<script src="painel.js?v=2026-12-23c"></script>
+<script src="seguir.js?v=2026-12-23c"></script>
+<script src="meupc.js?v=2026-12-23c"></script>
 <script>barra('montar');</script>
 <main>
 <div class="m-cab">
   <div>
     <h1>Monte seu PC</h1>
-    <p class="quando" id="estado">Escolha cada peça e veja quanto o computador sai hoje, se tudo encaixa e quanto ele custava antes da alta.</p>
+    <p class="quando" id="estado">Diga quanto quer gastar ou escolha peça por peça. A página confere se tudo encaixa e soma os preços de hoje.</p>
   </div>
 </div>
 
@@ -247,17 +249,17 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 
 <div id="conteudo" hidden>
 <section aria-labelledby="t-prontos" style="margin-top:0">
-  <h2 id="t-prontos" class="prontos-t">Comece por um PC pronto e troque o que quiser</h2>
-  <div class="prontos" id="prontos"></div>
   <div class="orc" aria-labelledby="t-orc">
     <form class="orc-f" id="orc-f">
-      <h2 id="t-orc" class="orc-r" style="margin:0">Ou diga quanto quer gastar <small>e para quê: eu monto o melhor PC que cabe, com o que está à venda hoje</small></h2>
+      <h2 id="t-orc" class="orc-r" style="margin:0">Quanto você quer gastar? <small>A página monta o melhor PC que cabe, com o que está à venda hoje.</small></h2>
       <label class="dolar">Até <span><i>R$</i><input type="text" id="orc-valor" inputmode="numeric" placeholder="5.000" autocomplete="off" aria-label="Quanto quer gastar, em reais"></span></label>
       <div class="pilulas orc-uso" role="group" aria-label="Para quê" id="orc-uso"></div>
       <button type="submit" class="botao cheio">Montar o melhor PC</button>
     </form>
     <div class="orc-res" id="orc-res" aria-live="polite" hidden></div>
   </div>
+  <h2 id="t-prontos" class="prontos-t">Ou comece por um PC pronto e troque o que quiser</h2>
+  <div class="prontos" id="prontos"></div>
 </section>
 
 <div class="montagem">
@@ -282,7 +284,9 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
       <div id="r-vale-c"></div>
       <div class="r-sec" id="r-antes" hidden></div>
       <div class="acoes">
-        <button type="button" class="botao cheio" id="copiar">Copiar link deste PC</button>
+        <button type="button" class="botao cheio" id="acompanhar">Acompanhar este PC</button>
+        <p class="nota" id="acompanhar-n">Guarda as peças em "Meu PC": o total dia a dia, o que comprar agora e aviso por e-mail.</p>
+        <button type="button" class="botao leve" id="copiar">Copiar link</button>
         <button type="button" class="botao leve" id="zerar">Começar do zero</button>
       </div>
     </div>
@@ -299,15 +303,15 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
   <h2 id="t-como">Como as contas são feitas</h2>
   <div class="sanfona" style="margin-top:12px">
     <details><summary>De onde vem cada preço</summary>
-      <p>Processador, placa de vídeo, memória e SSD são produtos de verdade, vendidos e entregues pela própria KaBuM, com o preço à vista lido todo dia pelo monitor (anúncios de parceiros do marketplace ficam de fora). Placa-mãe, fonte, gabinete, cooler, monitor e HD não têm leitura diária por modelo: para eles vale o preço médio da categoria no Pangoly (por exemplo, a média das placas-mãe B650 à venda no Brasil na última semana), com o menor e o maior preço vistos. Na loja, o preço exato depende do modelo que você escolher.</p></details>
+      <p>Todas as peças são produtos de verdade, vendidos e entregues pela própria KaBuM, com o preço à vista lido todo dia pelo monitor. Anúncios de parceiros do marketplace ficam de fora, assim como fontes sem 80 Plus na escolha automática (dá para escolher uma, com aviso). Se a leitura de uma peça falhar, vale o preço médio da categoria no Pangoly, e a página mostra "preço médio" ao lado. O histórico de antes da leitura diária também vem do Pangoly: média semanal por categoria, desde 2022.</p></details>
     <details><summary>Como o montador confere se as peças encaixam</summary>
-      <p>Processador e placa-mãe precisam do mesmo encaixe (AM4, AM5, LGA1700 ou LGA1851). A memória precisa ser do tipo que a placa aceita: AM4 usa DDR4; AM5 e LGA1851 usam DDR5; LGA1700 tem placas das duas, então confira a versão na hora de comprar. Processador sem vídeo integrado precisa de placa de vídeo. Quando você troca uma peça e outra deixa de encaixar, o montador troca a outra pela opção parecida mais barata e avisa, com um botão para desfazer.</p></details>
+      <p>Processador e placa-mãe precisam do mesmo encaixe (AM4, AM5, LGA1700 ou LGA1851). A memória precisa ser do tipo que a placa aceita: AM4 usa DDR4; AM5 e LGA1851 usam DDR5; LGA1700 tem placas das duas, e o tipo vem do título do anúncio. A placa-mãe precisa caber no gabinete (mini-ITX cabe em micro-ATX, que cabe em ATX). Placas simples (A e H) não são sugeridas para processadores de 160 W ou mais nem para Ryzen 9. O cooler a ar precisa declarar pelo menos 65% da potência máxima do processador ou, se não declara, vale só até 180 W; acima disso, water cooler de 240 mm ou um a ar que declare a potência toda. Placa lançada antes do processador ganha um lembrete de BIOS. Medidas físicas (altura do cooler, comprimento da placa de vídeo) não são conferidas: veja no anúncio. Processador sem vídeo integrado precisa de placa de vídeo. Quando você troca uma peça e outra deixa de encaixar, o montador troca a outra pela opção parecida mais barata e avisa, com um botão para desfazer.</p></details>
     <details><summary>Como a fonte recomendada é calculada</summary>
       <p>O consumo estimado soma o pico do processador (o limite de potência do fabricante), a potência da placa de vídeo e 60 W para placa-mãe, memória, SSD e ventoinhas. A fonte recomendada tem 40% de folga sobre isso, arredondada para cima, com no mínimo 400 W. É uma conta de segurança, parecida com a recomendação dos fabricantes das placas de vídeo; o PC não consome isso o tempo todo.</p></details>
     <details><summary>Peças compradas fora do Brasil</summary>
       <p>Em cada peça, "Comprar fora ou já tem?" deixa pôr o preço da loja em dólar. China: loja certificada no Remessa Conforme (como o AliExpress), que cobra em reais. EUA com entrega: loja que cobra em dólar no cartão (com IOF) e não é certificada. Nos dois, a conta é a mesma da página <a href="internacional.html">Importar</a>: imposto de importação pela regra em vigor, ICMS do estado por dentro e o dólar PTAX do último dia lido. EUA na mala: preço com sales tax de Orlando (ou sem, se a loja for de um estado que não cobra) e IOF; cada viajante traz até US$ 1.000 sem imposto, e o que passar paga 50%. EUA na mala sem imposto: o mesmo preço, sem imposto na volta e fora da cota, como quando alguém tira a peça da caixa e traz junto das próprias coisas (pela regra, peça de computador não é bem de uso pessoal; se a mala for fiscalizada, entra na cota). "Já tenho" tira a peça do total, mas ela continua contando para o encaixe e para a fonte. Nas memórias, os grupos "da China" são anúncios do AliExpress lidos pelo monitor, já com imposto. Frete, garantia e voltagem ficam por sua conta.</p></details>
     <details><summary>Como o montador escolhe as peças pelo orçamento</summary>
-      <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). As notas de placa de vídeo e processador vêm de testes publicados (veja abaixo). O peso de cada peça em cada uso, e o da memória e do SSD, é uma regra nossa: por isso os "% mais desempenho" são estimativa e servem para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte, gabinete e cooler ficam no mais barato que funciona; monitor e HD não entram na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
+      <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). As notas de placa de vídeo e processador vêm de testes publicados (veja abaixo). O peso de cada peça em cada uso, e o da memória e do SSD, é uma regra nossa: por isso os "% mais desempenho" são estimativa e servem para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte (com 80 Plus), gabinete (com duas ventoinhas, se houver placa de vídeo) e cooler ficam no mais barato que funciona; monitor e HD não entram na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
     <details id="notas-desempenho"><summary>De onde vêm as notas de desempenho</summary>
       <p>Placa de vídeo: jogos em 1440p no ultra, sem ray tracing, com a RTX 4060 valendo 100. Processador: jogos em 1080p, com o Ryzen 5 5600 valendo 100. Os sites testam com jogos e computadores diferentes; para juntar tudo numa régua só, usamos os modelos que aparecem em mais de um teste. A RX 580 vendida hoje pode ser uma versão com menos núcleos que a testada.</p>
       <div class="rolagem" id="tab-notas" style="padding:0 18px 16px 38px"></div></details>
@@ -346,8 +350,8 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 <script>
 'use strict';
 // Monte seu PC (REP-0026). Lê os mesmos arquivos do resto do site, sem dados novos:
-//   KaBuM (leitura diária, só produtos vendidos pela própria loja e em estoque): processador, placa de vídeo, SSD e memória;
-//   Pangoly (média semanal por categoria, desde 2022): placa-mãe, fonte, gabinete, cooler, monitor e HD, e o histórico de todas.
+//   KaBuM (leitura diária, só produtos vendidos pela própria loja e em estoque): o preço de hoje de todas as peças;
+//   Pangoly (média semanal por categoria, desde 2022): o histórico de todas e, se a leitura diária de uma peça falhar, o preço médio dela.
 
 // ------------------------------------------------------------------ peças do PC
 // cor: identidade fixa de cada peça no gráfico de barras (as menores dividem o cinza "outras").
@@ -384,6 +388,7 @@ const WATTS_GPU = {
   'RX 6600': 132, 'RX 7600': 165, 'RX 7600 XT': 190, 'RX 7700 XT': 245, 'RX 7800 XT': 263, 'RX 7900 XT': 315, 'RX 7900 XTX': 355,
   'RX 9060 XT': 160, 'RX 9070': 220, 'RX 9070 GRE': 220, 'RX 9070 XT': 304, 'Arc B580': 190, 'Arc A750': 225,
 };
+const FORMA_PG = {atx: 'ATX', matx: 'Micro-ATX', itx: 'Mini-ITX'};
 const NOME_GABINETE = {
   'atx-full-tower': ['ATX grande (full tower)', 'atx', 'Cabe qualquer placa-mãe e placas de vídeo enormes'],
   'atx-mid-tower': ['ATX médio (mid tower)', 'atx', 'O mais comum: cabe qualquer placa-mãe'],
@@ -396,17 +401,17 @@ const NOME_GABINETE = {
 // PCs prontos: listas de preferência, resolvidas contra o que existe hoje (o primeiro que estiver à venda ganha).
 const PRONTOS = [
   {id: 'estudo', nome: 'Estudo e escritório', uso: 'Navegar, estudar, planilhas e vídeos, com o vídeo do processador.', icone: '<path d="M4 5h16v11H4z"/><path d="M2 19h20"/>',
-   cpu: ['Core i5-12400', 'Core i3-12100', 'Ryzen 5 8500G'], mb: ['lga1700-intel-b760', 'am5-amd-a620'], ddr: 'DDR4', ram: 16, gpu: null,
-   ssd: ['NVMe 480-512 GB', 'NVMe 1 TB'], selo: ['bronze'], case: ['microatx-mid-tower', 'microatx-mini-tower'], cooler: ['box', 'air-cooler']},
-  {id: 'fullhd', nome: 'Jogos em Full HD', uso: 'Jogos atuais em 1080p com qualidade alta.', icone: '<path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/><path d="M7 6h10a5 5 0 0 1 4.9 6l-.7 3.5a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-1.9 1.7a2.5 2.5 0 0 1-4.3-1.2L2.1 12A5 5 0 0 1 7 6z"/>',
-   cpu: ['Ryzen 7 5700X', 'Ryzen 5 5600XT', 'Ryzen 7 5700', 'Ryzen 5 5500'], mb: ['am4-amd-b550'], ram: 16, gpu: ['RTX 5060', 'RX 9060 XT', 'RTX 5060 Ti'],
-   ssd: ['NVMe 1 TB'], selo: ['bronze', 'gold'], case: ['atx-mid-tower', 'microatx-mid-tower'], cooler: ['air-cooler']},
-  {id: 'qhd', nome: 'Jogos em 2K', uso: '1440p com folga, streaming e jogos pesados.', icone: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>',
-   cpu: ['Ryzen 7 7800X3D', 'Ryzen 5 7600X3D', 'Ryzen 7 9700X', 'Ryzen 5 7600'], mb: ['am5-amd-b650', 'am5-amd-b850'], ram: 32, gpu: ['RTX 5070', 'RX 9070', 'RX 9070 XT'],
-   ssd: ['NVMe 1 TB'], ssdGen: 4, selo: ['gold'], case: ['atx-mid-tower'], cooler: ['air-cooler']},
+   cpu: ['Core i5-12400', 'Core i3-12100', 'Ryzen 5 8500G'], mb: ['H610 (LGA1700)', 'B760 (LGA1700)', 'A620 (AM5)'], ddr: 'DDR4', ram: 16, gpu: null,
+   ssd: ['NVMe 480-512 GB', 'NVMe 1 TB'], selo: ['bronze', 'white']},
+  {id: 'fullhd', nome: 'Jogos em Full HD', uso: 'Os jogos de hoje, bonitos, num monitor comum (1080p).', icone: '<path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/><path d="M7 6h10a5 5 0 0 1 4.9 6l-.7 3.5a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-1.9 1.7a2.5 2.5 0 0 1-4.3-1.2L2.1 12A5 5 0 0 1 7 6z"/>',
+   cpu: ['Ryzen 7 5700X', 'Ryzen 5 5600XT', 'Ryzen 7 5700', 'Ryzen 5 5500'], mb: ['B550 (AM4)'], ram: 16, gpu: ['RTX 5060', 'RX 9060 XT', 'RTX 5060 Ti'],
+   ssd: ['NVMe 1 TB'], selo: ['bronze', 'gold']},
+  {id: 'qhd', nome: 'Jogos em 2K', uso: 'Jogos pesados num monitor maior e mais nítido (1440p).', icone: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>',
+   cpu: ['Ryzen 7 7800X3D', 'Ryzen 5 7600X3D', 'Ryzen 7 9700X', 'Ryzen 5 7600'], mb: ['B650 (AM5)', 'B850 (AM5)'], ram: 32, gpu: ['RTX 5070', 'RX 9070', 'RX 9070 XT'],
+   ssd: ['NVMe 1 TB'], ssdGen: 4, selo: ['gold']},
   {id: 'topo', nome: 'Topo de linha', uso: '4K, edição de vídeo e IA no próprio PC.', icone: '<path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z"/>',
-   cpu: ['Ryzen 7 9800X3D', 'Ryzen 9 9950X3D'], mb: ['am5-amd-x870', 'am5-amd-x870e'], ram: 64, gpu: ['RTX 5080', 'RTX 5090'],
-   ssd: ['NVMe 2 TB'], ssdGen: 4, selo: ['gold', 'platinum'], case: ['atx-full-tower', 'atx-mid-tower'], cooler: ['360mm-aio', '240mm-aio']},
+   cpu: ['Ryzen 7 9800X3D', 'Ryzen 9 9950X3D'], mb: ['X870 (AM5)', 'X870E (AM5)', 'B850 (AM5)'], ram: 64, gpu: ['RTX 5080', 'RTX 5090'],
+   ssd: ['NVMe 2 TB'], ssdGen: 4, selo: ['gold', 'platinum'], fans: 3, agua: 360},
 ];
 
 const IC = {
@@ -563,15 +568,67 @@ function opcoesChina(custos) {
 }
 const nacionais = slot => D.opts[slot].filter(o => !o.china);
 
-// ---- categorias do Pangoly (preço médio da última semana)
+// ---- placa-mãe, fonte, gabinete, cooler, monitor e HD: produto por produto, como as outras.
+// `hist` aponta para a categoria do Pangoly que dá o histórico; sem categoria, a peça fica com o preço de hoje.
+const catPg = (pg, ...ids) => ids.find(id => (D.pg[pg] || []).some(o => o.id === id)) || null;
+const daLoja = (slot, p, o) => ({id: p.id, slot, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo, fabricante: p.fabricante, ...o});
+const nivelPlaca = chip => /^(A|H)/.test(chip) ? 'entrada' : /^(X|Z)/.test(chip) ? 'topo' : 'meio';
+const DESC_PLACA = {entrada: 'simples', meio: 'intermediária', topo: 'completa, para overclock'};
+function opcoesMB(itens) {
+  return itens.filter(p => SOQUETES[p.soquete]).map(p => {
+    const chip = p.grupo.split(' ')[0], soq = p.soquete, unico = SOQUETES[soq].ddr, ddr = p.ddr || (unico.includes('ou') ? null : unico), nivel = nivelPlaca(chip), wifi = /wi-?fi|\bAX\b/i.test(p.titulo);
+    return daLoja('mb', p, {marca: wifi ? 'Com Wi-Fi' : '', nome: nomeCurto(p.titulo, /^Placa[ -]?M[ãa]e\s+(Gamer\s+)?/i), curto: `${chip} (${soq})`, grupo: soq,
+      det: [chip, soq, ddr || unico, p.forma, wifi ? 'Wi-Fi' : 'sem Wi-Fi no anúncio', DESC_PLACA[nivel]].filter(Boolean), p: {soq, ddr: ddr || unico, forma: p.forma || null, nivel, chip, wifi},
+      hist: {pg: 'motherboard', cat: catPg('motherboard', `${soq}-${/^AM/.test(soq) ? 'amd' : 'intel'}-${chip}`.toLowerCase())}});
+  });
+}
+function opcoesPSU(itens) {
+  return itens.filter(p => p.watts).map(p => {
+    const w = p.watts, Selo = p.selo || '';
+    return daLoja('psu', p, {nome: nomeCurto(p.titulo, /^Fonte\s+(Gamer\s+)?/i), curto: `${w} W${Selo ? ' ' + Selo : ''}`, grupo: w < 700 ? 'Até 650 W' : w < 1000 ? '700 a 950 W' : '1000 W ou mais', marca: Selo,
+      det: [`${w} W`, Selo ? (Selo === 'White' ? '80 Plus' : `80 Plus ${Selo}`) : 'sem selo 80 Plus', /full[ -]?modular/i.test(p.titulo) ? 'cabos que saem' : null].filter(Boolean),
+      p: {w, selo: Selo.toLowerCase()}, hist: {pg: 'psu', cat: catPg('psu', `${w}w-80plus-${Selo.toLowerCase()}`)}});
+  });
+}
+const DESC_CASE = {ATX: 'cabe qualquer placa-mãe', 'Micro-ATX': 'placa-mãe micro-ATX ou menor', 'Mini-ITX': 'só placa-mãe mini-ITX'};
+function opcoesCase(itens) {
+  return itens.filter(p => !p.com_fonte && ORDEM_FORMA[p.forma] != null).map(p => {
+    const fans = ventoinhas(p.titulo), grupo = p.forma === 'E-ATX' ? 'ATX' : p.forma;
+    const cat = grupo === 'ATX' ? (/full[ -]?tower/i.test(p.titulo) ? 'atx-full-tower' : 'atx-mid-tower') : grupo === 'Micro-ATX' ? (/mid[ -]?tower/i.test(p.titulo) ? 'microatx-mid-tower' : 'microatx-mini-tower') : 'mini-itx-tower';
+    return daLoja('case', p, {nome: nomeCurto(p.titulo, /^Gabinete\s+(Gamer\s+|Office\s+)?/i), curto: `Gabinete ${grupo}`, grupo, marca: grupo,
+      det: [`${grupo}: ${DESC_CASE[grupo]}`, fans == null ? null : fans ? `${fans} ${fans === 1 ? 'ventoinha' : 'ventoinhas'}` : 'sem ventoinhas', /vidro/i.test(p.titulo) ? 'vidro' : null].filter(Boolean),
+      p: {forma: p.forma, fans}, hist: {pg: 'case', cat: catPg('case', cat)}});
+  });
+}
+function opcoesCooler(itens) {
+  return itens.map(p => {
+    const amd = /\bAMD\b|\bAM[45]\b/i.test(p.titulo), intel = /\bintel\b|\bLGA/i.test(p.titulo), curto = p.ar ? 'Air cooler' : `Water cooler ${p.mm} mm`;
+    return daLoja('cooler', p, {nome: nomeCurto(p.titulo, /^(Air|Water)\s*Cooler\s+(Gamer\s+)?/i), curto, grupo: p.ar ? 'A ar' : curto, marca: p.ar ? 'A ar' : 'Water cooler',
+      det: [curto, p.tdp ? `aguenta ${p.tdp} W` : null, amd && !intel ? 'só para AMD' : intel && !amd ? 'só para Intel' : null].filter(Boolean),
+      p: {ar: !!p.ar, mm: p.mm || 0, tdp: p.tdp || null, so: amd && !intel ? 'AMD' : intel && !amd ? 'Intel' : null}, hist: {pg: 'cpu-cooler', cat: catPg('cpu-cooler', p.ar ? 'air-cooler' : `${p.mm}mm-aio`)}});
+  });
+}
+const DESC_RES = {'1080p': 'Full HD (1080p)', '1440p': '2K (1440p)', '1440p ultrawide': '2K ultrawide', '4K': '4K'};
+function opcoesMonitor(itens) {
+  return itens.map(p => daLoja('monitor', p, {nome: nomeCurto(p.titulo, /^Monitor\s+(Gamer\s+|Profissional\s+)?/i), curto: `${p.pol}" ${DESC_RES[p.res] || p.res}`, grupo: `${p.pol} polegadas · ${DESC_RES[p.res] || p.res}`, marca: p.res.split(' ')[0],
+    det: [`${p.pol}"`, DESC_RES[p.res] || p.res, p.hz ? `${p.hz} Hz` : null, p.painel].filter(Boolean), p: {res: p.res, hz: p.hz},
+    hist: {pg: 'monitor', cat: catPg('monitor', `${p.pol}-${p.res}-${p.painel || ''}`.toLowerCase())}}));
+}
+function opcoesHD(itens) {
+  return itens.map(p => daLoja('hd', p, {nome: nomeCurto(p.titulo, /^HD\s+(Interno\s+)?/i), curto: `HD ${capTexto(p.gb)}`, grupo: capTexto(p.gb),
+    det: [capTexto(p.gb), /surveillance|purple|skyhawk|s300|vigil/i.test(p.titulo) ? 'feito para câmeras, serve em PC' : /nas\b|red|ironwolf|n300/i.test(p.titulo) ? 'feito para servidor, serve em PC' : null].filter(Boolean),
+    p: {gb: p.gb}, hist: {pg: 'hdd', cat: catPg('hdd', p.gb >= 1000 ? `${p.gb / 1000}tb` : `${p.gb}gb`)}}));
+}
+
+// ---- categorias do Pangoly (preço médio da última semana): só entram quando a leitura diária da peça falhou
 function opcaoPangoly(slot, pg, o) {
   const u = o.u, faixa = u.minimo && u.maximo && u.maximo - u.minimo > 1 ? [u.minimo, u.maximo] : null;
   const parado = o.paradoDesde ? `preço igual desde ${nomeMes(o.paradoDesde)}` : null;
   const base = {id: o.id, slot, preco: u.media, fonte: 'pangoly', faixa, unico: !faixa, parado, semana: u.semana, hist: {pg, cat: o.id}};
   if (pg === 'motherboard') {
     const [s, , ch] = o.id.split('-'), soq = s.toUpperCase(), chip = ch.toUpperCase();
-    const nivel = /^(A|H)/.test(chip) ? 'de entrada' : /^(X|Z)/.test(chip) ? 'topo, para overclock' : 'intermediária';
-    return {...base, nome: `Placa-mãe ${chip}`, curto: `${chip} (${soq})`, grupo: soq, det: [soq, SOQUETES[soq]?.ddr, nivel], p: {soq, ddr: SOQUETES[soq]?.ddr}, busca: `placa mae ${chip}`};
+    const nivel = nivelPlaca(chip);
+    return {...base, nome: `Placa-mãe ${chip}`, curto: `${chip} (${soq})`, grupo: soq, det: [soq, SOQUETES[soq]?.ddr, DESC_PLACA[nivel]], p: {soq, ddr: SOQUETES[soq]?.ddr, forma: null, nivel, chip}, busca: `placa mae ${chip}`};
   }
   if (pg === 'psu') {
     const w = parseInt(o.id), selo = (/80plus-(\w+)/.exec(o.id) || [])[1] || '';
@@ -580,12 +637,12 @@ function opcaoPangoly(slot, pg, o) {
   }
   if (pg === 'case') {
     const [nome, forma, dica] = NOME_GABINETE[o.id] || [nomeCategoria('case', o.id), 'atx', ''];
-    return {...base, nome: `Gabinete ${nome}`, curto: nome, grupo: forma === 'atx' ? 'ATX' : forma === 'matx' ? 'Micro-ATX' : 'Mini-ITX', det: [dica], p: {forma}, busca: `gabinete ${o.id.replace(/-/g, ' ')}`};
+    return {...base, nome: `Gabinete ${nome}`, curto: nome, grupo: FORMA_PG[forma], marca: FORMA_PG[forma], det: [dica], p: {forma: FORMA_PG[forma], fans: null}, busca: `gabinete ${o.id.replace(/-/g, ' ')}`};
   }
   if (pg === 'cpu-cooler') {
-    const ar = o.id === 'air-cooler', mm = parseInt(o.id);
+    const ar = o.id === 'air-cooler', mm = parseInt(o.id) || 0;
     return {...base, nome: ar ? 'Air cooler (a ar)' : `Water cooler ${mm} mm`, curto: ar ? 'Air cooler' : `Water cooler ${mm} mm`, grupo: ar ? 'A ar' : 'Water cooler',
-      det: [ar ? 'Dissipador com ventoinha, segura bem quase todo processador' : mm >= 360 ? 'Para os processadores mais quentes' : 'Mais silêncio e folga para processador forte'], p: {ar, mm}, busca: ar ? 'air cooler' : `water cooler ${mm}mm`};
+      det: [ar ? 'Dissipador com ventoinha, segura bem quase todo processador' : mm >= 360 ? 'Para os processadores mais quentes' : 'Mais silêncio e folga para processador forte'], p: {ar, mm, tdp: null, so: null}, busca: ar ? 'air cooler' : `water cooler ${mm}mm`};
   }
   if (pg === 'monitor') {
     const pol = parseInt(o.id);
@@ -599,9 +656,10 @@ function opcaoPangoly(slot, pg, o) {
 
 async function carregar() {
   const info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
-  const [regras, cambio, custos, eua, cpu, gpu, ssd, ram, ...pgs] = await Promise.all([
+  const [regras, cambio, custos, eua, cpu, gpu, ssd, ram, mb, psu, cs, cooler, monitor, hd, ...pgs] = await Promise.all([
     pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv'), pegar('dados/internacional/custos.csv'), pegar('dados/eua/produtos.csv'),
     kabum('dados/componentes/cpu/'), kabum('dados/componentes/gpu/'), kabum('dados/componentes/ssd/'), kabum('dados/'),
+    ...['placa-mae', 'fonte', 'gabinete', 'cooler', 'monitor', 'hd'].map(t => kabum(`dados/componentes/${t}/`)),
     ...['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].map(pg => info ? pangolyTipo(pg, info.ate) : [])]);
   $('#carregando').hidden = true;
   if (!info || !cpu.itens.length) { $('#sem-dados').hidden = false; return; }
@@ -610,11 +668,12 @@ async function carregar() {
   D.info = info; D.diaLoja = [cpu.data, gpu.data, ssd.data, ram.data].filter(Boolean).sort().at(-1);
   const existeSSD = new Set(D.pg.ssd.map(o => o.id));
   const pangoly = (slot, pg) => D.pg[pg].filter(o => o.atual).map(o => opcaoPangoly(slot, pg, o));
+  const ou = (daKabum, slot, pg) => daKabum.length ? daKabum : pangoly(slot, pg);   // sem leitura diária, vale a média
   D.opts = {
     cpu: opcoesCPU(cpu.itens), gpu: opcoesGPU(gpu.itens), ssd: opcoesSSD(ssd.itens, existeSSD), ram: opcoesRAM(ram.itens),
-    mb: pangoly('mb', 'motherboard').filter(o => SOQUETES[o.p.soq]), psu: pangoly('psu', 'psu'), case: pangoly('case', 'case'),
-    cooler: [{id: 'box', slot: 'cooler', nome: 'O que vem com o processador', curto: 'cooler da caixa', preco: 0, fonte: null, grupo: 'Sem gastar', det: ['Só para processadores que trazem um na caixa'], p: {caixa: true}}, ...pangoly('cooler', 'cpu-cooler')],
-    monitor: pangoly('monitor', 'monitor'), hd: pangoly('hd', 'hdd'),
+    mb: ou(opcoesMB(mb.itens), 'mb', 'motherboard').filter(o => SOQUETES[o.p.soq]), psu: ou(opcoesPSU(psu.itens), 'psu', 'psu'), case: ou(opcoesCase(cs.itens), 'case', 'case'),
+    cooler: [{id: 'box', slot: 'cooler', nome: 'O que vem com o processador', curto: 'cooler da caixa', preco: 0, fonte: null, grupo: 'Sem gastar', det: ['Só para processadores que trazem um na caixa'], p: {caixa: true}}, ...ou(opcoesCooler(cooler.itens), 'cooler', 'cpu-cooler')],
+    monitor: ou(opcoesMonitor(monitor.itens), 'monitor', 'monitor'), hd: ou(opcoesHD(hd.itens), 'hd', 'hdd'),
   };
   // Importação: regra de imposto em vigor, dólar (PTAX) do último dia e memória da China já com imposto.
   const ptax = (cambio || []).filter(l => +l.ptax_venda > 0).at(-1);
@@ -627,8 +686,7 @@ async function carregar() {
     for (const o of D.opts[s.id]) o.texto = sem([o.nome, o.curto, ...(o.det || []), o.grupo, o.titulo || ''].join(' '));
     D.por[s.id] = new Map(D.opts[s.id].map(o => [o.id, o]));
   }
-  const ultPg = D.pg.motherboard.map(o => o.u.semana).sort().at(-1);
-  $('#estado').innerHTML = `Escolha cada peça e veja quanto o computador sai hoje, se tudo encaixa e quanto ele custava antes da alta. Preços da KaBuM de <b>${dataBR(parseData(D.diaLoja))}</b> e médias do Pangoly da semana de <b>${dataBR(parseData(ultPg))}</b>.`;
+  $('#estado').innerHTML = `Diga quanto quer gastar ou escolha peça por peça. A página confere se tudo encaixa e soma os preços de <b>${dataBR(parseData(D.diaLoja))}</b> na KaBuM.`;
   ligar();
   // Começa pelo PC do link, depois pelo último montado neste navegador e, sem nenhum, pelo de jogos em Full HD.
   const doLink = lerLink(location.hash.slice(1));
@@ -661,7 +719,9 @@ function lerLink(s) {
   for (const t of TODOS) {
     const v = q.get(t.id);
     if (!v) continue;
-    if (D.por[t.id].has(v)) esc[t.id] = v; else faltou++;
+    // Links de antes de 23/12/2026 guardavam a categoria do Pangoly (am5-amd-b650): vale o produto mais barato dela.
+    const o = D.por[t.id].get(v) || maisBarato(D.opts[t.id].filter(o => o.hist?.cat === v && (t.id !== 'psu' || o.p.selo) && !coolerFraquinho(o)));
+    if (o) esc[t.id] = o.id; else faltou++;
   }
   const fora = {};
   for (const f of (q.get('fora') || '').split('_').filter(Boolean)) {
@@ -690,8 +750,7 @@ const maisBarato = v => v.reduce((a, b) => (!a || b.preco < a.preco ? b : a), nu
 
 function ddrDe(esc) {
   const mb = opcDe(esc, 'mb'), cpu = opcDe(esc, 'cpu');
-  const soq = mb ? mb.p.soq : cpu ? cpu.p.soq : null;
-  return soq ? SOQUETES[soq].ddr : null;
+  return mb ? mb.p.ddr : cpu ? SOQUETES[cpu.p.soq].ddr : null;
 }
 function consumo(esc) {
   const cpu = opcDe(esc, 'cpu'), gpu = opcDe(esc, 'gpu');
@@ -699,11 +758,66 @@ function consumo(esc) {
   const pico = (cpu ? cpu.p.watts : 100) + (gpu ? gpu.p.watts : 0) + 60;
   return {pico, rec: Math.max(400, Math.ceil(pico * 1.4 / 50) * 50)};
 }
-// Fonte: a menor potência que atende a recomendação, de preferência com o selo pedido e com preço vivo (não parado há meses).
-function escolherFonte(esc, selos) {
-  const c = consumo(esc), cands = D.opts.psu.filter(o => !c || o.p.w >= c.rec).sort((a, b) => a.p.w - b.p.w || a.preco - b.preco);
-  const doSelo = o => !selos || selos.includes(o.p.selo);
-  return cands.find(o => doSelo(o) && !o.parado) || cands.find(o => !o.parado) || cands.find(doSelo) || cands[0] || maisBarato(D.opts.psu);
+// ------------------------------------------------------------------ o mais barato que funciona, peça por peça
+const vivo = v => v.some(o => !o.parado) ? v.filter(o => !o.parado) : v;
+const memo = new Map();   // as opções não mudam depois de carregadas: cada pergunta é respondida uma vez só
+const lembrar = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); };
+// Placa de entrada não é boa companhia para processador que puxa muita energia.
+const placaFraca = (mb, cpu) => mb.p.nivel === 'entrada' && (cpu.p.watts >= 160 || /^Ryzen 9/.test(cpu.curto));
+// Ryzen 2000 e Ryzen 3000 com G (3200G, 3400G) são de uma geração que as placas B550 e A520 não aceitam.
+const semSuporte = (mb, cpu) => /^Ryzen \d [23]\d{3}G/.test(cpu.curto) && /^(B550|A520)/.test(mb.p.chip);
+// Placa lançada antes do processador: pode precisar de atualização de BIOS. O anúncio que já cita a geração resolve a dúvida.
+function pedeBios(mb, cpu) {
+  const g = +(/^Ryzen \d (\d)/.exec(cpu.curto) || /i\d-(\d{2})/.exec(cpu.curto) || [])[1], c = mb.p.chip, t = mb.titulo || '';
+  if (mb.p.soq === 'AM4') return g === 5 && /^(A320|B350|X370|B450|X470)/.test(c) && !/5000/.test(t);
+  if (mb.p.soq === 'AM5') return g === 9 && /^(A620|B650|X670)/.test(c) && !/9000/.test(t);
+  if (mb.p.soq === 'LGA1700') return (g === 14 && !/14/.test(t)) || (g === 13 && /^(H610|B660|H670|Z690)/.test(c) && !/13/.test(t));
+  return false;
+}
+const servePlaca = (o, cpu) => o.p.soq === cpu.p.soq && !placaFraca(o, cpu) && !semSuporte(o, cpu);
+// Placa-mãe: a mais barata que serve, contando também a memória do tipo dela (gb). `so` limita a memória, `nivel` pede o mesmo porte.
+function placaPara(cpu, {gb = 16, so = null, nivel = null, chip = null} = {}) {
+  return lembrar(`mb|${cpu.id}|${gb}|${so}|${nivel}|${chip}`, () => {
+    const v = vivo(D.opts.mb.filter(o => servePlaca(o, cpu) && (!so || o.p.ddr.includes(so)) && (!nivel || o.p.nivel === nivel) && (!chip || o.curto === chip)));
+    const ram = o => Math.min(...['DDR4', 'DDR5'].filter(d => o.p.ddr.includes(d) && (!so || d === so)).map(d => ramBarata(d, gb)?.preco ?? 1e6));
+    const melhor = v.reduce((a, o) => { const t = o.preco + ram(o) + (pedeBios(o, cpu) ? 60 : 0); return !a || t < a.t ? {o, t} : a; }, null);
+    return melhor && melhor.o;
+  });
+}
+const ramBarata = (ddr, gb) => lembrar(`ram|${ddr}|${gb}`, () => maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb === gb)));
+const gpuBarata = min => lembrar(`gpu|${min}`, () => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min)));
+// Fonte: a mais barata com a potência recomendada e selo 80 Plus (sem selo, só se a pessoa escolher).
+function fontePara(w, selos) {
+  return lembrar(`psu|${w}|${selos}`, () => {
+    const v = vivo(D.opts.psu.filter(o => o.p.selo && o.p.w >= w));
+    return maisBarato(v.filter(o => !selos || selos.includes(o.p.selo))) || maisBarato(v) || D.opts.psu.reduce((a, b) => !a || b.p.w > a.p.w ? b : a, null);
+  });
+}
+// Gabinete: cabe a placa-mãe e, com placa de vídeo, já traz pelo menos `fans` ventoinhas.
+const cabeNoGabinete = (cs, mb) => !mb || !mb.p.forma || ORDEM_FORMA[mb.p.forma] <= ORDEM_FORMA[cs.p.forma];
+function gabinetePara(mb, fans) {
+  return lembrar(`case|${mb?.p.forma}|${fans}`, () => {
+    const v = vivo(D.opts.case.filter(o => cabeNoGabinete(o, mb)));
+    return maisBarato(v.filter(o => (o.p.fans || 0) >= fans)) || maisBarato(v) || maisBarato(D.opts.case);
+  });
+}
+const fansPara = esc => esc.gpu && esc.gpu !== 'nenhuma' ? 2 : 0;
+// O cooler dá conta deste processador? O da caixa e os a ar servem até perto de 180 W; acima disso, água ou um a ar que declare aguentar.
+// Air cooler que não diz quantos watts aguenta só entra na escolha automática a partir de R$ 60 (abaixo disso são os mais simples).
+const coolerFraquinho = o => o.slot === 'cooler' && !!o.p.ar && !o.p.tdp && o.preco < 60;
+function coolerAguenta(o, cpu) {
+  const w = cpu.p.watts;
+  if (o.id === 'box') return cpu.p.caixa && w < 180;
+  if (o.p.so && o.p.so !== cpu.marca) return false;
+  if (o.p.ar) return o.p.tdp ? o.p.tdp >= (w < 180 ? w * 0.65 : w) : w < 180;
+  return w < 180 ? o.p.mm >= 120 : o.p.mm >= 240;
+}
+function coolerPara(cpu, mm = 0) {
+  if (!mm && cpu.p.caixa && cpu.p.watts < 180) return D.por.cooler.get('box');
+  return lembrar(`cooler|${cpu.id}|${mm}`, () => {
+    const v = vivo(D.opts.cooler.filter(o => o.id !== 'box' && coolerAguenta(o, cpu) && !coolerFraquinho(o)));
+    return (mm && maisBarato(v.filter(o => o.p.mm >= mm))) || maisBarato(v) || maisBarato(D.opts.cooler.filter(o => o.id !== 'box'));
+  });
 }
 function resolverPronto(P) {
   const esc = {}, porGrupo = (slot, grupos) => {
@@ -712,8 +826,8 @@ function resolverPronto(P) {
   };
   const cpu = porGrupo('cpu', P.cpu) || maisBarato(D.opts.cpu);
   esc.cpu = cpu.id;
-  const mbs = D.opts.mb.filter(o => o.p.soq === cpu.p.soq);
-  esc.mb = (P.mb.map(id => mbs.find(o => o.id === id)).find(Boolean) || maisBarato(mbs.filter(o => /intermediária/.test(o.det[2]))) || maisBarato(mbs))?.id;
+  const pedir = {gb: P.ram, so: P.ddr && SOQUETES[cpu.p.soq].ddr.includes(P.ddr) ? P.ddr : null};
+  esc.mb = (P.mb.map(chip => placaPara(cpu, {...pedir, chip})).find(Boolean) || placaPara(cpu, pedir) || placaPara(cpu) || maisBarato(D.opts.mb.filter(o => o.p.soq === cpu.p.soq)))?.id;
   const tipo = (ddrDe(esc) || 'DDR5').includes('ou') ? (P.ddr || 'DDR5') : ddrDe(esc);
   const rams = nacionais('ram').filter(o => o.p.ddr === tipo);
   esc.ram = (maisBarato(rams.filter(o => o.p.gb === P.ram)) || maisBarato(rams.filter(o => o.p.gb >= P.ram)) || maisBarato(rams))?.id;
@@ -721,9 +835,9 @@ function resolverPronto(P) {
   if (!P.gpu && !cpu.p.video) esc.gpu = maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma'))?.id;
   const rapidos = P.ssdGen ? D.opts.ssd.filter(o => o.p.gen >= P.ssdGen) : [];
   esc.ssd = (P.ssd.map(g => maisBarato(rapidos.filter(o => o.grupo === g))).find(Boolean) || porGrupo('ssd', P.ssd) || maisBarato(D.opts.ssd))?.id;
-  esc.psu = escolherFonte(esc, P.selo)?.id;
-  esc.case = (P.case.map(id => D.por.case.get(id)).find(Boolean) || maisBarato(D.opts.case))?.id;
-  esc.cooler = P.cooler.map(id => D.por.cooler.get(id)).find(o => o && (o.id !== 'box' || cpu.p.caixa))?.id || 'air-cooler';
+  esc.psu = fontePara(consumo(esc).rec, P.selo)?.id;
+  esc.case = gabinetePara(opcDe(esc, 'mb'), P.fans || fansPara(esc))?.id;
+  esc.cooler = coolerPara(cpu, P.agua)?.id;
   for (const k of Object.keys(esc)) if (!esc[k]) delete esc[k];
   return esc;
 }
@@ -811,9 +925,9 @@ function desempCPU(g) {
 }
 const USOS = {
   escritorio: {nome: 'Estudo e escritório', curto: 'estudo e escritório', ramMin: 8, ssdMin: 240, gpuMin: 0, semGpu: true, rende: 0.02},
-  jogos1080: {nome: 'Jogos em 1080p', curto: 'jogos em Full HD (1080p)', ramMin: 16, ssdMin: 480, gpuMin: 40},
-  jogos1440: {nome: 'Jogos em 1440p', curto: 'jogos em 2K (1440p)', ramMin: 16, ssdMin: 1000, gpuMin: 95},
-  edicao: {nome: 'Edição e IA', curto: 'edição de vídeo e IA', ramMin: 32, ssdMin: 1000, gpuMin: 80},
+  jogos1080: {nome: 'Jogos em Full HD', curto: 'jogos em Full HD (1080p)', ramMin: 16, ssdMin: 480, gpuMin: 40},
+  jogos1440: {nome: 'Jogos em 2K', curto: 'jogos em 2K (1440p)', ramMin: 16, ssdMin: 1000, gpuMin: 95},
+  edicao: {nome: 'Edição de vídeo e IA', curto: 'edição de vídeo e IA', ramMin: 32, ssdMin: 1000, gpuMin: 80},
 };
 // SSD de 960 GB conta como 1 TB, de 480 GB como 512 GB e assim por diante (por isso os limites com 10% de folga).
 // Teto macio: passou do ponto em que o uso aproveita, cada unidade a mais vale só uma fração.
@@ -847,17 +961,6 @@ function usoDe(esc) {
   return 'jogos1080';
 }
 const custoPC = esc => SLOTS.reduce((t, s) => t + (opcDe(esc, s.id)?.preco || 0), 0);
-const vivo = v => v.filter(o => !o.parado).length ? v.filter(o => !o.parado) : v;
-const mbBarata = soq => maisBarato(vivo(D.opts.mb.filter(o => o.p.soq === soq)));
-const ramBarata = (ddr, gb) => maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb === gb));
-const gpuBarata = min => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min));
-const fonteBarata = w => maisBarato(vivo(D.opts.psu.filter(o => o.p.w >= w)));
-// Cooler que deixa a conferência sem aviso: o da caixa se vier um e o processador não esquentar demais.
-function coolerPara(cpu) {
-  if (cpu.p.caixa && cpu.p.watts < 180) return D.por.cooler.get('box');
-  if (cpu.p.watts < 180) return D.por.cooler.get('air-cooler') || maisBarato(D.opts.cooler.filter(o => o.preco > 0));
-  return maisBarato(vivo(D.opts.cooler.filter(o => o.p.mm >= 240))) || D.por.cooler.get('air-cooler');
-}
 // Troca uma peça numa cópia do PC e ajusta o que deixou de encaixar. enxuto: placa-mãe, fonte, cooler e gabinete
 // voltam para o mais barato que funciona (é o que o montador por orçamento usa). Devolve null se não tiver jeito.
 function mover(esc0, slot, id, enxuto) {
@@ -865,15 +968,20 @@ function mover(esc0, slot, id, enxuto) {
   const cpu = opcDe(esc, 'cpu');
   if (!cpu) return null;
   const mb = opcDe(esc, 'mb');
-  if (enxuto || !mb || mb.p.soq !== cpu.p.soq) { if (slot === 'mb') return null; esc.mb = mbBarata(cpu.p.soq)?.id; }
+  if (enxuto || !mb || !servePlaca(mb, cpu)) {
+    if (slot === 'mb') return null;
+    const r = opcDe(esc, 'ram'), pedir = {gb: r?.p.gb, so: slot === 'ram' || !enxuto ? r?.p.ddr : null};
+    esc.mb = ((!enxuto && mb && placaPara(cpu, {...pedir, nivel: mb.p.nivel})) || placaPara(cpu, pedir) || (slot === 'ram' ? null : placaPara(cpu, {gb: r?.p.gb})))?.id;
+  }
   const ram = opcDe(esc, 'ram'), ddr = ddrDe(esc);
   if (ram && ddr && !ddr.includes(ram.p.ddr)) { if (slot === 'ram') return null; esc.ram = ramBarata(ddr.includes('ou') ? ram.p.ddr : ddr, ram.p.gb)?.id; }
   if (esc.gpu === 'nenhuma' && !cpu.p.video) { if (slot === 'gpu') return null; esc.gpu = gpuBarata(0)?.id; }
   const co = opcDe(esc, 'cooler');
-  if (enxuto || !co || (co.id === 'box' && !cpu.p.caixa) || (cpu.p.watts >= 180 && (co.id === 'box' || co.p.ar))) esc.cooler = coolerPara(cpu)?.id;
+  if (enxuto || !co || !coolerAguenta(co, cpu)) esc.cooler = coolerPara(cpu)?.id;
   const c = consumo(esc), psu = opcDe(esc, 'psu');
-  if (enxuto || !psu || psu.p.w < c.rec) esc.psu = fonteBarata(c.rec)?.id;
-  if (enxuto || !esc.case) esc.case = maisBarato(vivo(D.opts.case))?.id;
+  if (enxuto || !psu || psu.p.w < c.rec) esc.psu = fontePara(c.rec, enxuto ? null : psu?.p.selo && [psu.p.selo])?.id;
+  const cs = opcDe(esc, 'case');
+  if (enxuto || !cs || !cabeNoGabinete(cs, opcDe(esc, 'mb'))) esc.case = gabinetePara(opcDe(esc, 'mb'), fansPara(esc))?.id;
   return SLOTS.every(s => esc[s.id]) ? esc : null;
 }
 // PC que serve para o uso: mínimos de memória, SSD e placa de vídeo, e nenhuma conferência vermelha ou amarela.
@@ -908,9 +1016,7 @@ function montarPorOrcamento(valor, uso) {
   let melhor = null;
   for (const cpu of D.opts.cpu) {
     const U = USOS[uso], esc = {cpu: cpu.id};
-    esc.mb = mbBarata(cpu.p.soq)?.id;
-    const ddr = ddrDe(esc);
-    if (!ddr) continue;
+    const ddr = SOQUETES[cpu.p.soq].ddr;
     esc.ram = maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb >= U.ramMin))?.id;
     esc.gpu = U.semGpu && cpu.p.video ? 'nenhuma' : gpuBarata(U.gpuMin)?.id;
     esc.ssd = maisBarato(D.opts.ssd.filter(o => o.p.gb >= U.ssdMin * 0.9))?.id;
@@ -1130,12 +1236,9 @@ function textoConta(slot) {
 function sugestaoEUA(slot) {
   const o = opc(slot);
   if (!o || o.fonte !== 'kabum') return null;
-  const igual = D.eua.find(p => p.br_tipo === 'igual' && p.br_link === o.link);
-  if (igual) return {p: igual, texto: 'mesmo produto'};
-  const grupo = {cpu: o.curto, gpu: o.curto, ssd: o.grupo, ram: `${o.p.ddr} ${o.p.gb} GB`}[slot];
-  const vram = slot === 'gpu' && (o.det || []).find(d => /^\d+ GB$/.test(d))?.replace(' ', '');
-  const p = D.eua.filter(p => p.peca === slot && p.grupo === grupo && (!vram || p.nome.includes(' ' + vram))).reduce((a, b) => !a || +b.usd < +a.usd ? b : a, null);
-  return p && {p, texto: 'parecido mais barato'};
+  const grupo = {cpu: o.curto, gpu: o.curto, ssd: o.grupo, ram: `${o.p.ddr} ${o.p.gb} GB`, mb: o.curto, psu: o.curto, hd: o.grupo}[slot];
+  const r = acharNosEUA(D.eua, {peca: TIPO_DO_SLOT[slot], link: o.link, grupo, vram: slot === 'gpu' ? o.p.vram : null, ddr: slot === 'mb' ? o.p.ddr : null, formaMax: slot === 'mb' && opc('case') ? ORDEM_FORMA[opc('case').p.forma] : null});
+  return r && {p: r.e, texto: r.igual ? 'mesmo produto' : 'parecido mais barato'};
 }
 function botaoEUA(slot, f) {
   const s = f.modo === 'china' ? null : sugestaoEUA(slot);
@@ -1203,6 +1306,14 @@ function atualizarPrecos() {
 function problema(o, esc) {
   const cpu = opcDe(esc, 'cpu'), mb = opcDe(esc, 'mb');
   if (o.slot === 'cpu' && mb && o.p.soq !== mb.p.soq) return {nivel: 'info', texto: `Encaixe ${o.p.soq}: troco a placa-mãe junto`};
+  if (o.slot === 'mb' && cpu && o.p.soq === cpu.p.soq) {
+    const cs = opcDe(esc, 'case'), ram = opcDe(esc, 'ram');
+    if (semSuporte(o, cpu)) return {nivel: 'erro', texto: `Não aceita o ${cpu.curto}`};
+    if (placaFraca(o, cpu)) return {nivel: 'aviso', texto: `Simples demais para o ${cpu.curto}, que puxa muita energia`};
+    if (ram && !o.p.ddr.includes(ram.p.ddr)) return {nivel: 'info', texto: `Usa ${o.p.ddr}: troco a memória junto`};
+    if (cs && !cabeNoGabinete(cs, o)) return {nivel: 'info', texto: 'Não cabe no gabinete escolhido: troco o gabinete junto'};
+    if (pedeBios(o, cpu)) return {nivel: 'info', texto: `Mais antiga que o ${cpu.curto}: confira na loja se a BIOS já vem atualizada`};
+  }
   if (o.slot === 'mb' && cpu && o.p.soq !== cpu.p.soq) return {nivel: 'info', texto: `Não encaixa no ${cpu.curto} (${cpu.p.soq}): troco o processador junto`};
   if (o.slot === 'ram') {
     const ddr = ddrDe(esc);
@@ -1213,11 +1324,14 @@ function problema(o, esc) {
     const c = consumo(esc);
     if (c && o.p.w < c.pico * 1.1) return {nivel: 'erro', texto: `Fraca demais: as peças chegam a ~${c.pico} W`};
     if (c && o.p.w < c.rec) return {nivel: 'aviso', texto: `Abaixo dos ${c.rec} W recomendados`};
+    if (!o.p.selo) return {nivel: 'aviso', texto: 'Sem o selo 80 Plus: não dá para saber se entrega o que promete'};
   }
   if (o.slot === 'cooler' && cpu) {
     if (o.id === 'box' && !cpu.p.caixa) return {nivel: 'erro', texto: `O ${cpu.curto} não vem com cooler na caixa`};
-    if (cpu.p.watts >= 180 && (o.id === 'box' || o.p.ar)) return {nivel: 'aviso', texto: `O ${cpu.curto} esquenta muito: water cooler de 240 mm ou mais segura melhor`};
+    if (o.p.so && o.p.so !== cpu.marca) return {nivel: 'erro', texto: `Só encaixa em processador ${o.p.so}`};
+    if (!coolerAguenta(o, cpu)) return {nivel: 'aviso', texto: cpu.p.watts >= 180 ? `O ${cpu.curto} esquenta muito: water cooler de 240 mm ou mais segura melhor` : `Fraco para o ${cpu.curto}`};
   }
+  if (o.slot === 'case' && mb && !cabeNoGabinete(o, mb)) return {nivel: 'erro', texto: `Pequeno demais: a placa-mãe escolhida é ${mb.p.forma}`};
   return null;
 }
 // Depois de uma troca, ajusta as peças que deixaram de encaixar e devolve o que mudou.
@@ -1230,9 +1344,8 @@ function ajustar(mudou) {
       const perto = D.opts.cpu.filter(o => o.p.soq === mb.p.soq).sort((a, b) => Math.abs(a.preco - cpu.preco) - Math.abs(b.preco - cpu.preco))[0];
       trocar('cpu', perto); cpu = opc('cpu');
     } else {
-      const mbs = D.opts.mb.filter(o => o.p.soq === cpu.p.soq);
-      const mesmoNivel = mbs.filter(o => o.det[2] === mb.det[2]);
-      trocar('mb', maisBarato(mesmoNivel.length ? mesmoNivel : mbs)); mb = opc('mb');
+      const r = opc('ram'), pedir = {gb: r?.p.gb, so: r && SOQUETES[cpu.p.soq].ddr.includes(r.p.ddr) ? r.p.ddr : null};
+      trocar('mb', placaPara(cpu, {...pedir, nivel: mb.p.nivel}) || placaPara(cpu, pedir) || placaPara(cpu, {gb: r?.p.gb})); mb = opc('mb');
     }
   }
   const ram = opc('ram'), ddr = ddrDe(D.esc);
@@ -1241,9 +1354,14 @@ function ajustar(mudou) {
     trocar('ram', maisBarato(rams.filter(o => o.p.gb === ram.p.gb)) || maisBarato(rams.filter(o => o.p.gb >= ram.p.gb)) || maisBarato(rams));
   }
   const cooler = opc('cooler');
-  if (cooler && cooler.id === 'box' && cpu && !cpu.p.caixa && mudou !== 'cooler') trocar('cooler', D.por.cooler.get(cpu.p.watts >= 180 ? '240mm-aio' : 'air-cooler') || D.por.cooler.get('air-cooler'));
+  if (cooler && cooler.id === 'box' && cpu && !cpu.p.caixa && mudou !== 'cooler') trocar('cooler', coolerPara(cpu));
+  if (cooler && cooler.p.so && cpu && cooler.p.so !== cpu.marca && mudou !== 'cooler') trocar('cooler', coolerPara(cpu));
+  const cs = opc('case');
+  if (cs && mb && !cabeNoGabinete(cs, mb)) {
+    if (mudou !== 'case') trocar('case', gabinetePara(mb, fansPara(D.esc)));
+  }
   const psu = opc('psu'), c = consumo(D.esc);
-  if (psu && c && psu.p.w < c.rec && mudou !== 'psu') trocar('psu', escolherFonte(D.esc, [psu.p.selo]), `(as peças pedem ${c.rec} W)`);
+  if (psu && c && psu.p.w < c.rec && mudou !== 'psu') trocar('psu', fontePara(c.rec, psu.p.selo ? [psu.p.selo] : null), `(as peças pedem ${c.rec} W)`);
   return ditos;
 }
 // Lista de conferências do resumo.
@@ -1254,12 +1372,14 @@ function conferir(esc) {
   if (falta.length) out.push({nivel: 'erro', slot: null, texto: `Falta escolher ${lista(falta)}.`});
   if (cpu && mb) out.push(cpu.p.soq === mb.p.soq ? {nivel: 'ok', texto: `Processador e placa-mãe usam o mesmo encaixe (${cpu.p.soq}).`}
     : {nivel: 'erro', slot: 'mb', texto: `O processador é ${cpu.p.soq} e a placa-mãe é ${mb.p.soq}: não encaixam.`});
-  // Ryzen 2000 e Ryzen 3000 com G (3200G, 3400G) são de uma geração mais antiga que as placas B550 e A520 não aceitam.
-  if (cpu && mb && /^Ryzen \d [23]\d{3}G/.test(cpu.curto) && /^(B550|A520)/.test(mb.curto)) out.push({nivel: 'aviso', slot: 'mb', texto: `Placas ${mb.curto.split(' ')[0]} não aceitam o ${cpu.curto}: procure uma B450 ou X570 com suporte a ele, ou troque o processador.`});
+  if (cpu && mb && cpu.p.soq === mb.p.soq && placaFraca(mb, cpu)) out.push({nivel: 'aviso', slot: 'mb', texto: `A placa-mãe ${mb.p.chip} é simples para o ${cpu.curto}, que puxa muita energia: uma intermediária (${cpu.marca === 'AMD' ? 'B650, B850' : 'B760, B860'}) segura melhor.`});
+  if (cpu && mb && cpu.p.soq === mb.p.soq && pedeBios(mb, cpu)) out.push({nivel: 'info', slot: 'mb', texto: `A placa-mãe ${mb.p.chip} é mais antiga que o ${cpu.curto}: pergunte à loja se a BIOS já vem atualizada para ele.`});
+  if (mb && mb.p.wifi === false) out.push({nivel: 'info', slot: 'mb', texto: 'A placa-mãe não traz Wi-Fi: use cabo de rede, um adaptador USB ou escolha uma "Com Wi-Fi".'});
+  if (cpu && mb && semSuporte(mb, cpu)) out.push({nivel: 'aviso', slot: 'mb', texto: `Placas ${mb.curto.split(' ')[0]} não aceitam o ${cpu.curto}: procure uma B450 ou X570 com suporte a ele, ou troque o processador.`});
   if (ram && (mb || cpu)) {
     const ddr = ddrDe(esc);
     if (!ddr.includes(ram.p.ddr)) out.push({nivel: 'erro', slot: 'ram', texto: `A memória é ${ram.p.ddr}, mas a placa-mãe ${mb ? mb.curto : ''} só aceita ${ddr}.`});
-    else if (ddr.includes('ou')) out.push({nivel: 'info', slot: 'mb', texto: `Placas LGA1700 existem com DDR4 e com DDR5: na loja, escolha a versão ${ram.p.ddr}.`});
+    else if (ddr.includes('ou')) out.push({nivel: 'info', slot: 'mb', texto: `O anúncio desta placa-mãe não diz o tipo de memória. Existem versões com DDR4 e com DDR5: escolha a ${ram.p.ddr}.`});
     else out.push({nivel: 'ok', texto: `Memória ${ram.p.ddr}, como a placa-mãe pede.`});
   }
   if (cpu && gpu && gpu.id === 'nenhuma') out.push(cpu.p.video ? {nivel: 'info', texto: `Sem placa de vídeo: a imagem sai pelo vídeo do ${cpu.curto}, bom para estudo e trabalho, fraco para jogos.`}
@@ -1269,16 +1389,22 @@ function conferir(esc) {
     const t = `O PC chega a ~${c.pico} W; recomendo fonte de ${c.rec} W ou mais.`;
     out.push(psu.p.w < c.pico * 1.1 ? {nivel: 'erro', slot: 'psu', texto: `Fonte fraca demais. ${t}`} : psu.p.w < c.rec ? {nivel: 'aviso', slot: 'psu', texto: `Fonte no limite. ${t}`}
       : {nivel: 'ok', texto: `Fonte de ${psu.p.w} W dá conta: o PC chega a ~${c.pico} W.`});
+    if (!psu.p.selo) out.push({nivel: 'aviso', slot: 'psu', texto: 'Esta fonte não mostra o selo 80 Plus. Fonte ruim pode queimar as outras peças: prefira uma com o selo.'});
   }
   if (cooler && cpu) {
     if (cooler.id === 'box' && !cpu.p.caixa) out.push({nivel: 'erro', slot: 'cooler', texto: `O ${cpu.curto} não traz cooler na caixa: escolha um.`});
-    else if (cpu.p.watts >= 180 && (cooler.id === 'box' || cooler.p.ar)) out.push({nivel: 'aviso', slot: 'cooler', texto: `O ${cpu.curto} esquenta bastante: um water cooler de 240 mm ou mais segura melhor.`});
+    else if (cooler.p.so && cooler.p.so !== cpu.marca) out.push({nivel: 'erro', slot: 'cooler', texto: `Este cooler só encaixa em processador ${cooler.p.so}, e o seu é ${cpu.marca}.`});
+    else if (!coolerAguenta(cooler, cpu)) out.push({nivel: 'aviso', slot: 'cooler', texto: cpu.p.watts >= 180 ? `O ${cpu.curto} esquenta bastante: um water cooler de 240 mm ou mais segura melhor.` : `Este cooler é fraco para o ${cpu.curto}: procure um que aguente ${Math.ceil(cpu.p.watts * 0.65 / 5) * 5} W ou mais.`});
     else if (cooler.id === 'box') out.push({nivel: 'info', texto: `O ${cpu.curto} costuma vir com cooler na caixa; confira no anúncio.`});
+    else out.push({nivel: 'ok', texto: `O cooler dá conta do ${cpu.curto}.`});
   }
   const m = esc === D.esc ? mala() : null;
   if (m) out.push(m.excesso ? {nivel: 'aviso', texto: `As peças na mala somam ${emDolar(m.usd)}: ${emDolar(m.excesso)} acima da cota de ${emDolar(D.imp.cota)}. São ${reais0(m.imposto)} de imposto (50% do que passa), já no total. Dividindo com outro viajante, cada um tem a própria cota.`}
     : {nivel: 'ok', texto: `As peças na mala somam ${emDolar(m.usd)}, dentro da cota de ${emDolar(D.imp.cota)} por viajante: sem imposto na volta.`});
-  if (cs && cs.p.forma !== 'atx') out.push({nivel: 'info', slot: 'case', texto: `Gabinete ${cs.p.forma === 'itx' ? 'mini-ITX: a placa-mãe precisa ser mini-ITX' : 'micro-ATX: a placa-mãe precisa ser micro-ATX ou mini-ITX'}.`});
+  if (cs && mb && !cabeNoGabinete(cs, mb)) out.push({nivel: 'erro', slot: 'case', texto: `A placa-mãe é ${mb.p.forma} e não cabe num gabinete ${cs.p.forma}.`});
+  else if (cs && mb && mb.p.forma) out.push({nivel: 'ok', texto: `A placa-mãe (${mb.p.forma}) cabe no gabinete.`});
+  else if (cs && cs.p.forma !== 'ATX' && cs.p.forma !== 'E-ATX') out.push({nivel: 'info', slot: 'case', texto: `Gabinete ${cs.p.forma}: a placa-mãe precisa ser ${cs.p.forma === 'Mini-ITX' ? 'mini-ITX' : 'micro-ATX ou mini-ITX'}.`});
+  if (cs && gpu && gpu.id !== 'nenhuma' && cs.p.fans === 0) out.push({nivel: 'info', slot: 'case', texto: 'O gabinete vem sem ventoinhas. Com placa de vídeo, conte com mais duas ou três (R$ 20 a R$ 40 cada).'});
   return out;
 }
 
@@ -1461,25 +1587,28 @@ function desenharTempo() {
 }
 
 // ------------------------------------------------------------------ janela de escolha
-const FILTROS = {cpu: ['AMD', 'Intel'], gpu: ['NVIDIA', 'AMD'], ram: ['DDR4', 'DDR5'], ssd: ['NVMe', 'SATA']};
+const FILTROS = {cpu: ['AMD', 'Intel'], gpu: ['NVIDIA', 'AMD'], ram: ['DDR4', 'DDR5'], ssd: ['NVMe', 'SATA'], mb: ['DDR4', 'DDR5', 'Com Wi-Fi'], psu: ['Bronze', 'Gold', 'Platinum'], case: ['ATX', 'Micro-ATX', 'Mini-ITX'], cooler: ['A ar', 'Water cooler'], monitor: ['1080p', '1440p', '4K']};
+// Uma linha em palavras simples (EXPLICA, em painel.js) e o detalhe técnico que ajuda a escolher.
+const naLoja = slot => D.opts[slot].some(o => o.fonte === 'kabum') ? `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}` : 'Preço médio no Brasil na última semana (Pangoly)';
 const SUB = {
-  cpu: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}. Separados pelo encaixe (soquete): a placa-mãe precisa ser do mesmo.`,
-  mb: () => 'Preço médio de cada chipset no Brasil (Pangoly, última semana). Cada chipset tem dezenas de modelos; na loja, o preço vai do menor ao maior mostrado.',
-  ram: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}${D.opts.ram.some(o => o.china) ? ' e, nos grupos "da China", anúncios do AliExpress já com imposto de importação e ICMS' : ''}. DDR4 e DDR5 não se misturam: quem decide é a placa-mãe. Dois pentes (kit) rendem mais que um.`,
-  gpu: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}, agrupado pelo chip. Placas com o mesmo chip rendem quase igual; muda o tamanho, o barulho e o visual.`,
-  ssd: () => `Preço à vista na KaBuM em ${dataBR(parseData(D.diaLoja))}. NVMe encaixa direto na placa-mãe e é bem mais rápido que SATA.`,
-  psu: () => { const c = consumo(D.esc); return `Preço médio no Brasil (Pangoly).${c ? ` Para as peças escolhidas, recomendo <b>${c.rec} W ou mais</b>.` : ''} O selo (Bronze, Gold, Platinum) diz o quanto ela desperdiça em calor.`; },
-  case: () => 'Preço médio no Brasil (Pangoly). Gabinete ATX aceita qualquer placa-mãe; os menores pedem placa micro-ATX ou mini-ITX.',
-  cooler: () => 'Preço médio no Brasil (Pangoly). Processador que esquenta mais pede water cooler.',
-  monitor: () => 'Preço médio no Brasil (Pangoly), por tamanho, resolução e tipo de tela.',
-  hd: () => 'Preço médio no Brasil (Pangoly). HD é lento para o sistema, mas barato para guardar fotos, vídeos e backups.',
+  cpu: () => 'Separados pelo encaixe (soquete): a placa-mãe precisa ser do mesmo.',
+  mb: () => 'Separadas pelo encaixe do processador. A letra diz o porte: A e H são simples, B é intermediária, X e Z são completas.',
+  ram: () => `DDR4 e DDR5 não se misturam: quem decide é a placa-mãe. Dois pentes (kit) rendem mais que um.${D.opts.ram.some(o => o.china) ? ' Os grupos "da China" são anúncios do AliExpress já com imposto de importação e ICMS.' : ''}`,
+  gpu: () => 'Agrupadas pelo chip. Placas com o mesmo chip rendem quase igual; muda o tamanho, o barulho e o visual.',
+  ssd: () => 'NVMe encaixa direto na placa-mãe e é bem mais rápido que SATA.',
+  psu: () => { const c = consumo(D.esc); return `${c ? `Para as peças escolhidas, <b>${c.rec} W ou mais</b>. ` : ''}O selo 80 Plus (Bronze, Gold, Platinum) diz o quanto ela desperdiça em calor.`; },
+  case: () => { const f = opc('mb')?.p.forma; return `${f ? `A sua placa-mãe é ${f}. ` : ''}ATX aceita qualquer placa-mãe; os menores pedem placa micro-ATX ou mini-ITX.`; },
+  cooler: () => { const c = opc('cpu'); return c ? `O ${c.curto} chega a ~${c.p.watts} W. ${c.p.watts >= 180 ? 'Ele pede water cooler de 240 mm ou mais.' : 'Um cooler a ar dá conta.'}` : 'Processador que esquenta mais pede water cooler.'; },
+  monitor: () => 'Hz é quantas imagens por segundo a tela mostra: 60 basta para estudo, 144 ou mais deixa o jogo fluido.',
+  hd: () => 'HD é lento para o sistema, mas guarda fotos, vídeos e backups. Quase todos à venda são feitos para câmeras ou servidores e funcionam num PC comum.',
 };
 const J = {slot: null, filtro: null, foco: null};
 function abrir(slot) {
   J.slot = slot; J.filtro = null; J.foco = document.activeElement;
   const s = SLOT[slot];
   $('#esc-t').innerHTML = `${icone(s.icone)}${esc(s.nome)}`;
-  $('#esc-sub').innerHTML = SUB[slot]();
+  const ex = EXPLICA[TIPO_DO_SLOT[slot]];
+  $('#esc-sub').innerHTML = `<b>${esc(ex.faz)}</b> ${esc(ex.dica)} <span class="esc-det">${SUB[slot]()} ${naLoja(slot)}.</span>`;
   $('#esc-busca').value = '';
   $('#esc-busca').placeholder = s.busca;
   const f = FILTROS[slot];
@@ -1567,6 +1696,13 @@ function ligar() {
     if (!(v >= 100)) { $('#orc-valor').focus(); mostrarToast('Escreva quanto quer gastar, em reais (por exemplo, 5.000).'); return; }
     $('#orc-valor').value = v.toLocaleString('pt-BR');
     aplicarOrcamento(v, D.usoSel || 'jogos1080');
+  };
+  $('#acompanhar').onclick = () => {
+    const itens = TODOS.filter(s => opc(s.id)?.preco > 0 && D.fora[s.id]?.modo !== 'tenho' && !opc(s.id).china).map(s => { const o = opc(s.id); return {slot: s.id, tipo: TIPO_DO_SLOT[s.id], id: o.id, nome: o.nome, preco: o.preco}; });
+    if (!itens.length) { mostrarToast('Escolha pelo menos uma peça para acompanhar.'); return; }
+    salvar();
+    MeuPC.salvar(itens, location.hash.slice(1));
+    location.href = 'meu-pc.html';
   };
   $('#copiar').onclick = async () => {
     salvar();

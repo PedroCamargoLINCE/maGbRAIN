@@ -17,7 +17,40 @@ const PECAS = [
   {id: 'cooler', nome: 'Cooler', curto: 'Cooler', pg: 'cpu-cooler', plural: 'os coolers'},
 ];
 const hrefPeca = p => p.href || 'peca.html?c=' + p.id;
-const MENU = [{id: 'inicio', nome: 'Visão geral', curto: 'Início', href: './'}, {id: 'ofertas', nome: 'Ofertas', href: 'ofertas.html'}, {id: 'montar', nome: 'Monte seu PC', curto: 'Montar', href: 'montar.html'}, {id: 'eua', nome: 'Comprar nos EUA', curto: 'EUA', href: 'comprar-eua.html'}, {id: 'importar', nome: 'Importar', href: 'internacional.html'}, {id: 'fontes', nome: 'Fontes e método', curto: 'Fontes', href: 'fontes.html'}];
+// Menu: o caminho de quem quer montar um PC na frente; gráficos, importação e método dentro de "Mais".
+const MENU = [{id: 'inicio', nome: 'Início', href: './'}, {id: 'montar', nome: 'Monte seu PC', curto: 'Montar', href: 'montar.html'}, {id: 'meupc', nome: 'Meu PC', href: 'meu-pc.html'},
+  {id: 'ofertas', nome: 'Ofertas', href: 'ofertas.html'}, {id: 'eua', nome: 'Comprar nos EUA', curto: 'EUA', href: 'comprar-eua.html'},
+  {id: 'tendencias', nome: 'Gráficos', href: 'tendencias.html', soMesa: true}];   // no celular, vai para dentro de "Mais"
+const MENU_MAIS = [{id: 'tendencias', nome: 'Gráficos', nota: 'O que subiu e o que caiu desde 2022', href: 'tendencias.html', soCelular: true},
+  {id: 'importar', nome: 'Importar memória', nota: 'China e EUA, com os impostos', href: 'internacional.html'},
+  {id: 'fontes', nome: 'De onde vêm os preços', nota: 'Fontes e método', href: 'fontes.html'}];
+// O que cada peça faz, para quem nunca montou um PC. Aparece no início, no montador e na página de cada peça.
+const EXPLICA = {
+  cpu: {faz: 'É o cérebro do PC: faz as contas de tudo o que você abre.', dica: 'Para estudar e jogar, um intermediário recente (Ryzen 5 ou Core i5) sobra.'},
+  'placa-mae': {faz: 'É a base onde todas as outras peças se encaixam.', dica: 'Precisa ter o mesmo encaixe do processador. O montador confere isso por você.'},
+  ram: {faz: 'Guarda o que está aberto agora. Com pouca memória, o PC trava com muitas abas.', dica: '16 GB atendem quase todo mundo; 32 GB para edição e jogos pesados.'},
+  gpu: {faz: 'Desenha a imagem dos jogos e acelera edição de vídeo e IA.', dica: 'É a peça que mais pesa em jogos. Para estudar e trabalhar, dá para ficar sem.'},
+  ssd: {faz: 'Guarda o sistema, os programas e os arquivos. É o que faz o PC ligar rápido.', dica: '1 TB é um bom tamanho para jogos; 500 GB bastam para estudo.'},
+  hd: {faz: 'Guarda muitos arquivos por pouco dinheiro, mas é lento.', dica: 'Só vale para fotos, vídeos e cópias de segurança. O sistema vai no SSD.'},
+  fonte: {faz: 'Leva energia da tomada para as peças.', dica: 'Fonte ruim pode queimar o resto. Procure o selo 80 Plus e uma marca conhecida.'},
+  gabinete: {faz: 'É a caixa que segura tudo e deixa o ar passar.', dica: 'Escolha pelo tamanho e pela ventilação. Não muda o desempenho.'},
+  cooler: {faz: 'Esfria o processador.', dica: 'Alguns processadores já trazem um na caixa.'},
+  monitor: {faz: 'É a tela.', dica: 'Full HD é o básico; 2K (1440p) e 4K são mais nítidos e pedem uma placa de vídeo mais forte.'},
+};
+// É boa hora de comprar esta peça? Resume a variação de 12 e de 3 meses (ver indiceTipo) numa frase sem jargão.
+function momento(idx, peca) {
+  if (!idx || idx.v12 == null) return null;
+  const o = peca.fem ? 'a' : 'o', ano = idx.v12, tri = idx.v3 ?? 0;
+  const p = v => Math.round(Math.abs(v)) + '%';
+  const deAno = ano >= 100 ? `Custa ${VEZES(1 + ano / 100).replace('×', ' vezes')} o que custava há um ano` : Math.abs(ano) < 3 ? 'Custa quase o mesmo que há um ano' : `Está ${p(ano)} mais ${ano > 0 ? 'car' : 'barat'}${o} que há um ano`;
+  if (ano >= 15) {
+    if (tri >= 5) return {nivel: 'alta', selo: `Car${o} e subindo`, frase: `${deAno} e subiu ${p(tri)} nos últimos 3 meses. Se você precisa, esperar tem saído mais caro.`};
+    if (tri <= -3) return {nivel: 'alta', selo: `Car${o}, mas caindo`, frase: `${deAno}, mas caiu ${p(tri)} nos últimos 3 meses. Se der, espere uma oferta.`};
+    return {nivel: 'alta', selo: `Car${o}`, frase: `${deAno} e o preço parou de mexer. Procure uma oferta antes de fechar.`};
+  }
+  if (ano <= -5) return {nivel: 'queda', selo: 'Bom preço', frase: `${deAno}${tri >= 5 ? `, mas já voltou a subir (${p(tri)} em 3 meses)` : tri <= -5 ? ` e continua caindo (${p(tri)} em 3 meses)` : ''}.`};
+  return {nivel: 'meio', selo: 'Preço normal', frase: `${deAno}${tri >= 5 ? `, mas subiu ${p(tri)} nos últimos 3 meses` : ''}.`};
+}
 const ICONES = {
   ram: '<rect x="2" y="7" width="20" height="9" rx="1.5"/><path d="M6 10.5v2M10 10.5v2M14 10.5v2M18 10.5v2M5 16v2.5M9 16v2.5M15 16v2.5M19 16v2.5"/>',
   gpu: '<path d="M2 4v16M2 7h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2"/><circle cx="9" cy="12" r="2.6"/><circle cx="16.5" cy="12" r="2.6"/>',
@@ -88,14 +121,18 @@ async function pegar(caminho, tipo) {
 let aoTrocarTema = () => {};
 function temaAtual() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
 try { const t = localStorage.getItem('monitor-tema'); if (t) document.documentElement.dataset.theme = t; } catch {}
-// Barra em dois andares: o menu do site em cima e, embaixo, a fila de peças (essa fica presa no topo ao rolar).
-// `ativo` é 'inicio', 'importar', 'fontes' ou o id de uma peça.
+// Barra em dois andares: o menu do site em cima e, nas páginas de peça e de gráficos, a fila de peças embaixo.
+// `ativo` é o id de um item de MENU ou MENU_MAIS, ou o id de uma peça.
 function barra(ativo) {
-  const atual = id => id === ativo ? 'aria-current="page"' : '';
-  $('#barra').innerHTML = `<div class="barra-in"><a class="marca" href="./" aria-label="Monitor de preços de peças, visão geral">${icone('marca')}<span>Monitor de preços</span></a>
-    <nav class="menu" aria-label="Seções do site">${MENU.map(m => `<a href="${m.href}" ${atual(m.id)}>${m.curto ? `<span class="longo">${esc(m.nome)}</span><span class="curto">${esc(m.curto)}</span>` : esc(m.nome)}</a>`).join('')}</nav>
+  const atual = id => id === ativo ? 'aria-current="page"' : '', dePeca = PECAS.some(p => p.id === ativo), noMais = MENU_MAIS.some(m => m.id === ativo && !m.soCelular);
+  $('#barra').innerHTML = `<div class="barra-in"><a class="marca" href="./" aria-label="Monitor de preços de peças, início">${icone('marca')}<span>Monitor de preços</span></a>
+    <nav class="menu" aria-label="Seções do site">${MENU.map(m => `<a href="${m.href}" ${atual(m.id)}${m.soMesa ? ` class="so-mesa-m"${dePeca ? ' data-atual' : ''}` : ''}>${m.curto ? `<span class="longo">${esc(m.nome)}</span><span class="curto">${esc(m.curto)}</span>` : esc(m.nome)}</a>`).join('')}
+      <details class="menu-mais"><summary ${noMais ? 'data-atual' : ''}>Mais</summary><div>${MENU_MAIS.map(m => `<a href="${m.href}" ${atual(m.id)}${m.soCelular ? ' class="so-cel-m"' : ''}><b>${esc(m.nome)}</b><span>${esc(m.nota)}</span></a>`).join('')}</div></details></nav>
     <button class="tema" type="button" id="tema" aria-label="Alternar tema claro e escuro">${icone(temaAtual() === 'dark' ? 'sol' : 'lua')}</button></div>`;
-  $('#barra').insertAdjacentHTML('afterend', `<nav class="trilho" aria-label="Peças"><div class="pecas">${PECAS.map(p => `<a class="peca" href="${hrefPeca(p)}" ${atual(p.id)}>${icone(p.id)}${esc(p.nome)}</a>`).join('')}</div></nav>`);
+  if (dePeca || ativo === 'tendencias') $('#barra').insertAdjacentHTML('afterend', `<nav class="trilho" aria-label="Peças"><div class="pecas">${PECAS.map(p => `<a class="peca" href="${hrefPeca(p)}" ${atual(p.id)}>${icone(p.id)}${esc(p.nome)}</a>`).join('')}</div></nav>`);
+  const mais = $('.menu-mais');
+  document.addEventListener('click', e => { if (mais.open && !mais.contains(e.target)) mais.open = false; });
+  mais.addEventListener('keydown', e => { if (e.key === 'Escape' && mais.open) { mais.open = false; mais.querySelector('summary').focus(); } });
   $('#tema').onclick = () => {
     const novo = temaAtual() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = novo;
@@ -104,7 +141,7 @@ function barra(ativo) {
     aoTrocarTema();
   };
   const el = $('.peca[aria-current]'), fila = $('.trilho .pecas');
-  if (el) fila.scrollLeft = el.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2;
+  if (el && fila) fila.scrollLeft = el.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2;
 }
 
 // ------------------------------------------------------------------ gráfico de linha

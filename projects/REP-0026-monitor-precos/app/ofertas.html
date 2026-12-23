@@ -6,7 +6,8 @@
 <title>Monitor de preços de peças · Ofertas e quedas</title>
 <meta name="description" content="Peças de PC que caíram de preço na KaBuM, as que estão no menor preço desde que o monitor lê e as que você segue, com alvo de preço.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
+<link rel="alternate" type="application/atom+xml" title="Quedas de preço do dia" href="ofertas.xml">
 <style>
 .ofertas{list-style:none;margin:0;padding:0}
 .oferta{display:grid;grid-template-columns:minmax(0,1fr) 112px 190px auto;gap:6px 18px;align-items:center;padding:13px 4px;border-top:1px solid var(--grade)}
@@ -40,13 +41,14 @@
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23b"></script>
-<script src="seguir.js?v=2026-12-23b"></script>
+<script src="painel.js?v=2026-12-23c"></script>
+<script src="seguir.js?v=2026-12-23c"></script>
+<script src="meupc.js?v=2026-12-23c"></script>
 <script>barra('ofertas');</script>
 <main>
 <div class="cabeca">
   <div>
-    <h1>Ofertas e quedas</h1>
+    <h1>Ofertas de hoje</h1>
     <p class="quando" id="estado"></p>
   </div>
 </div>
@@ -56,7 +58,7 @@
 <div id="conteudo" hidden>
 <div class="controles" style="margin-bottom:4px">
   <div class="pilulas" role="group" aria-label="Tipo de peça" id="f-tipo"></div>
-  <label title="Vendedores parceiros dentro da KaBuM: o preço mexe muito e o estoque some."><input type="checkbox" id="f-mkt"> marketplace</label>
+  <label title="Outros vendedores dentro do site da KaBuM: o preço mexe muito e o estoque some."><input type="checkbox" id="f-mkt"> Incluir vendedores parceiros</label>
   <label class="busca"><span class="sr">Buscar produto</span><input type="search" id="f-busca" placeholder="Buscar: 5070, Ryzen 5, 1 TB, Kingston…"></label>
 </div>
 <nav class="secoes" aria-label="Nesta página" style="margin-top:12px"><a href="#cairam">Caíram</a><a href="#minimo">No menor preço</a><a href="#subiram">Subiram</a><a href="#seguindo">Seguindo</a><a href="#como">Como ler</a></nav>
@@ -69,21 +71,22 @@
 
 <section id="minimo" aria-labelledby="t-minimo">
   <h2 id="t-minimo">No menor preço já visto</h2>
-  <p class="sub">Com estoque e hoje no preço mais baixo desde que o monitor começou a ler, sem ter caído o bastante para entrar na lista acima. Só entram produtos cujo preço já mudou alguma vez.</p>
+  <p class="sub">Hoje no preço mais baixo desde que o monitor começou a ler, mas com queda menor que a da lista acima.</p>
   <div class="painel"><ol class="ofertas" id="l-minimo"></ol><div id="m-minimo"></div></div>
 </section>
 
 <section id="subiram" aria-labelledby="t-subiram">
   <h2 id="t-subiram">Subiram</h2>
-  <p class="sub">Para não ficar só com a parte boa: hoje pelo menos 5% acima do preço típico da semana anterior.</p>
+  <p class="sub">Estes estão 5% ou mais acima do preço da semana. Se der, espere.</p>
   <div class="painel"><ol class="ofertas compacta" id="l-subiram"></ol><div id="m-subiram"></div></div>
 </section>
 
 <section id="seguindo" aria-labelledby="t-seguindo">
   <h2 id="t-seguindo">Seguindo</h2>
-  <p class="sub">Os produtos em que você tocou em ☆ Seguir, aqui ou na página de cada peça. A lista fica só neste navegador. Ponha um alvo e, quando o preço chegar nele, aparece um aviso no topo de qualquer página do monitor.</p>
+  <p class="sub">Os produtos em que você tocou em ☆ Seguir, aqui ou na página de cada peça. A lista fica só neste navegador. Ponha um alvo e, quando o preço chegar nele, aparece um aviso no topo do site. Para receber por e-mail, use o botão no fim da lista.</p>
   <div class="painel"><ol class="ofertas" id="l-seguindo"></ol>
     <p class="nota" id="seg-nota"></p>
+    <p style="margin:12px 0 0" id="seg-email"></p>
     <p style="margin:12px 0 0" id="seg-notif"></p>
   </div>
 </section>
@@ -93,7 +96,7 @@
   <div class="sanfona">
     <details open><summary>O histórico ainda é curto</summary><p id="como-curto"></p></details>
     <details><summary>O que conta como queda</summary><p>O preço à vista de hoje (PIX ou oferta relâmpago, o que for menor) precisa estar pelo menos 5% abaixo da mediana das 7 leituras anteriores com estoque do mesmo produto. A mediana ignora um dia fora da curva. "Antes" é essa mediana. Produto sem estoque hoje, ou que não apareceu na leitura de hoje, fica de fora.</p></details>
-    <details><summary>O aviso de alvo funciona como?</summary><p>Este site não tem servidor: ele confere os seus alvos com a leitura mais recente quando você abre qualquer página do monitor. Não chega nada se o site estiver fechado. Se você ligar o aviso do navegador, ele também só aparece ao abrir o site. A leitura da KaBuM roda uma vez por dia.</p></details>
+    <details><summary>O aviso de alvo funciona como?</summary><p>São dois. O aviso no site confere os seus alvos quando você abre qualquer página do monitor (o do navegador também). O aviso por e-mail funciona com o site fechado: o botão "Avisar por e-mail" abre um pedido no GitHub com os seus alvos, o monitor confere depois da leitura de cada dia e comenta no pedido quando o preço chega, e o GitHub manda o comentário para o seu e-mail. Precisa de uma conta gratuita lá, e o pedido é público. Quem usa leitor de RSS pode assinar as <a href="ofertas.xml">quedas do dia</a>.</p></details>
     <details><summary>Preço daqui é preço de loja?</summary><p>É o que a página da KaBuM mostrava no momento da leitura. Promoções relâmpago acabam em horas e o preço pode ter mudado desde então: confira sempre no link antes de comprar.</p></details>
   </div>
 </section>
@@ -106,8 +109,8 @@
 
 <script>
 'use strict';
-const TIPOS = ['ram', 'gpu', 'cpu', 'ssd'];
-const COR_T = {ram: '--s1', gpu: '--s2', cpu: '--s3', ssd: '--s4'};
+const TIPOS = Object.keys(DIARIO);
+const COR_T = {ram: '--s1', gpu: '--s2', cpu: '--s3'};   // as demais ficam no cinza neutro
 const F = {tipo: '', lim: {cairam: 12, minimo: 10, subiram: 6}};
 const diaCurto = d => dataBR(parseData(d)).slice(0, 5);
 let DD = null;
@@ -119,8 +122,9 @@ async function carregar() {
   const hoje = Object.values(DD).map(d => d.hoje).sort().at(-1);
   const inicios = Object.entries(DD).map(([t, d]) => [t, d.inicio]);
   const ini = [...new Set(inicios.map(([, i]) => i))];
-  const lidoDesde = ini.length === 1 ? `lido desde ${diaCurto(ini[0])}` : inicios.map(([t, i]) => `${t === 'ssd' ? 'SSD' : DIARIO[t].nome.toLowerCase()} desde ${diaCurto(i)}`).join(', ');
-  $('#estado').innerHTML = `Preço à vista na KaBuM, leitura de <b>${dataBR(parseData(hoje))}</b> · ${lidoDesde}`;
+  const porDia = ini.sort().map(d => [d, inicios.filter(([, i]) => i === d)]);
+  const lidoDesde = ini.length === 1 ? `lido desde ${diaCurto(ini[0])}` : porDia.map(([i, v]) => `${emLista(v.map(([t]) => nomeMin(t)))} desde ${diaCurto(i)}`).join('; ');
+  $('#estado').innerHTML = `Preço à vista na KaBuM, leitura de <b>${dataBR(parseData(hoje))}</b>`;
   const dias = Math.max(...Object.values(DD).map(d => d.dias.filter(x => x >= d.inicio).length));
   $('#como-curto').textContent = `O monitor lê o preço de cada produto da KaBuM uma vez por dia, ${lidoDesde} (${dias} leituras até agora). "Menor preço já visto" quer dizer o menor nessas semanas, não o menor da história do produto: antes disso a gente não sabe. Para o caminho de cada peça desde 2022, veja a página dela.`;
   $('#f-tipo').innerHTML = [['', 'Todas'], ...Object.keys(DD).map(t => [t, DIARIO[t].nome])].map(([t, n]) => `<button type="button" data-t="${t}" aria-pressed="${t === F.tipo}">${esc(n)}</button>`).join('');
@@ -136,13 +140,13 @@ document.addEventListener('seguindo', () => { if (DD) desenharSeguindo(); });
 function filtrados() {
   const busca = $('#f-busca').value.trim().toLowerCase(), mkt = $('#f-mkt').checked;
   return Object.entries(DD).filter(([t]) => !F.tipo || t === F.tipo).flatMap(([, d]) => Object.values(d.produtos))
-    .filter(p => p.hojeVisto && p.v != null && (mkt || !p.marketplace) && (!busca || `${p.titulo} ${p.grupo || ''} ${p.tipo === 'ram' ? 'memória ' + p.tipo : ''}`.toLowerCase().includes(busca)));
+    .filter(p => p.hojeVisto && p.v != null && (mkt || !p.marketplace) && (!busca || `${p.titulo} ${p.grupo || ''} ${p.tipo === 'ram' ? 'memória ' + p.sub : ''}`.toLowerCase().includes(busca)));
 }
 const tagTipo = p => `<span class="tipo-t" style="background:var(${COR_T[p.tipo]}-f, var(--neutro-f))">${esc(DIARIO[p.tipo].nome)}</span>`;
 const linkKabum = p => p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Ver na KaBuM ↗</a>` : '';
 function linha(p, modo) {
   const corS = cor(modo === 'subiu' ? '--sobe' : modo === 'queda' || modo === 'minimo' ? '--desce' : '--tinta-2');
-  const meta = [tagTipo(p), p.marketplace ? '<span>marketplace</span>' : ''];
+  const meta = [tagTipo(p), p.marketplace ? '<span>vendedor parceiro</span>' : ''];
   if (p.mudouEm) meta.push(`<span>${p.mudouEm === DD[p.tipo].hoje ? 'mudou hoje' : 'mudou em ' + diaCurto(p.mudouEm)}</span>`);
   if (p.noMinimo && modo !== 'subiu') meta.push('<span class="selo-min">menor preço desde que o monitor lê</span>');
   let preco;
@@ -166,7 +170,7 @@ function desenhar() {
   const minimos = ps.filter(p => p.noMinimo && !ids.has(p.tipo + p.id) && p.leituras >= 3).sort((a, b) => (a.v / a.max) - (b.v / b.max));
   const altas = ps.filter(p => p.dp >= QUEDA_MIN).sort((a, b) => b.dp - a.dp);
   const hoje = Object.values(DD).map(d => d.hoje).sort().at(-1);
-  $('#cairam-sub').innerHTML = `<span class="contagem">${quedas.length}</span> ${quedas.length === 1 ? 'produto com estoque está' : 'produtos com estoque estão'} hoje (${diaCurto(hoje)}) pelo menos ${QUEDA_MIN}% abaixo do preço típico das ${JANELA} leituras anteriores. Do maior desconto para o menor.`;
+  $('#cairam-sub').innerHTML = `<span class="contagem">${quedas.length}</span> ${quedas.length === 1 ? 'produto com estoque está' : 'produtos com estoque estão'} hoje (${diaCurto(hoje)}) pelo menos ${QUEDA_MIN}% abaixo do preço normal da semana. Do maior desconto para o menor.`;
   lista('cairam', quedas, 'queda', 'Nenhuma queda de 5% ou mais com esse filtro hoje.');
   lista('minimo', minimos, 'minimo', 'Nenhum produto no menor preço com esse filtro.');
   lista('subiram', altas, 'subiu', 'Nada subiu 5% ou mais com esse filtro hoje.');
@@ -196,6 +200,8 @@ function desenharSeguindo() {
     const av = lerLS(CHAVE_AVISOS, {}); delete av[inp.dataset.alvo]; gravarLS(CHAVE_AVISOS, av);
     avisarAlvos();
   };
+  const alvos = itens.filter(([, o]) => o.alvo > 0).map(([k, o]) => ({chave: k, alvo: o.alvo, nome: nomeProduto(o.nome)}));
+  $('#seg-email').innerHTML = !itens.length ? '' : alvos.length ? `<a class="botao" href="${esc(linkAviso(alvos.slice(0, 30)))}" target="_blank" rel="noopener" style="text-decoration:none">Avisar por e-mail</a> <small>Abre um pedido pronto no GitHub (conta gratuita), com ${alvos.length === 1 ? 'o seu alvo' : `os seus ${alvos.length} alvos`}.</small>` : '<small>Ponha um alvo em algum produto para poder receber o aviso por e-mail.</small>';
   const n = $('#seg-notif');
   if (!('Notification' in window) || !itens.length) { n.innerHTML = ''; return; }
   const ligado = localStorage.getItem(CHAVE_NOTIF) === '1' && Notification.permission === 'granted';

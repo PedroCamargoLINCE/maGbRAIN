@@ -6,14 +6,14 @@
 // Tipos com leitura diária da KaBuM, produto por produto.
 const DIARIO = {
   ram: {nome: 'Memória', pasta: 'dados/', pagina: id => `ram.html?p=${encodeURIComponent(id)}#produtos`},
-  gpu: {nome: 'Placa de vídeo', pasta: 'dados/componentes/gpu/', pagina: id => `peca.html?c=gpu&p=${encodeURIComponent(id)}#hoje`},
-  cpu: {nome: 'Processador', pasta: 'dados/componentes/cpu/', pagina: id => `peca.html?c=cpu&p=${encodeURIComponent(id)}#hoje`},
-  ssd: {nome: 'SSD', pasta: 'dados/componentes/ssd/', pagina: id => `peca.html?c=ssd&p=${encodeURIComponent(id)}#hoje`},
+  ...Object.fromEntries([['gpu', 'Placa de vídeo'], ['cpu', 'Processador'], ['ssd', 'SSD'], ['placa-mae', 'Placa-mãe'], ['fonte', 'Fonte'],
+    ['gabinete', 'Gabinete'], ['cooler', 'Cooler'], ['monitor', 'Monitor'], ['hd', 'HD']].map(([t, nome]) =>
+    [t, {nome, pasta: `dados/componentes/${t}/`, pagina: id => `peca.html?c=${t}&p=${encodeURIComponent(id)}#hoje`}])),
 };
 const QUEDA_MIN = 5;      // % abaixo da mediana das leituras anteriores para contar como queda
 const JANELA = 7;         // quantas leituras anteriores entram na mediana
 const precoEfetivo = l => { const v = [l.pix, l.oferta].map(x => x === '' || x == null ? NaN : +x).filter(x => x > 0); return v.length ? Math.min(...v) : null; };
-const nomeProduto = t => { const s = String(t || '').replace(/^(Placa de V[ií]deo|Processador|Mem[oó]ria( RAM)?)\s+/i, '').split(',')[0].trim(); return s.length > 58 ? s.slice(0, 56).trim() + '…' : s; };
+const nomeProduto = t => { const s = String(t || '').replace(/^(Placa de V[ií]deo|Placa[ -]M[aã]e|Processador|Mem[oó]ria( RAM)?|Fonte|Gabinete)\s+(Gamer\s+)?/i, '').split(',')[0].trim(); return s.length > 58 ? s.slice(0, 56).trim() + '…' : s; };
 const isoHoje = () => new Date().toLocaleDateString('sv-SE');   // aaaa-mm-dd no fuso de quem abre o site
 
 /* Reconstrói o preço de cada dia de leitura. O coletor só grava uma linha quando o preço ou o estoque muda,
@@ -38,7 +38,7 @@ function montarDiario(tipo, produtos, linhas) {
       while (k < ls.length && ls[k].data <= d) atual = ls[k++];
       serie.push({d, x: parseData(d), v: atual.disponivel === '0' ? null : precoEfetivo(atual)});
     }
-    out[id] = {...p, id, tipo, serie, ...analisar(serie, hoje, ls)};
+    out[id] = {...p, sub: p.tipo, id, tipo, serie, ...analisar(serie, hoje, ls)};
   }
   return {tipo, dias, hoje, inicio, produtos: out};
 }
@@ -72,6 +72,9 @@ function lerDiario(tipo) {
   return _diarios[tipo] ||= Promise.all([pegar(t.pasta + 'produtos.json', 'json'), pegar(t.pasta + 'precos.csv')])
     .then(([p, l]) => p && l ? montarDiario(tipo, p, l) : null);
 }
+
+// Quedas de hoje entre os produtos vendidos pela própria KaBuM, da maior para a menor.
+const quedasDe = diarios => diarios.flatMap(d => Object.values(d.produtos)).filter(p => p.hojeVisto && p.v != null && !p.marketplace && p.dp <= -QUEDA_MIN).sort((a, b) => a.dp - b.dp);
 
 // ------------------------------------------------------------------ lista de seguidos (localStorage)
 const CHAVE_SEG = 'monitor.seguindo', CHAVE_AVISOS = 'monitor.seguindo.avisos', CHAVE_NOTIF = 'monitor.seguindo.notificar';

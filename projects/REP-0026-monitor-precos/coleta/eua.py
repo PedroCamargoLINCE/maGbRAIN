@@ -32,7 +32,8 @@ PRIMEIRA_SEMANA = (2026, 41)
 # Arquivo do Pricify -> peça do painel (ids de PECAS em painel.js). ecc.live (servidor) fica de fora.
 SITES = {'rtx.live': 'gpu', 'vga.live': 'gpu', 'cpu.live': 'cpu', 'rams.live': 'ram', 'ssd.live': 'ssd',
          'hdd.live': 'hd', 'motherboards.live': 'placa-mae', 'psu.live': 'fonte', 'pccase.live': 'gabinete'}
-KABUM = {'ram': DADOS, **{c: DADOS / 'componentes' / c for c in ('gpu', 'cpu', 'ssd')}}
+KABUM = {'ram': DADOS, **{c: DADOS / 'componentes' / c for c in ('gpu', 'cpu', 'ssd', 'placa-mae', 'fonte', 'hd', 'gabinete')}}
+# Só para o que a KaBuM não tem à venda hoje: a média da categoria é uma comparação mais fraca.
 PANGOLY = {'hd': 'hdd', 'fonte': 'psu', 'placa-mae': 'motherboard'}
 CAMPOS = ['id', 'data', 'peca', 'grupo', 'nome', 'marca', 'codigo', 'usd', 'tipico_usd', 'var_semana_pct', 'loja', 'lojas',
           'lojas_fisicas', 'link', 'br_tipo', 'br_preco', 'br_n', 'br_titulo', 'br_link', 'br_marketplace']
@@ -118,7 +119,8 @@ def classificar(peca, nome):
             return None
         soquete, chip = s.group(1).replace(' ', ''), m.group(1)
         marca = 'amd' if soquete.startswith('AM') else 'intel'
-        return {'grupo': f'{chip} ({soquete})', 'pangoly': f'{soquete.lower()}-{marca}-{chip.lower()}'}
+        ddr = re.search(r'\bDDR[45]\b', nome, re.I)
+        return {'grupo': f'{chip} ({soquete})', 'ddr': ddr.group(0).upper() if ddr else None, 'pangoly': f'{soquete.lower()}-{marca}-{chip.lower()}'}
     return None
 
 
@@ -130,7 +132,7 @@ def no_brasil(peca, produto, info, kabum, pangoly):
     # O código não basta se o título diz outra coisa (outro modelo ou outra capacidade).
     if info and 'pangoly' not in info:
         iguais = [k for k in iguais if mesmo_grupo(peca, info, k)]
-    precos = [k['preco'] for k in kabum if not k.get('marketplace') and mesmo_grupo(peca, info, k)] if info and 'pangoly' not in info else []
+    precos = [k['preco'] for k in kabum if not k.get('marketplace') and mesmo_grupo(peca, info, k)] if info else []
     parecido = statistics.median(precos) if precos else None
     if iguais:
         k = min(iguais, key=lambda k: (bool(k.get('marketplace')), k['preco']))  # a própria KaBuM primeiro
@@ -141,10 +143,10 @@ def no_brasil(peca, produto, info, kabum, pangoly):
     if iguais:
         return {'br_tipo': 'igual', 'br_preco': f'{k["preco"]:.2f}', 'br_n': len(iguais), 'br_titulo': k['titulo'],
                 'br_link': k['link'], 'br_marketplace': int(bool(k.get('marketplace')))}
-    if info and 'pangoly' in info and info['pangoly'] in pangoly:
-        return {**vazio, 'br_tipo': 'media', 'br_preco': f'{pangoly[info["pangoly"]]:.2f}'}
     if parecido:
         return {**vazio, 'br_tipo': 'parecido', 'br_preco': f'{parecido:.2f}', 'br_n': len(precos)}
+    if info and info.get('pangoly') in pangoly:
+        return {**vazio, 'br_tipo': 'media', 'br_preco': f'{pangoly[info["pangoly"]]:.2f}'}
     return vazio
 
 
@@ -152,6 +154,8 @@ def mesmo_grupo(peca, info, k):
     if peca == 'ram':
         return k.get('tipo') == info['tipo'] and k.get('gb') == info['gb']
     if k.get('grupo') != info['grupo']:
+        return False
+    if peca == 'placa-mae' and info.get('ddr') and k.get('ddr') and info['ddr'] != k['ddr']:
         return False
     # Placas com o mesmo chip e memórias diferentes (RTX 5060 Ti de 8 e 16 GB) não são comparáveis.
     return peca != 'gpu' or not (info.get('vram') and k.get('vram')) or info['vram'] == k['vram']

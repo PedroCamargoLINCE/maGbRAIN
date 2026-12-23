@@ -1,0 +1,27 @@
+name: Monitor de preços (confirmar aviso)
+# REP-0026: responde a uma Issue "Aviso de preço" nova ou editada com o que o monitor entendeu.
+# A conferência diária dos alvos fica em monitor-precos.yml. O texto da Issue só é lido pelo Python, pela API:
+# nunca entra direto num comando.
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monitor-precos-avisos-${{ github.event.issue.number }}
+jobs:
+  confirmar:
+    if: startsWith(github.event.issue.title, 'Aviso de preço') || contains(github.event.issue.labels.*.name, 'alerta-preco')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirmar
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: python projects/REP-0026-monitor-precos/coleta/avisos.py confirmar "$NUMERO"

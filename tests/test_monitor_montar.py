@@ -27,14 +27,19 @@ class MonteSeuPC(unittest.TestCase):
         for pg in ['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram']:
             self.assertTrue((APP / f'dados/fontes/pangoly/{pg}.csv').exists(), pg)
 
-    def test_categorias_dos_prontos_existem_no_pangoly(self):
-        cats = json.loads((APP / 'dados/fontes/pangoly/categorias.json').read_text(encoding='utf-8'))['categorias']
+    def test_seis_pecas_novas_vem_da_kabum(self):
+        for tipo in ['placa-mae', 'fonte', 'gabinete', 'cooler', 'monitor', 'hd']:
+            self.assertIn(f"'{tipo}'", self.html)
+            for nome in ['produtos.json', 'precos.csv']:
+                self.assertTrue((APP / f'dados/componentes/{tipo}' / nome).exists(), tipo)
+
+    def test_placas_dos_prontos_existem_na_kabum(self):
+        grupos = {p['grupo'] for p in json.loads((APP / 'dados/componentes/placa-mae/produtos.json').read_text(encoding='utf-8')).values()}
         prontos = self.html[self.html.index('const PRONTOS'):self.html.index('const IC')]
-        for tipo, chave in [('motherboard', 'mb'), ('case', 'case'), ('cpu-cooler', 'cooler')]:
-            for lista in re.findall(r'\b' + chave + r": \[([^\]]*)\]", prontos):
-                for c in re.findall(r"'([a-z0-9-]+)'", lista):
-                    if c != 'box':
-                        self.assertIn(c, cats[tipo], f'{tipo}/{c}')
+        placas = [c for l in re.findall(r"\bmb: \[([^\]]*)\]", prontos) for c in re.findall(r"'([^']+)'", l)]
+        self.assertGreater(len(placas), 4)
+        for c in placas:
+            self.assertIn(c, grupos)
 
 
 if __name__ == '__main__':

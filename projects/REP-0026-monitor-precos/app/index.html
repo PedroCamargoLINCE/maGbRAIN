@@ -3,224 +3,205 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monitor de preços de peças de PC</title>
-<meta name="description" content="O que subiu e o que caiu entre as peças de PC no Brasil: memória, placa de vídeo, processador, SSD, HD, placa-mãe, fonte, monitor, gabinete e cooler, desde 2022.">
+<title>Monitor de preços: monte seu PC pagando menos</title>
+<meta name="description" content="Diga quanto quer gastar e veja o melhor PC que cabe no orçamento, com preços lidos todo dia. O site confere se as peças encaixam, diz se é boa hora de comprar e avisa quando o preço cai.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
+<link rel="alternate" type="application/atom+xml" title="Quedas de preço do dia" href="ofertas.xml">
+<style>
+.abre{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 44px;align-items:center;padding:14px 0 6px}
+.abre h1{margin:0;font-size:clamp(2.1rem,5.2vw,3.35rem);font-weight:700;line-height:1.02}
+.abre .chamada{margin:14px 0 0;font-size:1.08rem;color:var(--tinta-2);max-width:46ch}
+.abre .quando{margin:14px 0 0;font-size:.86rem;color:var(--tinta-2)}
+.pedido{background:var(--sup);border:1px solid var(--linha);border-radius:20px;padding:22px}
+.pedido fieldset{border:0;margin:0;padding:0;min-width:0}
+.pedido legend,.pedido .rotulo{display:block;padding:0;font-family:var(--display);font-weight:700;font-size:1.08rem;letter-spacing:-.01em;margin-bottom:8px}
+.pedido .valor{display:flex;align-items:center;gap:10px;border:1.5px solid var(--tinta);border-radius:14px;padding:6px 16px;background:var(--papel)}
+.pedido .valor:focus-within{outline:2.5px solid var(--foco);outline-offset:2px}
+.pedido .valor i{font-style:normal;font-weight:700;color:var(--tinta-2)}
+.pedido .valor input{flex:1;min-width:0;width:100%;border:0;background:none;outline:0;padding:4px 0;font-family:var(--display);font-weight:700;font-size:1.7rem;letter-spacing:-.02em}
+.atalho-v{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 20px}
+.atalho-v button{font-size:.84rem;font-weight:600;border:1px solid var(--linha);background:transparent;color:var(--tinta-2);border-radius:999px;padding:4px 12px;cursor:pointer}
+.atalho-v button:hover{border-color:var(--tinta);color:var(--tinta)}
+.usos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.usos label{position:relative;display:block;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:700;font-size:.92rem;line-height:1.25}
+.usos label small{display:block;font-weight:500;font-size:.79rem;color:var(--tinta-2);margin-top:2px}
+.usos label:hover{border-color:var(--tinta-2)}
+.usos input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.usos label:has(input:checked){border-color:var(--tinta);background:var(--realce);box-shadow:inset 0 0 0 1px var(--tinta)}
+.usos label:has(input:focus-visible){outline:2.5px solid var(--foco);outline-offset:2px}
+.botao.cheio{background:var(--tinta);color:var(--papel)} .botao.cheio:hover{background:var(--tinta-2);border-color:var(--tinta-2)}
+.pedido .botao{display:block;width:100%;margin-top:16px;padding:13px 18px;font-size:1.02rem}
+.pedido .erro{margin:8px 0 0;font-size:.86rem;color:var(--sobe);font-weight:600}
+.pedido .outro{margin:12px 0 0;font-size:.88rem;text-align:center;color:var(--tinta-2)}
+.meu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:18px 22px;border-radius:16px;background:var(--realce);text-decoration:none;border:1px solid transparent}
+.meu:hover{border-color:var(--tinta)}
+.meu h2{margin:0;font-size:1.15rem} .meu p{margin:2px 0 0;color:var(--tinta-2);font-size:.95rem}
+.meu .v{font-family:var(--display);font-weight:700;font-size:1.9rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meu .v small{display:block;font-family:var(--texto);font-size:.82rem;letter-spacing:0;font-weight:600;text-align:right}
+.hora{list-style:none;margin:0;padding:0;background:var(--sup);border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.hora li{border-top:1px solid var(--grade)} .hora li:first-child{border-top:0}
+.hora a{display:grid;grid-template-columns:26px minmax(0,1fr) 168px 96px 74px 74px;gap:4px 18px;align-items:center;padding:13px 20px;text-decoration:none}
+.hora a:hover{background:var(--realce)}
+.hora .i svg{width:24px;height:24px;display:block;color:var(--tinta-2)}
+.hora .t b{font-weight:700} .hora .t span{display:block;font-size:.88rem;color:var(--tinta-2);line-height:1.4}
+.hora .m svg{display:block;width:96px;height:30px}
+.hora .n{text-align:right;font-size:.92rem} .hora .n small{display:none}
+.hora .cab{display:grid;grid-template-columns:26px minmax(0,1fr) 168px 96px 74px 74px;gap:18px;padding:10px 20px;font-size:.76rem;font-weight:700;color:var(--tinta-2)}
+.hora .cab span:nth-last-child(-n+2){text-align:right}
+.selo{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.84rem;font-weight:700;background:var(--neutro-f);white-space:nowrap}
+.selo.alta{background:var(--sobe-f);color:var(--sobe)} .selo.queda{background:var(--desce-f);color:var(--desce)}
+.resumo-h{margin:0 0 14px;font-size:1.02rem;max-width:74ch}
+@media (max-width:900px){.abre{grid-template-columns:minmax(0,1fr);padding-top:4px}}
+@media (max-width:820px){
+  .hora .cab{display:none}
+  .hora a{grid-template-columns:24px minmax(0,1fr) auto;padding:14px 14px;gap:6px 12px}
+  .hora .i{grid-row:1/4;align-self:start}
+  .hora .s{grid-row:1;grid-column:3;align-self:start} .hora .selo{font-size:.78rem;padding:3px 10px}
+  .hora .t{display:contents} .hora .t b{grid-column:2;grid-row:1;align-self:center} .hora .t span{grid-column:2/-1;grid-row:2}
+  .hora .m{grid-column:2;grid-row:3} .hora .m svg{width:100%;max-width:120px;height:28px}
+  .hora .n{display:none}
+  .hora .n.ano{display:block;grid-column:3;grid-row:3} .hora .n small{display:inline;color:var(--tinta-2);font-size:.76rem}
+}
+@media (max-width:480px){.pedido{padding:16px} .meu{grid-template-columns:minmax(0,1fr)} .meu .v small{text-align:left}}
+</style>
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23b"></script>
-<script src="seguir.js?v=2026-12-23b"></script>
+<script src="painel.js?v=2026-12-23c"></script>
+<script src="seguir.js?v=2026-12-23c"></script>
+<script src="meupc.js?v=2026-12-23c"></script>
 <script>barra('inicio');</script>
 <main>
-<div class="cabeca">
+<div class="abre">
   <div>
-    <h1>Peças de PC no Brasil</h1>
+    <h1>Monte seu PC pagando menos</h1>
+    <p class="chamada">Diga quanto quer gastar. O site escolhe as peças à venda hoje, confere se tudo encaixa e diz quais comprar agora e quais esperar.</p>
     <p class="quando" id="estado"></p>
   </div>
-  <div class="pilulas" role="group" aria-label="Comparar o preço de agora com" id="ref">
-    <button type="button" data-ref="v3" aria-pressed="false">3 meses atrás</button><button type="button" data-ref="v12" aria-pressed="true">1 ano atrás</button><button type="button" data-ref="vBase" aria-pressed="false">antes da alta</button>
-  </div>
+  <form class="pedido" id="pedido" action="montar.html" novalidate>
+    <label class="rotulo" for="valor">Quanto você quer gastar?</label>
+    <div class="valor"><i>R$</i><input id="valor" inputmode="numeric" autocomplete="off" value="5.000" aria-describedby="erro"></div>
+    <div class="atalho-v" aria-label="Valores comuns"><button type="button">3.000</button><button type="button">5.000</button><button type="button">8.000</button><button type="button">12.000</button></div>
+    <fieldset><legend>Para quê?</legend>
+      <div class="usos">
+        <label><input type="radio" name="uso" value="escritorio">Estudo e trabalho<small>Navegar, planilhas, vídeos</small></label>
+        <label><input type="radio" name="uso" value="jogos1080" checked>Jogos em Full HD<small>Monitor comum (1080p)</small></label>
+        <label><input type="radio" name="uso" value="jogos1440">Jogos em 2K<small>Monitor mais nítido (1440p)</small></label>
+        <label><input type="radio" name="uso" value="edicao">Edição de vídeo e IA<small>Programas pesados</small></label>
+      </div></fieldset>
+    <p class="erro" id="erro" role="alert" hidden>Escreva um valor em reais, por exemplo 5.000.</p>
+    <button class="botao cheio" type="submit">Montar meu PC</button>
+    <p class="outro">Já sabe o que quer? <a href="montar.html">Escolha peça por peça</a></p>
+  </form>
 </div>
+
+<section id="meu" hidden style="margin-top:28px"></section>
 
 <div id="sem-dados" class="vazio" hidden>Não consegui ler a pasta <code>dados/</code>. Se abriu o arquivo direto do disco, rode <code>python -m http.server</code> dentro de <code>app/</code> e abra http://localhost:8000.</div>
 
-<div id="conteudo" hidden>
-<section id="resposta" class="resposta" aria-label="O que subiu e o que caiu" style="margin-top:0">
-  <div class="veredito" id="veredito"></div>
-</section>
-
-<section id="pecas" aria-labelledby="t-pecas" style="margin-top:18px">
-  <h2 id="t-pecas" class="sr">Peça por peça</h2>
-  <div class="cartoes" id="cartoes"></div>
-  <p class="nota" id="cartoes-nota"></p>
-</section>
-
-<section id="regua" aria-labelledby="t-regua">
-  <h2 id="t-regua">Tudo na mesma régua</h2>
-  <p class="sub">O preço de cada tipo de peça desde 2022, com <b>julho e agosto de 2025 = 100</b> (logo antes de a memória disparar). 200 quer dizer o dobro daquela época.</p>
-  <div class="painel">
-    <div class="controles">
-      <div class="fichas-sel" id="sel" role="group" aria-label="Peças no gráfico"></div>
-      <label>Período <select id="periodo"><option value="0">desde 2022</option><option value="24" selected>dois anos</option><option value="12">último ano</option></select></label>
-    </div>
-    <div id="grafico"></div>
-  </div>
-</section>
-
-<section id="extremos" aria-labelledby="t-ext">
-  <h2 id="t-ext">O que mais mudou</h2>
-  <p class="sub" id="ext-sub"></p>
-  <div class="ranking">
-    <div class="painel"><h3 class="sobe" id="h-sobe"></h3><ol class="rank" id="rank-sobe"></ol></div>
-    <div class="painel"><h3 class="desce" id="h-desce"></h3><ol class="rank" id="rank-desce"></ol></div>
-  </div>
-</section>
-
-<section id="hoje" aria-labelledby="t-hoje">
-  <h2 id="t-hoje">Hoje na loja</h2>
-  <p class="sub" id="hoje-sub"></p>
-  <div class="leituras compacta" id="hoje-leituras"></div>
+<section id="hora" aria-labelledby="t-hora" hidden>
+  <h2 id="t-hora">É uma boa hora para comprar?</h2>
+  <p class="resumo-h" id="hora-r"></p>
+  <ul class="hora" id="hora-l"></ul>
+  <p class="nota" id="hora-n"></p>
 </section>
 
 <section id="quedas" aria-labelledby="t-quedas" hidden>
-  <h2 id="t-quedas">Caíram de preço</h2>
+  <h2 id="t-quedas">Caíram de preço hoje</h2>
   <p class="sub" id="quedas-sub"></p>
   <div class="leituras compacta" id="quedas-lista"></div>
-  <p class="rodape-dados"><a href="ofertas.html">Todas as quedas, os menores preços e os produtos que você segue →</a></p>
+  <p class="rodape-dados"><a href="ofertas.html">Ver todas as ofertas</a></p>
 </section>
 
 <section id="mais" aria-labelledby="t-mais">
-  <h2 id="t-mais" class="sr">Mais no site</h2>
-  <div class="atalhos">
-    <a class="atalho" href="montar.html"><b>Quanto sai um PC hoje?</b><span>Escolha as peças, veja o total e se tudo encaixa.</span><script>document.write(icone('seta'))</script></a>
-    <a class="atalho" href="comprar-eua.html"><b>Vai para os EUA?</b><span>O que vale trazer na mala, com lista de compras e cota.</span><script>document.write(icone('seta'))</script></a>
-    <a class="atalho" href="internacional.html"><b>Vale trazer memória de fora?</b><span>China e EUA em reais, com o imposto de cada época.</span><script>document.write(icone('seta'))</script></a>
-    <a class="atalho" href="fontes.html"><b>De onde vêm os números</b><span>Cada fonte, o que ela mede e até quando vai.</span><script>document.write(icone('seta'))</script></a>
+  <h2 id="t-mais">Mais para explorar</h2>
+  <div class="atalhos" style="margin-top:14px">
+    <a class="atalho" href="comprar-eua.html"><b>Alguém vai aos EUA?</b><span>O que vale trazer na mala, com imposto e cota já na conta.</span><script>document.write(icone('seta'))</script></a>
+    <a class="atalho" href="tendencias.html"><b>Gráficos desde 2022</b><span>Todas as peças na mesma régua e as categorias que mais mudaram.</span><script>document.write(icone('seta'))</script></a>
+    <a class="atalho" href="fontes.html"><b>De onde vêm os preços</b><span>Cada fonte, o que ela mede e até quando vai.</span><script>document.write(icone('seta'))</script></a>
   </div>
 </section>
-</div>
 
 <footer>
-  Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Preços são referência, não oferta: confira sempre na loja.
+  Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. O site não vende nada e não ganha comissão. Preços são referência: confira sempre na loja. <a href="ofertas.xml">Quedas do dia em RSS</a>
 </footer>
 </main>
 
 <script>
 'use strict';
-const CORES = ['--s1', '--s2', '--s3', '--s4', '--s5'];
-const REFS = {
-  v3: {conta: 'c3', frase: 'em 3 meses', curto: '3 meses', que: 'que há 3 meses'},
-  v12: {conta: 'c12', frase: 'em 12 meses', curto: '12 meses', que: 'que há um ano'},
-  vBase: {conta: 'cBase', frase: 'desde julho e agosto de 2025', curto: 'antes da alta', que: 'que em julho e agosto de 2025'},
+// ------------------------------------------------------------------ quanto quer gastar
+const campo = $('#valor'), lerValor = () => +campo.value.split(',')[0].replace(/\D/g, '');
+campo.onblur = () => { const v = lerValor(); if (v) campo.value = v.toLocaleString('pt-BR'); };
+campo.onfocus = () => campo.select();
+for (const b of document.querySelectorAll('.atalho-v button')) b.onclick = () => { campo.value = b.textContent; $('#erro').hidden = true; };
+$('#pedido').onsubmit = ev => {
+  ev.preventDefault();
+  const v = lerValor();
+  $('#erro').hidden = v >= 100;
+  if (!(v >= 100)) { campo.focus(); return; }
+  location.href = `montar.html#orc=${v}&uso=${document.querySelector('[name=uso]:checked').value}`;
 };
-const D = {ref: 'v12', sel: []};
-aoTrocarTema = () => { if (D.tipos) desenharTudo(); };
 
-async function carregar() {
-  D.info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
-  if (!D.info) { $('#sem-dados').hidden = false; return; }
-  const [cats, ram, ssd, gpu, cpu] = await Promise.all([
-    Promise.all(PECAS.map(p => pangolyTipo(p.pg, D.info.ate))),
-    pegar('dados/indice.csv'), pegar('dados/componentes/ssd/indice.csv'), pegar('dados/componentes/gpu/indice.csv'), pegar('dados/componentes/cpu/indice.csv')]);
-  D.tipos = PECAS.map((p, i) => ({...p, cats: cats[i], idx: indiceTipo(cats[i])})).filter(t => t.idx);
-  D.loja = {ram: ram || [], ssd: ssd || [], gpu: gpu || [], cpu: cpu || []};
-  const diaLoja = Object.values(D.loja).flat().map(l => l.data).sort().at(-1);
-  $('#estado').innerHTML = `Histórico de ${nomeMes(D.info.desde)} a <b>${dataBR(parseData(D.info.ate))}</b>${diaLoja ? ` · preço de loja lido em <b>${dataBR(parseData(diaLoja))}</b>` : ''}`;
-  // No gráfico: as três peças que mais subiram desde a régua e as duas que mais caíram.
-  const ord = [...D.tipos].sort((a, b) => b.idx.vBase - a.idx.vBase);
-  D.sel = [...ord.slice(0, 3), ...ord.slice(-2)].map(t => t.id);
-  for (const b of document.querySelectorAll('#ref button')) b.onclick = () => {
-    D.ref = b.dataset.ref;
-    for (const o of document.querySelectorAll('#ref button')) o.setAttribute('aria-pressed', String(o === b));
-    desenharResumo(); desenharExtremos();
-  };
-  $('#periodo').onchange = desenharGrafico;
-  $('#conteudo').hidden = false;
-  desenharTudo();
-  addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(desenharGrafico, 150); });
-}
-function desenharTudo() { desenharResumo(); desenharGrafico(); desenharExtremos(); desenharHoje(); desenharQuedas(); }
-
-const lista = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v.at(-1);
-const minuscula = s => /^(SSD|HD)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
-
-// ------------------------------------------------------------------ frase e cartões
-function desenharResumo() {
-  const r = REFS[D.ref], val = t => t.idx[D.ref];
-  const tipos = D.tipos.filter(t => val(t) != null).sort((a, b) => val(b) - val(a));
-  const altas = tipos.filter(t => val(t) >= 20), quedas = tipos.filter(t => val(t) <= -5), resto = tipos.filter(t => val(t) < 20);
-  const v = $('#veredito');
-  let classe, estado, tri, frase;
-  if (altas.length) {
-    const nomes = altas.map((t, i) => `${i ? minuscula(t.curto) : t.curto} (${variacaoGrande(val(t))})`);
-    const verbo = val(altas[0]) >= 100 ? (altas.length > 1 ? 'dispararam' : 'disparou') : (altas.length > 1 ? 'subiram' : 'subiu');
-    const fim = !resto.length ? '' : resto.every(t => val(t) <= 5) ? ' O resto do PC ficou no mesmo preço ou mais barato.'
-      : ` Das outras ${resto.length} peças, ${quedas.length} ${quedas.length === 1 ? 'ficou mais barata' : 'ficaram mais baratas'}.`;
-    [classe, estado, tri, frase] = ['alta', 'Em alta', 'sobe', `${lista(nomes)} ${verbo} ${r.frase}.${fim}`];
-  } else if (quedas.length * 2 >= tipos.length) {
-    [classe, estado, tri, frase] = ['queda', 'Mais barato', 'desce', `A maioria das peças está mais barata ${r.que}: ${lista(quedas.slice(-3).reverse().map((t, i) => `${i ? minuscula(t.curto) : t.curto} (${PCT(val(t))})`))}.`];
-  } else {
-    [classe, estado, tri, frase] = ['meio', 'Estável', 'neutro', `Os preços estão praticamente onde estavam ${r.frase.replace('em ', 'há ').replace('desde ', 'em ')}.`];
-  }
-  v.className = 'veredito ' + classe;
-  v.innerHTML = `<span class="estado">${TRI[tri]}${estado}</span><p>${esc(frase)}</p>`;
-
-  $('#cartoes').innerHTML = tipos.map(t => {
-    const x = val(t), s = sentido(x), c = t.idx[r.conta], forte = x >= 20 ? 'sobe' : x <= -5 ? 'desce' : '';
-    const outras = Object.entries(REFS).filter(([k]) => k !== D.ref).map(([k, o]) => `<span>${esc(o.curto)}: <b>${variacaoGrande(t.idx[k])}</b></span>`).join('');
-    return `<a class="cartao ${forte}" href="${hrefPeca(t)}"><span class="topo">${icone(t.id)}${esc(t.nome)}</span>
-      <span class="num ${s}">${TRI[s]}${variacaoGrande(x)}</span>
-      <span class="leg">${r.frase} · ${c.sobem} de ${c.total} categorias subiram</span>
-      <span class="mini">${spark(t.idx.pontos, cor(s === 'sobe' ? '--sobe' : s === 'desce' ? '--desce' : '--tinta-2'), 220, 40)}</span>
-      <span class="pe">${outras}</span></a>`;
-  }).join('');
-  $('#cartoes-nota').textContent = `Cada cartão resume as categorias daquela peça (por exemplo, cada chip de placa de vídeo ou cada capacidade de SSD): é a variação do meio entre elas, comparando a média das últimas 4 semanas com a de ${r.curto === 'antes da alta' ? 'julho e agosto de 2025' : r.curto + ' antes'}. A linha é o caminho desde 2022. Toque num cartão para abrir a peça.`;
+// ------------------------------------------------------------------ resumo do PC salvo
+async function desenharMeu() {
+  const pc = MeuPC.ler();
+  if (!pc) return;
+  const itens = await lerMeuPC(pc), faltam = itens.filter(i => !i.comprado);
+  const total = itens.reduce((t, i) => t + (i.comprado?.preco ?? i.preco), 0), antes = itens.reduce((t, i) => t + (i.comprado?.preco ?? i.precoSalvo), 0), dif = total - antes;
+  const queda = faltam.filter(i => i.estoque && i.p.dp <= -QUEDA_MIN);
+  $('#meu').innerHTML = `<a class="meu" href="meu-pc.html"><div><h2>Seu PC</h2><p>${!faltam.length ? 'Você já comprou todas as peças.' : queda.length ? `Hoje vale comprar: ${esc(emLista(queda.map(i => nomeMin(i.tipo))))}.` : `${faltam.length === 1 ? 'Falta 1 peça' : `Faltam ${faltam.length} peças`}. Nenhuma em promoção hoje.`} Toque para ver o que fazer com cada uma.</p></div>
+    <div class="v">${BRL0(Math.round(total))}<small class="${Math.abs(dif) < 1 ? '' : dif > 0 ? 'sobe' : 'desce'}">${Math.abs(dif) < 1 ? 'mesmo preço de quando salvou' : `${BRL0(Math.round(Math.abs(dif)))} ${dif > 0 ? 'a mais' : 'a menos'} que ao salvar`}</small></div></a>`;
+  $('#meu').hidden = false;
 }
 
-// ------------------------------------------------------------------ gráfico: todos os tipos na mesma régua
-const corDe = id => { const i = D.sel.indexOf(id); return i < 0 ? null : CORES[i]; };
-function desenharGrafico() {
-  $('#sel').innerHTML = D.tipos.map(t => `<button type="button" data-id="${t.id}" aria-pressed="${D.sel.includes(t.id)}" style="--c:var(${corDe(t.id) || '--tinta-2'})"><i></i>${esc(t.curto)}</button>`).join('');
-  for (const b of document.querySelectorAll('#sel button')) b.onclick = () => {
-    const id = b.dataset.id;
-    if (D.sel.includes(id)) D.sel = D.sel.filter(x => x !== id); else { if (D.sel.length >= 5) D.sel.shift(); D.sel.push(id); }
-    desenharGrafico();
-  };
-  const periodo = +$('#periodo').value, corte = periodo ? new Date(+parseData(D.info.ate) - periodo * 30.44 * DIA) : null;
-  const n0 = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 0});
-  const series = D.sel.map(id => D.tipos.find(t => t.id === id)).filter(Boolean).map(t => ({nome: t.curto, cor: cor(corDe(t.id)), lacuna: 21, semPontos: true,
-    pontos: t.idx.pontos.filter(q => !corte || q.x >= corte).map(q => ({x: q.x, y: q.y, rotuloX: 'semana de ' + dataBR(q.x), html: `mediana de ${q.n} categorias`}))}));
-  grafico($('#grafico'), series, {fmtY: n0, altura: 380, rotulosFim: true, marcos: [{x: parseData('2025-08-01'), rotulo: '= 100', lado: 'dir'}], vazio: 'Escolha uma peça nos botões acima.'});
+// ------------------------------------------------------------------ é uma boa hora?
+const ORDEM = ['cpu', 'placa-mae', 'ram', 'gpu', 'ssd', 'fonte', 'gabinete', 'cooler', 'monitor', 'hd'];
+let TIPOS = null;
+async function carregarHora() {
+  const info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
+  if (!info) { $('#sem-dados').hidden = false; return; }
+  const cats = await Promise.all(PECAS.map(p => pangolyTipo(p.pg, info.ate)));
+  TIPOS = PECAS.map((p, i) => ({...p, idx: indiceTipo(cats[i])})).filter(t => t.idx).map(t => ({...t, m: momento(t.idx, t)})).filter(t => t.m).sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
+  $('#hora-n').textContent = `Compara o preço médio das últimas 4 semanas (até ${dataBR(parseData(info.ate))}) com o de 3 e de 12 meses atrás, no Brasil. A linha mostra os últimos dois anos. Toque numa peça para ver os gráficos, os modelos e o preço de cada produto.`;
+  desenharHora();
+}
+function desenharHora() {
+  if (!TIPOS) return;
+  const nomes = v => esc(emLista(v.map(t => /^(SSD|HD)/.test(t.nome) ? t.nome : t.nome.charAt(0).toLowerCase() + t.nome.slice(1))));
+  const caras = TIPOS.filter(t => t.m.nivel === 'alta'), boas = TIPOS.filter(t => t.m.nivel === 'queda'), normais = TIPOS.length - caras.length - boas.length;
+  $('#hora-r').innerHTML = `${caras.length ? `Está caro: <b>${nomes(caras)}</b>. ` : 'Nenhuma peça está cara. '}${boas.length ? `Com bom preço: <b>${nomes(boas)}</b>. ` : ''}${normais ? `${normais === 1 ? 'A outra está' : 'As outras estão'} no preço normal.` : ''}`;
+  const corte = +TIPOS[0].idx.pontos.at(-1).x - 730 * DIA;
+  $('#hora-l').innerHTML = `<li class="cab" aria-hidden="true"><span></span><span>Peça</span><span></span><span>Dois anos</span><span>3 meses</span><span>1 ano</span></li>` + TIPOS.map(t => `<li><a href="${hrefPeca(t)}"><span class="i">${icone(t.id)}</span>
+    <span class="t"><b>${esc(t.nome)}</b><span>${esc(t.m.frase)}</span></span>
+    <span class="s"><span class="selo ${t.m.nivel}">${esc(t.m.selo)}</span></span>
+    <span class="m">${spark(t.idx.pontos.filter(q => q.x >= corte), cor(t.m.nivel === 'alta' ? '--sobe' : t.m.nivel === 'queda' ? '--desce' : '--tinta-2'), 96, 30)}</span>
+    <span class="n">${seta(t.idx.v3 == null ? null : Math.round(t.idx.v3))}</span><span class="n ano">${seta(Math.round(t.idx.v12))} <small>em 1 ano</small></span></a></li>`).join('');
+  $('#hora').hidden = false;
 }
 
-// ------------------------------------------------------------------ categorias que mais subiram e mais caíram
-function desenharExtremos() {
-  const r = REFS[D.ref];
-  const todas = D.tipos.flatMap(t => t.cats.filter(o => o.atual && !o.paradoDesde && o[D.ref] != null).map(o => ({...o, tipo: t, v: o[D.ref]})));
-  $('#ext-sub').textContent = `Entre as ${todas.length} categorias com preço mexendo (um chip de placa de vídeo, uma família de processador, uma capacidade de SSD…), as que mais mudaram ${r.frase}.`;
-  const coluna = (alvo, itens, classe) => {
-    const max = Math.max(...itens.map(o => Math.abs(o.v)), 1);
-    $(alvo).innerHTML = itens.map(o => `<li><a href="${hrefPeca(o.tipo)}${o.tipo.href ? '' : '#desde'}"><span class="n">${esc(o.nome)}<small>${esc(o.tipo.nome)}</small></span>
-      <span class="v ${classe}">${variacaoGrande(o.v)}<small>hoje ${BRL0(o.agora)}</small></span>
-      <span class="b"><span style="width:${(Math.abs(o.v) / max * 100).toFixed(1)}%;background:var(--${classe})"></span></span></a></li>`).join('') || '<li class="nota">Nenhuma.</li>';
-  };
-  const sobe = todas.filter(o => o.v > 3).sort((a, b) => b.v - a.v).slice(0, 6), desce = todas.filter(o => o.v < -3).sort((a, b) => a.v - b.v).slice(0, 6);
-  $('#h-sobe').innerHTML = `${TRI.sobe} Mais subiram`; $('#h-desce').innerHTML = `${TRI.desce} Mais caíram`;
-  coluna('#rank-sobe', sobe, 'sobe'); coluna('#rank-desce', desce, 'desce');
+// ------------------------------------------------------------------ quedas de hoje
+let DIAS = null;
+async function carregarQuedas() {
+  DIAS = (await Promise.all(Object.keys(DIARIO).map(lerDiario))).filter(Boolean);
+  const dia = DIAS.map(d => d.hoje).filter(Boolean).sort().at(-1), n = DIAS.reduce((t, d) => t + Object.values(d.produtos).filter(p => p.hojeVisto && p.v != null && !p.marketplace).length, 0);
+  if (dia) $('#estado').innerHTML = `${n.toLocaleString('pt-BR')} produtos com preço lido em <b>${dataBR(parseData(dia))}</b>.`;
+  desenharQuedas();
 }
-
-// ------------------------------------------------------------------ hoje na loja (leitura diária da KaBuM)
-function desenharHoje() {
-  const blocos = [];
-  const ultimo = linhas => { const d = linhas.map(l => l.data).sort().at(-1); return linhas.filter(l => l.data === d); };
-  const bloco = (p, rot, val, uni, l) => blocos.push(`<a class="leitura" href="${hrefPeca(p)}#hoje" style="text-decoration:none"><div class="rot">${icone(p.id).replace('<svg', '<svg width="18" height="18"')}${esc(rot)}</div>
-    <div class="val">${BRL(val)}${uni ? `<small>${uni}</small>` : ''}</div><div class="pe">${esc(l.n)} produtos · ${dataBR(parseData(l.data))} ${tagFonte(l.fonte)}</div></a>`);
-  const peca = id => PECAS.find(p => p.id === id);
-  for (const t of ['DDR4', 'DDR5']) { const l = ultimo(D.loja.ram).find(x => x.tipo === t && x.gb === 'todas'); if (l) bloco(peca('ram'), `Memória ${t}`, +l.mediana_por_gb, 'por GB', l); }
-  const nv = ultimo(D.loja.ssd).find(x => x.grupo === 'NVMe'); if (nv?.mediana_por_tb) bloco(peca('ssd'), 'SSD NVMe', +nv.mediana_por_tb, 'por TB', nv);
-  for (const id of ['gpu', 'cpu']) { const l = ultimo(D.loja[id]).sort((a, b) => b.n - a.n)[0]; if (l && +l.n >= 3) bloco(peca(id), l.grupo, +l.mediana, '', l); }
-  $('#hoje').hidden = !blocos.length;
-  $('#hoje-leituras').innerHTML = blocos.join('');
-  $('#hoje-sub').textContent = 'Preço típico (mediana) à vista na KaBuM, lido todo dia. Na placa de vídeo, o chip com mais anúncios.';
-}
-
-// ------------------------------------------------------------------ caíram de preço (as 4 maiores quedas de hoje; a lista toda em ofertas.html)
-async function desenharQuedas() {
-  const ds = (await Promise.all(Object.keys(DIARIO).map(lerDiario))).filter(Boolean);
-  const quedas = ds.flatMap(d => Object.values(d.produtos)).filter(p => p.hojeVisto && p.v != null && !p.marketplace && p.dp <= -QUEDA_MIN).sort((a, b) => a.dp - b.dp);
-  if (!quedas.length) return;
-  const dia = ds.map(d => d.hoje).sort().at(-1);
-  $('#quedas-sub').textContent = `${quedas.length} ${quedas.length === 1 ? 'produto está' : 'produtos estão'} na KaBuM em ${dataBR(parseData(dia))} pelo menos ${QUEDA_MIN}% abaixo do preço da semana anterior. Os maiores descontos:`;
-  $('#quedas-lista').innerHTML = quedas.slice(0, 4).map(p => `<a class="leitura" href="${DIARIO[p.tipo].pagina(p.id)}" style="text-decoration:none"><div class="rot">${icone(p.tipo).replace('<svg', '<svg width="18" height="18"')}${esc(DIARIO[p.tipo].nome)}</div>
-    <div class="val">${BRL(p.v)}</div><div class="fichas">${ficha(p.dp, `antes ${BRL0(p.med)}`)}${p.noMinimo ? '<span class="selo-min">menor já visto</span>' : ''}</div>
+function desenharQuedas() {
+  if (!DIAS) return;
+  const quedas = quedasDe(DIAS);
+  $('#quedas').hidden = !quedas.length;
+  // Uma de cada tipo primeiro, para a lista não ser só de uma peça.
+  const vistos = new Set(), variadas = quedas.filter(p => !vistos.has(p.tipo) && vistos.add(p.tipo)), quatro = [...variadas, ...quedas.filter(p => !variadas.includes(p))].slice(0, 4);
+  $('#quedas-sub').textContent = quedas.length === 1 ? 'Um produto está bem abaixo do preço da última semana.' : `${quedas.length} produtos estão bem abaixo do preço da última semana. Alguns deles:`;
+  $('#quedas-lista').innerHTML = quatro.map(p => `<a class="leitura" href="${DIARIO[p.tipo].pagina(p.id)}" style="text-decoration:none"><div class="rot">${icone(p.tipo).replace('<svg', '<svg width="18" height="18"')}${esc(DIARIO[p.tipo].nome)}</div>
+    <div class="val">${BRL(p.v)}</div><div class="fichas">${ficha(Math.round(p.dp), `era ${BRL0(Math.round(p.med))}`)}${p.noMinimo ? '<span class="selo-min">menor já visto</span>' : ''}</div>
     <div class="mini">${spark(p.pontos, cor('--desce'), 300, 44, cor('--desce-f'))}</div>
     <div class="pe" title="${esc(p.titulo)}">${esc(nomeProduto(p.titulo))}</div></a>`).join('');
-  $('#quedas').hidden = false;
 }
-
-carregar();
+aoTrocarTema = () => { desenharHora(); desenharQuedas(); };
+desenharMeu(); carregarHora(); carregarQuedas();
 </script>
 </body>
 </html>

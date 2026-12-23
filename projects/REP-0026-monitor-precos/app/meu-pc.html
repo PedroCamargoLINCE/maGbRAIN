@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de preços: meu PC</title>
+<meta name="description" content="Acompanhe o preço do PC que você está montando: total dia a dia, o que comprar agora, o que esperar, o que trazer dos EUA e aviso por e-mail.">
+<link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
+<style>
+.topo-pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:stretch}
+.total-pc{display:flex;flex-direction:column}
+.total-pc .r{font-weight:600;font-size:.9rem;color:var(--tinta-2)}
+.total-pc .t{font-family:var(--display);font-weight:700;font-size:clamp(2.5rem,6vw,3.5rem);line-height:1.05;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.total-pc p{margin:0;color:var(--tinta-2);font-size:.95rem}
+.anda{margin-top:auto;padding-top:18px}
+.anda .tr{height:10px;border-radius:5px;background:var(--grade);overflow:hidden} .anda .tr span{display:block;height:100%;background:var(--desce);border-radius:5px}
+.anda p{margin-top:8px;font-size:.88rem}
+.fazer{margin:16px 0 0;padding:16px 20px;border-radius:16px;background:var(--neutro-f)} .fazer.queda{background:var(--desce-f)}
+.fazer p{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(1.1rem,2.4vw,1.35rem);line-height:1.3;letter-spacing:-.015em}
+.itens-pc{list-style:none;margin:14px 0 0;padding:0;background:var(--sup);border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) 112px 150px;gap:4px 18px;align-items:start;padding:18px 20px;border-top:1px solid var(--grade)}
+.item:first-child{border-top:0}
+.item .i svg{display:block;width:26px;height:26px;color:var(--tinta-2)}
+.item .rot{font-size:.8rem;font-weight:600;color:var(--tinta-2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:3px}
+.item .nome{font-weight:700;line-height:1.3} .item .nome a{text-decoration:none} .item .nome a:hover{text-decoration:underline}
+.item .frase{margin:4px 0 0;font-size:.92rem;color:var(--tinta-2);max-width:62ch}
+.item .m svg{display:block;width:112px;height:34px} .item .m small{display:block;font-size:.74rem;color:var(--tinta-2);line-height:1.35;margin-top:2px}
+.item .p{text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}
+.item .p b{font-family:var(--display);font-size:1.3rem;letter-spacing:-.02em;white-space:nowrap} .item .p small{display:block;font-size:.79rem;color:var(--tinta-2)}
+.item .f{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px;font-size:.88rem}
+.item .troca{grid-column:2/-1;margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--realce);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.9rem}
+.item .troca span{flex:1 1 260px;min-width:0}
+.item.ok{background:var(--realce)} .item.ok .nome{color:var(--tinta-2)}
+.botao.peq{padding:4px 13px;font-size:.84rem} .botao.leve{border-color:var(--linha)} .botao.leve:hover{border-color:var(--tinta)}
+.botao.cheio{background:var(--tinta);color:var(--papel)} .botao.cheio:hover{background:var(--tinta-2);border-color:var(--tinta-2)}
+.lk{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.selo{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--neutro-f);color:var(--tinta);white-space:nowrap}
+.selo.alta{background:var(--sobe-f);color:var(--sobe)} .selo.queda{background:var(--desce-f);color:var(--desce)}
+.paguei{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.paguei input,.opc input,.opc select{font-size:.92rem;color:var(--tinta);background:var(--sup);border:1px solid var(--linha);border-radius:9px;padding:5px 9px}
+.paguei input{width:120px} .opc input{width:72px}
+.opc{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 14px;font-size:.88rem;font-weight:600;color:var(--tinta-2)} .opc label{display:flex;gap:8px;align-items:center}
+.eua-r{margin:0 0 14px;font-family:var(--display);font-weight:600;font-size:1.2rem;line-height:1.3;letter-spacing:-.015em}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+td .selo{font-size:.74rem}
+.comeco{max-width:640px;margin:10px auto 0;text-align:center;padding:36px 24px} .comeco h2{margin:0 0 8px;font-size:1.5rem} .comeco p{margin:0 0 18px;color:var(--tinta-2)}
+.comeco ol{text-align:left;margin:0 auto 22px;max-width:44ch;padding-left:22px;color:var(--tinta-2)} .comeco li{margin:6px 0} .comeco b{color:var(--tinta)}
+.comeco .acoes{justify-content:center} a.botao{text-decoration:none;display:inline-block}
+@media (max-width:860px){.topo-pc{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:680px){
+  #eua-t tr:first-child{display:none} #eua-t table,#eua-t tbody{display:block}
+  #eua-t tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:14px 0;border-top:1px solid var(--grade)}
+  #eua-t td{border:0;padding:0;text-align:left} #eua-t td:first-child{grid-column:1/3;font-weight:700} #eua-t td:last-child{grid-column:3;grid-row:1;text-align:right} #eua-t td:nth-child(2){grid-column:1/-1}
+  #eua-t td[data-l]::before{content:attr(data-l);display:block;font-size:.74rem;font-weight:600;color:var(--tinta-2)}
+  .item{grid-template-columns:24px minmax(0,1fr) auto;gap:4px 12px;padding:15px 14px}
+  .item .i svg{width:22px;height:22px} .item .c{grid-column:2/-1} .item .m{grid-column:2;grid-row:2;margin-top:8px} .item .p{grid-column:3;grid-row:2;margin-top:8px}
+}
+</style>
+</head>
+<body>
+<header class="barra" id="barra"></header>
+<script src="painel.js?v=2026-12-23c"></script>
+<script src="seguir.js?v=2026-12-23c"></script>
+<script src="meupc.js?v=2026-12-23c"></script>
+<script>barra('meupc');</script>
+<main>
+<div class="cabeca"><div><h1>Meu PC</h1><p class="quando" id="estado"></p></div></div>
+
+<div id="vazio" class="painel comeco" hidden>
+  <h2>Você ainda não está acompanhando um PC</h2>
+  <p>Monte um e guarde aqui. Todo dia o site lê o preço de cada peça de novo.</p>
+  <ol><li><b>Monte o PC</b>, escolhendo as peças ou só dizendo quanto quer gastar.</li><li>Toque em <b>Acompanhar este PC</b>.</li><li>Volte aqui para ver <b>o que comprar agora, o que esperar</b> e quanto falta.</li></ol>
+  <div class="acoes"><a class="botao cheio" href="montar.html">Montar meu PC</a></div>
+</div>
+
+<div id="conteudo" hidden>
+<div class="topo-pc">
+  <div class="painel total-pc" id="total"></div>
+  <div class="painel"><div id="grafico"></div></div>
+</div>
+<div class="fazer" id="fazer" role="status"></div>
+
+<section aria-labelledby="t-pecas" style="margin-top:32px">
+  <h2 id="t-pecas">Peça por peça</h2>
+  <p class="sub" style="margin-bottom:0">O selo diz o que fazer hoje. Comprou uma? Marque e ponha quanto pagou.</p>
+  <ul class="itens-pc" id="itens"></ul>
+  <div class="acoes"><a class="botao" id="editar" href="montar.html">Trocar peças no montador</a><button type="button" class="botao leve" id="apagar">Parar de acompanhar</button></div>
+</section>
+
+<section id="aviso" aria-labelledby="t-aviso">
+  <h2 id="t-aviso">Receber um e-mail quando baixar</h2>
+  <p class="sub">O monitor confere os preços uma vez por dia e manda o aviso, mesmo com este site fechado.</p>
+  <div class="painel">
+    <div class="opc"><label>Me avise quando uma peça cair <select id="av-pct"><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option></select> ou mais</label></div>
+    <div class="acoes" style="margin-top:0"><a class="botao cheio" id="av-ir" target="_blank" rel="noopener">Criar meu aviso</a></div>
+    <p class="nota">Precisa de uma conta gratuita no <a href="https://github.com/signup" target="_blank" rel="noopener">GitHub</a>: é ele que manda o e-mail. O botão abre um pedido já preenchido, com as peças que faltam e o total; é só apertar o botão verde. O pedido é público (mostra as peças e os preços, não o seu e-mail). Para parar, feche o pedido.</p>
+  </div>
+</section>
+
+<section id="eua" aria-labelledby="t-eua" hidden>
+  <h2 id="t-eua">Alguém vai aos EUA?</h2>
+  <p class="sub">O que mais compensa trazer na mala, entre as peças que faltam, sem deixar o imposto comer a economia.</p>
+  <div class="painel">
+    <div class="opc"><label>Viajantes <input type="number" id="viaj" min="1" max="9" value="1"></label><label>Imposto da loja (sales tax) <input type="number" id="tax" min="0" max="15" step="0.1" value="6.5"> %</label></div>
+    <p class="eua-r" id="eua-r"></p>
+    <div class="rolagem" id="eua-t"></div>
+    <div class="acoes" id="eua-a"></div>
+    <p class="nota" id="eua-n"></p>
+  </div>
+</section>
+
+<section aria-labelledby="t-como">
+  <h2 id="t-como">Como as contas são feitas</h2>
+  <div class="sanfona" style="margin-top:12px">
+    <details><summary>Como sai o conselho de cada peça</summary><p>O preço de hoje é comparado com a mediana das 7 leituras anteriores do mesmo produto. "Compre agora": 5% ou mais abaixo dela, ou 3% abaixo e no menor preço já lido. "Espere um pouco": 3% ou mais acima. No meio, vale o caminho da categoria inteira nos últimos 3 meses (Pangoly): subindo 5% ou mais, "Não demore"; caindo 5% ou mais, "Sem pressa". É uma regra simples em cima do passado, não uma previsão.</p></details>
+    <details><summary>O que é "parecida e mais barata"</summary><p>Mesmo chip de placa de vídeo e mesma memória dela, mesmo processador, mesma capacidade e tipo de memória ou SSD, mesma potência e selo de fonte, mesmo chipset, memória e tamanho (ou menor) de placa-mãe, mesmo tipo de cooler, gabinete ou monitor. E nada pior no que o anúncio informa: ventoinhas do gabinete, watts que o cooler aguenta, Hz do monitor, velocidade da memória e geração do SSD. Só entram produtos vendidos pela própria KaBuM e pelo menos 3% mais baratos. Marca, garantia e visual podem mudar: abra o anúncio antes de trocar.</p></details>
+    <details><summary>O total de cada dia</summary><p>Soma o preço à vista lido em cada dia. Antes da primeira leitura de um produto, vale o primeiro preço dele; em dia sem estoque, o último preço visto. Peça comprada entra pelo que você pagou só no total de hoje. O gráfico usa as peças que estão na lista agora.</p></details>
+    <details><summary>A conta dos EUA</summary><p>Preço de lá mais o imposto da loja, em reais pelo dólar PTAX, com o IOF do cartão. Cada viajante traz até US$ 1.000 sem imposto; o que passar paga 50%, e uma peça não pode ser dividida entre duas pessoas. O site testa todas as combinações das peças que faltam e fica com a que mais economiza depois do imposto. Gabinete, monitor e cooler ficam de fora: ocupam a mala ou quebram fácil. Quando não há o mesmo produto lá, a conta usa o mais barato do mesmo tipo (≈).</p></details>
+    <details><summary>Onde isso fica guardado</summary><p>Só neste navegador. Se limpar os dados dele ou trocar de aparelho, a lista não vai junto; para levar, abra o montador e use "Copiar link".</p></details>
+  </div>
+</section>
+</div>
+<footer>Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Preços são referência, não oferta: confira sempre na loja.</footer>
+</main>
+
+<script>
+'use strict';
+const D = {itens: [], idx: {}, abrindo: null};
+const r0 = v => BRL0(Math.round(v)), nomeTipo = i => DIARIO[i.tipo].nome, min = i => nomeMin(i.tipo);
+const pecaDe = i => PECAS.find(p => p.id === i.tipo), faltam = () => D.itens.filter(i => !i.comprado);
+const FORA_DA_MALA = ['gabinete', 'monitor', 'cooler'];
+
+async function carregar() {
+  const pc = D.pc = MeuPC.ler();
+  $('#vazio').hidden = !!pc; $('#conteudo').hidden = !pc;
+  if (!pc) return;
+  const [itens, info, eua, regras, cambio] = await Promise.all([lerMeuPC(pc), pegar('dados/fontes/pangoly/categorias.json', 'json'), pegar('dados/eua/produtos.csv'), pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv')]);
+  D.itens = itens;
+  const dolar = (cambio || []).filter(l => +l.ptax_venda > 0).at(-1);
+  if (eua?.length && regras && dolar) D.eua = {linhas: eua, ptax: +dolar.ptax_venda, iof: regras.iof.at(-1)[1], cota: regras.cota_bagagem_usd};
+  const s = lerLS('monitor-eua', {});
+  if (s.viaj >= 1 && s.viaj <= 9) $('#viaj').value = s.viaj;
+  if (s.tax >= 0 && s.tax <= 15) $('#tax').value = s.tax;
+  desenhar();
+  if (info) {
+    await Promise.all([...new Set(itens.map(i => i.tipo))].map(async t => { const p = PECAS.find(x => x.id === t); D.idx[t] = indiceTipo(await pangolyTipo(p.pg, info.ate)); }));
+    desenhar();
+  }
+}
+const conselhoDe = i => conselho(i.p, D.idx[i.tipo], pecaDe(i));
+
+function desenhar() {
+  const dia = D.itens.map(i => i.dia).filter(Boolean).sort().at(-1);
+  $('#estado').innerHTML = `Acompanhando desde ${dataBR(parseData(D.pc.desde))}${dia ? ` · preços de <b>${dataBR(parseData(dia))}</b> na KaBuM` : ''}`;
+  $('#editar').href = 'montar.html#' + (D.pc.hash || '');
+  desenharTotal(); desenharFazer(); desenharItens(); desenharAviso(); desenharEUA();
+}
+function desenharTotal() {
+  const f = faltam(), c = D.itens.filter(i => i.comprado), gasto = c.reduce((t, i) => t + i.comprado.preco, 0), falta = f.reduce((t, i) => t + i.preco, 0), total = gasto + falta;
+  const antes = gasto + f.reduce((t, i) => t + i.precoSalvo, 0), dif = total - antes;
+  $('#total').innerHTML = `<div class="r">${c.length ? 'Total do PC (pago + o que falta)' : 'O PC inteiro, hoje'}</div><div class="t">${r0(total)}</div>
+    <p>${Math.abs(dif) < 1 ? 'Mesmo preço de quando você começou a acompanhar.' : `<b class="${dif > 0 ? 'sobe' : 'desce'}">${r0(Math.abs(dif))} ${dif > 0 ? 'mais caro' : 'mais barato'}</b> que quando você começou a acompanhar.`}</p>
+    <div class="anda"><div class="tr" role="img" aria-label="${c.length} de ${D.itens.length} peças compradas"><span style="width:${c.length / D.itens.length * 100}%"></span></div><p>${c.length ? `${c.length} de ${D.itens.length} peças compradas por ${r0(gasto)}. ${f.length ? `Faltam ${r0(falta)}.` : 'PC completo!'}` : `Nenhuma das ${D.itens.length} peças comprada ainda.`}</p></div>`;
+  const pts = totalPorDia(D.itens);
+  if (pts.length < 2) $('#grafico').innerHTML = '<div class="vazio">O gráfico do total aparece a partir da segunda leitura.</div>';
+  else grafico($('#grafico'), [{nome: 'Total do PC', cor: cor('--s1'), degrau: true, semPontos: pts.length > 20, pontos: pts}], {fmtY: r0, altura: 210});
+}
+function desenharFazer() {
+  const v = faltam().map(i => ({i, c: conselhoDe(i)})), com = s => v.filter(x => x.c.selo === s).map(x => min(x.i));
+  const agora = com('Compre agora'), cedo = com('Não demore'), espere = [...com('Espere um pouco'), ...com('Sem pressa')], fora = com('Sem estoque');
+  const el = $('#fazer');
+  el.className = 'fazer ' + (agora.length ? 'queda' : '');
+  el.innerHTML = `<p>${!v.length ? 'Você já comprou tudo. Boa montagem!' : [agora.length ? `Hoje vale comprar: ${esc(emLista(agora))}.` : 'Nenhuma peça da sua lista está em promoção hoje.', cedo.length ? `Não demore com ${esc(emLista(cedo))}: ${cedo.length > 1 ? 'os preços vêm' : 'o preço vem'} subindo.` : '', espere.length ? `Dá para esperar: ${esc(emLista(espere))}.` : '', fora.length ? `Sem estoque: ${esc(emLista(fora))}.` : ''].filter(Boolean).join(' ')}</p>`;
+}
+function desenharItens() {
+  $('#itens').innerHTML = D.itens.map(i => {
+    const c = i.comprado ? null : conselhoDe(i), p = i.p, dif = i.preco - i.precoSalvo;
+    const cab = `<li class="item ${i.comprado ? 'ok' : ''}" data-slot="${i.slot}"><span class="i">${icone(i.tipo)}</span><div class="c"><div class="rot">${esc(nomeTipo(i))} ${c ? `<span class="selo ${c.nivel}">${c.selo}</span>` : '<span class="selo queda">Comprada</span>'}</div>
+      <div class="nome"><a href="${DIARIO[i.tipo].pagina(i.id)}" title="${esc(p?.titulo || i.nome)}">${esc(i.nome)}</a></div>${c ? `<p class="frase">${esc(c.frase)}</p>` : ''}</div>`;
+    if (i.comprado) return cab + `<div class="m"></div><div class="p"><b>${BRL(i.comprado.preco)}</b><small>pago em ${dataBR(parseData(i.comprado.em)).slice(0, 5)}</small><small>${i.estoque ? `hoje ${BRL(p.v)}` : ''}</small></div><div class="f"><button type="button" class="lk" data-a="voltar">Desfazer compra</button></div></li>`;
+    return cab + `<div class="m">${p?.pontos?.length > 1 ? `${spark(p.pontos, cor('--tinta-2'), 112, 34)}<small>${p.min === p.max ? 'sem mudança' : `${r0(p.min)} a ${r0(p.max)}`} em ${p.leituras} leituras</small>` : ''}</div>
+      <div class="p"><b>${BRL(i.preco)}</b>${i.estoque ? '<small>à vista</small>' : '<small>último preço</small>'}${Math.abs(dif) >= 1 ? `<small class="${dif > 0 ? 'sobe' : 'desce'}">${dif > 0 ? '+' : '−'}${r0(Math.abs(dif))} desde que salvou</small>` : ''}</div>
+      ${i.barato ? `<div class="troca"><span><b>${i.estoque ? `Parecida, ${r0(p.v - i.barato.v)} mais barata` : 'Parecida, com estoque'}:</b> <a href="${esc(i.barato.link)}" target="_blank" rel="noopener">${esc(nomeProduto(i.barato.titulo))}</a>, ${BRL(i.barato.v)}</span><button type="button" class="botao peq" data-a="trocar">Trocar por esta</button></div>` : ''}
+      <div class="f">${D.abrindo === i.slot ? `<form class="paguei"><label>Paguei R$ <input type="text" inputmode="decimal" value="${i.preco.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}" aria-label="Quanto pagou, em reais"></label><button class="botao cheio peq">Guardar</button><button type="button" class="lk" data-a="cancelar">Cancelar</button></form>`
+        : `${p?.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Ver na KaBuM</a>` : ''}<a href="${DIARIO[i.tipo].pagina(i.id)}">Histórico</a><button type="button" class="lk" data-a="comprei">Já comprei</button><button type="button" class="lk" data-a="tirar">Tirar</button>`}</div></li>`;
+  }).join('');
+}
+// Guarda a mudança de uma peça (null tira da lista) e atualiza também o endereço usado pelo botão do montador.
+async function mudarItem(slot, novo) {
+  const itens = D.pc.itens.map(i => i.slot === slot ? novo && {...i, ...novo} : i).filter(Boolean), q = new URLSearchParams(D.pc.hash || '');
+  if (!novo) q.delete(slot); else if (novo.id) { q.set(slot, novo.id); q.delete('pronto'); }
+  if (!itens.length) { MeuPC.apagar(); return carregar(); }
+  for (const i of itens) if (!i.comprado) delete i.comprado;
+  D.pc = MeuPC.gravar({...D.pc, itens, hash: q.toString()});
+  D.itens = await lerMeuPC(D.pc); D.abrindo = null; desenhar();
+}
+$('#itens').onclick = ev => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  const slot = b.closest('.item').dataset.slot, i = D.itens.find(x => x.slot === slot), a = b.dataset.a;
+  if (a === 'comprei' || a === 'cancelar') { D.abrindo = a === 'comprei' ? slot : null; desenharItens(); $('.paguei input')?.select(); }
+  else if (a === 'voltar') mudarItem(slot, {comprado: null});
+  else if (a === 'tirar') mudarItem(slot, null);
+  else if (a === 'trocar') mudarItem(slot, {id: i.barato.id, nome: nomeProduto(i.barato.titulo), preco: i.barato.v, desde: isoHoje()});
+};
+$('#itens').onsubmit = ev => {
+  ev.preventDefault();
+  const inp = ev.target.querySelector('input'), v = +inp.value.replace(/[^\d,]/g, '').replace(',', '.');
+  if (!(v > 0)) { inp.focus(); return; }
+  mudarItem(ev.target.closest('.item').dataset.slot, {comprado: {preco: v, em: isoHoje()}});
+};
+$('#apagar').onclick = () => { const b = $('#apagar'); if (b.dataset.certeza) { MeuPC.apagar(); carregar(); return; } b.dataset.certeza = 1; b.textContent = 'Toque de novo para apagar a lista'; setTimeout(() => { delete b.dataset.certeza; b.textContent = 'Parar de acompanhar'; }, 4000); };
+
+// ------------------------------------------------------------------ e-mail
+function desenharAviso() {
+  const f = faltam().filter(i => i.p), k = 1 - $('#av-pct').value / 100, chave = i => `${i.tipo}:${i.id}`;
+  $('#aviso').hidden = !f.length;
+  if (!f.length) return;
+  const linhas = f.map(i => ({chave: chave(i), alvo: Math.floor(i.preco * k), nome: i.nome}));
+  if (f.length > 1) linhas.unshift({chave: 'soma ' + f.map(chave).join('+'), alvo: Math.floor(f.reduce((t, i) => t + i.preco, 0) * k), nome: 'o PC inteiro'});
+  $('#av-ir').href = linkAviso(linhas);
+}
+$('#av-pct').onchange = desenharAviso;
+
+// ------------------------------------------------------------------ EUA
+function desenharEUA() {
+  const E = D.eua, cs = D.itens.find(i => i.tipo === 'gabinete')?.p;
+  if (!E) return;
+  const tax = Math.min(15, Math.max(0, +$('#tax').value || 0)), viajantes = Math.min(9, Math.max(1, Math.round(+$('#viaj').value) || 1));
+  const v = faltam().filter(i => i.p && !FORA_DA_MALA.includes(i.tipo)).map(i => {
+    const a = acharNosEUA(E.linhas, {peca: i.tipo, link: i.p.link, grupo: grupoDe(i.p), vram: i.p.vram, ddr: i.p.ddr, formaMax: cs ? ORDEM_FORMA[cs.forma] : null});
+    if (!a) return null;
+    const usd = +a.e.usd * (1 + tax / 100), brl = usd * E.ptax * (1 + E.iof);
+    return {i, ...a, usd, brl, economia: i.preco - brl};
+  }).filter(Boolean);
+  $('#eua').hidden = !v.length;
+  if (!v.length) return;
+  const m = melhorMala(v, {cota: E.cota, viajantes, ptax: E.ptax}), sim = new Set(m.ids);
+  $('#eua-r').innerHTML = m.ids.length ? `Traga ${esc(emLista(m.ids.map(k => min(v[k].i))))}: economia de <b class="desce">${r0(m.economia)}</b>${m.imposto ? `, já pagando ${r0(m.imposto)} de imposto por passar da cota` : ', dentro da cota'}.` : 'Com os preços de hoje, não compensa trazer nenhuma das peças que faltam.';
+  $('#eua-t').innerHTML = `<table><tr><th>Peça</th><th>Nos EUA</th><th class="num">Na mala</th><th class="num">Aqui</th><th class="num">Diferença</th><th></th></tr>${v.map((x, k) => `<tr><td>${esc(nomeTipo(x.i))}</td><td><div class="prod-t"><a href="${esc(x.e.link)}" target="_blank" rel="noopener">${esc(x.e.nome)}</a></div><div class="prod-m">${x.igual ? 'mesmo produto' : '≈ parecido, o mais barato do tipo'} · ${esc(x.e.loja.replace(' (in store)', ', loja física'))}</div></td>
+    <td class="num" data-l="Na mala">${r0(x.brl)}<br><small>${USD(x.usd, 2)}</small></td><td class="num" data-l="Aqui">${r0(x.i.preco)}</td><td class="num" data-l="Diferença"><b class="${x.economia > 0 ? 'desce' : 'sobe'}">${x.economia > 0 ? '−' : '+'}${r0(Math.abs(x.economia))}</b></td><td>${sim.has(k) ? '<span class="selo queda">Traga</span>' : x.economia > 0 ? '<span class="selo">Não cabe bem</span>' : '<span class="selo">Compre aqui</span>'}</td></tr>`).join('')}</table>`;
+  $('#eua-a').innerHTML = m.ids.length ? '<button type="button" class="botao cheio" id="eua-lista">Pôr na lista de compras</button><a class="botao" href="comprar-eua.html#lista">Abrir a lista dos EUA</a>' : '<a class="botao" href="comprar-eua.html">Ver outros preços dos EUA</a>';
+  $('#eua-n').textContent = `As peças escolhidas somam ${USD(m.usd, 2)} de US$ ${(E.cota * viajantes).toLocaleString('pt-BR')} de cota. Preços dos EUA de ${dataBR(parseData(v[0].e.data))}, dólar a ${BRL(E.ptax)}. Confira na loja antes de viajar; a garantia costuma valer só lá.`;
+  const b = $('#eua-lista');
+  if (b) b.onclick = () => { const s = lerLS('monitor-eua', {}), ids = m.ids.map(k => v[k].e.id); gravarLS('monitor-eua', {...s, tax, viaj: viajantes, lista: [...(s.lista || []).filter(id => !ids.includes(id)), ...ids]}); b.textContent = 'Pronto, está na lista'; b.disabled = true; };
+}
+$('#viaj').oninput = $('#tax').oninput = desenharEUA;
+aoTrocarTema = () => { if (D.pc && D.itens.length) desenhar(); };
+addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(() => { if (D.itens.length) desenharTotal(); }, 150); });
+carregar();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 name: Monitor de preços (coleta diária)
-# REP-0026: lê os preços da KaBuM (memória RAM, placa de vídeo, processador e SSD) e o spot da TrendForce uma vez por dia,
+# REP-0026: lê os preços da KaBuM (memória RAM e todas as outras peças do PC) e o spot da TrendForce uma vez por dia,
 # grava em projects/REP-0026-monitor-precos/app/dados/ e republica o mapa.
 on:
   schedule:
@@ -8,9 +8,15 @@ on:
     branches: [main]
     paths: [projects/REP-0026-monitor-precos/coleta/coletar.py, projects/REP-0026-monitor-precos/coleta/componentes.py, .github/workflows/monitor-precos.yml]
   workflow_dispatch:
+    inputs:
+      so:
+        description: 'Só estas peças (ex.: fonte,cooler); vazio = tudo, com a memória e o spot'
+        required: false
+        default: ''
 permissions:
   contents: write
   actions: write
+  issues: write   # avisos de preço (coleta/avisos.py)
 concurrency:
   group: monitor-precos-diaria-${{ github.ref }}
   cancel-in-progress: false
@@ -23,16 +29,28 @@ jobs:
         with:
           python-version: '3.12'
       - name: Coletar
+        if: ${{ !inputs.so }}
         run: python projects/REP-0026-monitor-precos/coleta/coletar.py
-      - name: Coletar placa de vídeo, processador e SSD
+      - name: Coletar as outras peças
         # Uma falha aqui não apaga a coleta da memória RAM.
         continue-on-error: true
-        run: python projects/REP-0026-monitor-precos/coleta/componentes.py
+        env:
+          SO: ${{ inputs.so }}
+        run: python projects/REP-0026-monitor-precos/coleta/componentes.py --so "$SO"
+      - name: Feed de quedas
+        continue-on-error: true
+        run: python projects/REP-0026-monitor-precos/coleta/avisos.py feed
+      - name: Avisar quem pediu
+        if: github.ref == 'refs/heads/main' && !inputs.so
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python projects/REP-0026-monitor-precos/coleta/avisos.py conferir
       - name: Gravar os dados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/REP-0026-monitor-precos/app/dados
+          git add projects/REP-0026-monitor-precos/app/dados projects/REP-0026-monitor-precos/app/ofertas.xml projects/REP-0026-monitor-precos/coleta/avisos_estado.json
           if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
           git commit -m "REP-0026: coleta de preços de $(TZ=America/Sao_Paulo date +%F)"
           git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
