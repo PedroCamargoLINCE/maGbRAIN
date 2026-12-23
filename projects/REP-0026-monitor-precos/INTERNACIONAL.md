@@ -50,7 +50,22 @@ Limites: preço de até uma semana e meia atrás; só os 100 mais procurados; o 
 
 ICMS por dentro: total = (valor + II) / (1 − ICMS). AliExpress cobra em reais e é certificado; Newegg e Micro Center cobram em dólar no cartão (soma o IOF) e são tratados como não certificados.
 
-**Comprado nos EUA** (sem importação): preço + sales tax (0% em estados sem esse imposto; 6,5% em Orlando) × PTAX × (1 + IOF). Cota de bagagem de US$ 1.000 por viajante em voo; pentes de memória cabem nela.
+**Comprado nos EUA** (sem importação): preço + sales tax (0% em estados sem esse imposto; 6,5% em Orlando, na tabela da memória) × PTAX × (1 + IOF). Cota de bagagem de US$ 1.000 por viajante em voo; pentes de memória cabem nela.
+
+Em `comprar-eua.html`, `meu-pc.html` e `montar.html`, quem visita escolhe o destino (`DESTINOS` em `app/painel.js`), e a escolha vale nas três páginas. Sem escolha, vale New Jersey. Alíquotas totais lidas em 23/12/2026; confira de novo a cada semestre:
+
+| Destino | Alíquota | Fonte |
+|---|---|---|
+| New Jersey | 6,625% | [NJ Division of Taxation, SU-4](https://nj.gov/treasury/taxation/pdf/pubs/sales/su4.pdf) |
+| Nova York (cidade) | 8,875% | [NYC Department of Finance](https://www.nyc.gov/site/finance/business/business-nys-sales-tax.page) |
+| Filadélfia | 8% (6% + 2%) | [Pennsylvania Department of Revenue](https://pa.gov/agencies/revenue/resources/tax-types-and-information/sales-use-and-hotel-occupancy-tax.html) |
+| Boston | 6,25% | [Massachusetts](https://www.mass.gov/guides/sales-and-use-tax) |
+| Orlando, Miami | 6,5% e 7% (6% do estado + condado) | [Florida Department of Revenue, DR-15DSS de 2027](https://www.floridarevenue.com/Forms_library/current/dr15dss_27.pdf) |
+| Houston | 8,25% | [cidade de Houston](https://houstontx.gov/finance/rev_part1.pdf) e [teto estadual](https://comptroller.texas.gov/taxes/sales/faq/local.php) |
+| Los Angeles, São Francisco | 10,25% e 8,625% | [CDTFA, em vigor desde 01/10/2026](https://cdtfa.ca.gov/taxes-and-fees/rates.aspx?os=os) |
+| Delaware, Oregon, New Hampshire, Montana | 0% | Tax Foundation, 2026 |
+
+Outra cidade entra como "Outro lugar", com o imposto digitado. A página avisa quando o menor preço é de balcão na Micro Center ou na Central Computers e a rede não tem loja perto do destino. As lojas da Best Buy não entram nesse aviso.
 
 IOF no cartão: 6,38% até 2022, 5,38% em 2023, 4,38% em 2024, 3,38% em 2025 e 3,5% desde o Decreto 12.466 (23/05/2025), com a volta a 3,38% entre a derrubada pelo Congresso e a decisão do STF (27/06 a 16/07/2025).
 
