@@ -1,6 +1,6 @@
-"""Preços de placa de vídeo, processador e SSD no Brasil (REP-0026). Só biblioteca padrão.
+"""Preços das peças de PC no Brasil, menos a memória (REP-0026). Só biblioteca padrão.
 
-Dois modos, para cada componente (gpu, cpu, ssd):
+Dois modos (o diário para todas as peças de COMPONENTES; o histórico só para gpu, cpu e ssd):
 - diário (padrão): lê o catálogo da KaBuM (API pública do site), reconhece o modelo de cada produto
   pelo título e grava em app/dados/componentes/<componente>/:
     produtos.json  um registro por produto já visto;
@@ -99,6 +99,133 @@ def classificar_ssd(titulo):
     return {'grupo': f'{tipo} {faixa}', 'tipo': tipo, 'gb': int(gb)}
 
 
+# ---- placa-mãe, fonte, gabinete, cooler, monitor e HD (as peças que completam o PC)
+CHIPS_INTEL = {'LGA1851': r'[BHZWQ]8[1-9]\d', 'LGA1700': r'[BHZWQ](?:6[1-9]|7[1-9])\d', 'LGA1200': r'[BHZWQ](?:4[1-9]|5[1-9])\d',
+               'LGA1151': r'[BHZ]3[1-9]\d'}
+CHIPS_AMD = {'AM5': r'[ABX](?:6[2-7]0|8[4-7]0)E?', 'AM4': r'[ABX](?:3[2-7]0|4[57]0|5[257]0)'}
+
+
+def _formato(t):
+    """Formato da placa-mãe ou o maior que o gabinete aceita: 'E-ATX', 'ATX', 'Micro-ATX' ou 'Mini-ITX'. None se o título não diz."""
+    achados = {'E-ATX': r'\be ?atx\b|extended atx', 'Mini-ITX': r'mini ?itx|\bm ?itx\b|\bitx\b', 'Micro-ATX': r'micro ?atx|\bm ?atx\b|\bu?atx micro\b|micro atx'}
+    tem = [f for f, r in achados.items() if re.search(r, t, re.I)]
+    # "ATX" sozinho, sem contar o pedaço de "Micro ATX", "mATX", "E-ATX" e "Mini ATX".
+    resto = re.sub(r'(?:micro|mini|extended|\bm|\be) ?atx', ' ', t, flags=re.I)
+    if re.search(r'\batx\b', resto, re.I):
+        tem.append('ATX')
+    return tem
+
+
+def classificar_placa_mae(titulo):
+    """Chipset e soquete ('B650 (AM5)'), tipo de memória e formato."""
+    t = _limpo(titulo)
+    if not re.search(r'placa ?m[aã]e|motherboard', t, re.I) or re.search(r'\bkit\b|combo|upgrade|servidor|notebook|\bcom processador|\+ ?processador|gabinete', t, re.I):
+        return None
+    for tabela in (CHIPS_AMD, CHIPS_INTEL):
+        for soq, chips in tabela.items():
+            m = re.search(rf'\b({chips})(?=[MIAE]?\b|M ?[A-Z]?\b|[A-Z]{{0,3}}\b)', t, re.I)
+            if not m:
+                continue
+            escrito = re.search(r'\b(AM[45])\b|LGA\s?(\d{4})', t, re.I)
+            if escrito and (escrito.group(1) or 'LGA' + (escrito.group(2) or '')).upper() != soq:
+                return None  # o título se contradiz: melhor não arriscar o encaixe
+            chip = m.group(1).upper()
+            ddr = sorted(set(re.findall(r'\bDDR([345])\b', t, re.I)))
+            ddr = f'DDR{ddr[0]}' if len(ddr) == 1 else {'AM5': 'DDR5', 'LGA1851': 'DDR5', 'AM4': 'DDR4'}.get(soq)
+            formas = _formato(t)
+            # Sem o formato por extenso, o M depois do chipset (B550M) é micro-ATX e o I (B650I), mini-ITX.
+            letra = re.search(rf'\b{chip}([MI])\b', t, re.I)
+            forma = formas[0] if formas else {'M': 'Micro-ATX', 'I': 'Mini-ITX'}.get(letra.group(1).upper()) if letra else None
+            return {'grupo': f'{chip} ({soq})', 'soquete': soq, 'ddr': ddr, 'forma': forma, 'marca': 'AMD' if soq.startswith('AM') else 'Intel'}
+    return None
+
+
+def classificar_fonte(titulo):
+    """Potência e selo 80 Plus ('650 W Bronze')."""
+    t = _limpo(titulo)
+    if not re.match(r'\W*fonte\b', t, re.I) or re.search(r'notebook|carregador|\bkit\b|gabinete|colmeia|chaveada|\bTFX\b|\bSFX\b|\bflex\b|adaptador|fita|cftv|roteador|testador|nobreak', t, re.I):
+        return None
+    w = [int(x) for x in re.findall(r'\b(\d{3,4})\s*w(?:atts?)?\b', t, re.I)] or [int(x) for x in re.findall(r'\b[A-Z]{1,4}(\d{3,4})[A-Z]{0,3}\b', t) if int(x) % 50 == 0]
+    w = [x for x in w if 200 <= x <= 2000]
+    if not w:
+        return None
+    selo = re.search(r'\b(titanium|platinum|gold|silver|prata|bronze|white|standard)\b', t, re.I) if re.search(r'80\s*(?:\+|plus)', t, re.I) else None
+    selo = {'prata': 'Silver', 'standard': 'White'}.get(selo.group(1).lower(), selo.group(1).capitalize()) if selo else ('White' if re.search(r'80\s*(?:\+|plus)', t, re.I) else None)
+    return {'grupo': f'{w[0]} W {selo or "sem selo"}', 'watts': w[0], 'selo': selo}
+
+
+def classificar_gabinete(titulo):
+    """Maior placa-mãe que o gabinete aceita ('ATX', 'Micro-ATX' ou 'Mini-ITX')."""
+    t = _limpo(titulo)
+    if not re.search(r'\bgabinete\b', t, re.I) or re.search(r'\bkit\b(?! ?\d* ?(?:fans?|coolers?|ventoinhas?))|suporte|painel|filtro|rack|servidor|\bpc gamer\b|computador|hub|controlador|adaptador|vidro para', t, re.I):
+        return None
+    formas = _formato(t)
+    ordem = ['E-ATX', 'ATX', 'Micro-ATX', 'Mini-ITX']
+    if formas:
+        forma = min(formas, key=ordem.index)
+    elif re.search(r'full tower', t, re.I):
+        forma = 'E-ATX'
+    elif re.search(r'mid tower', t, re.I):
+        forma = 'ATX'
+    elif re.search(r'mini tower', t, re.I):
+        forma = 'Micro-ATX'
+    else:
+        return None
+    return {'grupo': 'ATX' if forma == 'E-ATX' else forma, 'forma': forma, 'com_fonte': bool(re.search(r'com fonte|c/ ?fonte|fonte \d{3}', t, re.I) and not re.search(r'sem fonte', t, re.I))}
+
+
+def classificar_cooler(titulo):
+    """'Air cooler' ou 'Water cooler 240 mm' (só para processador; ventoinha avulsa fica de fora)."""
+    t = _limpo(titulo)
+    if re.search(r'notebook|pasta t[eé]rmica|cooler fan|\bfan\b(?!s? argb).*gabinete|ventoinha|\bkit\b.*\bfans?\b(?!.*(?:water|air))|suporte|bracket|\bram\b|\bssd\b|placa de v[ií]deo|para gabinete|base ', t, re.I):
+        return None
+    agua = re.search(r'water ?cooler|l[ií]quid|\baio\b|watercooler', t, re.I)
+    if agua:
+        mm = re.search(r'\b(120|140|240|280|360|420)\s*(?:mm)?\b', t)
+        return {'grupo': f'Water cooler {mm.group(1)} mm', 'mm': int(mm.group(1)), 'ar': False} if mm else None
+    if re.search(r'air ?cooler|cooler (?:para|p/|de) (?:processador|cpu)|cooler (?:processador|cpu)|dissipador (?:para|de) (?:processador|cpu)', t, re.I):
+        return {'grupo': 'Air cooler', 'mm': None, 'ar': True}
+    return None
+
+
+def classificar_monitor(titulo):
+    """Tamanho e resolução ('27" 1440p'), taxa e tipo de tela."""
+    t = titulo.replace('”', '"').replace('“', '"').replace("''", '"').replace('′′', '"').replace('″', '"')
+    if not re.search(r'\bmonitor\b', t, re.I) or re.search(r'suporte|\bcabo\b|card[ií]aco|port[aá]til|\bbra[cç]o\b|pel[ií]cula|\bkit\b|press[aã]o|retorno|\bbab[aá]\b|\btouch\b|interativo', t, re.I):
+        return None
+    pol = re.search(r'\b(\d{2})(?:[.,](\d))?\s*(?:"|pol|polegadas|\')', t, re.I)
+    if not pol or not 17 <= int(pol.group(1)) <= 57:
+        return None
+    # 23,8" é vendido como 24" e 31,5" como 32".
+    tam = round(float(f'{pol.group(1)}.{pol.group(2) or 0}') + 0.01)
+    if re.search(r'\b4k\b|\buhd\b|3840', t, re.I):
+        res = '4K'
+    elif re.search(r'uwqhd|wqhd ultra|3440', t, re.I):
+        res = '1440p ultrawide'
+    elif re.search(r'\b(?:w?qhd|2k|quad ?hd)\b|2560 ?x ?1440|1440p', t, re.I):
+        res = '1440p'
+    elif re.search(r'full ?hd|\bfhd\b|1920|1080p', t, re.I):
+        res = '1080p ultrawide' if re.search(r'ultra ?wide|2560 ?x ?1080', t, re.I) else '1080p'
+    else:
+        return None
+    hz = re.search(r'\b(\d{2,3})\s*hz\b', t, re.I)
+    painel = re.search(r'\b(qd[- ]?oled|oled|ips|va|tn)\b', t, re.I)
+    return {'grupo': f'{tam}" {res}', 'pol': tam, 'res': res, 'hz': int(hz.group(1)) if hz else None,
+            'painel': painel.group(1).upper().replace(' ', '-') if painel else None}
+
+
+def classificar_hd(titulo):
+    """Capacidade do HD interno de computador ('2 TB')."""
+    t = _limpo(titulo)
+    if not re.search(r'\bhdd?\b|disco r[ií]gido', t, re.I) or re.search(r'extern|port[aá]til|\bcase\b|gaveta|dock|adaptador|\bcabo\b|\bssd\b|notebook|\bsas\b|servidor|2[.,]5|fonte|suporte|\bkit\b|recondicionad|refurbished', t, re.I):
+        return None
+    cap = re.search(r'\b(\d{1,2})\s*TB\b', t, re.I)
+    if cap:
+        return {'grupo': f'{cap.group(1)} TB', 'gb': int(cap.group(1)) * 1000}
+    cap = re.search(r'\b(500|320|250)\s*GB\b', t, re.I)
+    return {'grupo': f'{cap.group(1)} GB', 'gb': int(cap.group(1))} if cap else None
+
+
 COMPONENTES = {
     'gpu': {'nome': 'placa de vídeo', 'categoria': 'hardware/placa-de-video-vga', 'classificar': classificar_gpu,
             'arquivo': {'KaBuM': ('www.kabum.com.br/produto/', r'original:.*placa-de-video.*'),
@@ -112,7 +239,15 @@ COMPONENTES = {
             'arquivo': {'KaBuM': ('www.kabum.com.br/produto/', r'original:.*/ssd-.*'),
                         'Pichau': ('www.pichau.com.br/ssd', r'original:.*(tb|gb).*'),
                         'Terabyte': ('www.terabyteshop.com.br/produto/', r'original:.*/ssd-.*')}},
+    # Só leitura diária: sem 'arquivo', ficam fora do histórico. Os ids são os de PECAS em app/painel.js.
+    'placa-mae': {'nome': 'placa-mãe', 'categoria': 'hardware/placas-mae', 'classificar': classificar_placa_mae},
+    'fonte': {'nome': 'fonte', 'categoria': 'hardware/fontes', 'classificar': classificar_fonte},
+    'gabinete': {'nome': 'gabinete', 'categoria': 'perifericos/gabinetes', 'classificar': classificar_gabinete},
+    'cooler': {'nome': 'cooler', 'categoria': 'hardware/coolers', 'classificar': classificar_cooler},
+    'monitor': {'nome': 'monitor', 'categoria': 'computadores/monitores', 'classificar': classificar_monitor},
+    'hd': {'nome': 'HD', 'categoria': 'hardware/disco-rigido-hd', 'classificar': classificar_hd},
 }
+EXTRAS = ('marca', 'vram', 'tipo', 'gb', 'soquete', 'ddr', 'forma', 'watts', 'selo', 'com_fonte', 'mm', 'ar', 'pol', 'res', 'hz', 'painel')
 
 
 # ---------------------------------------------------------------- índice
@@ -161,7 +296,7 @@ def ler_produto(comp, item):
 
 
 def coletar(comp):
-    produtos, pagina, total = [], 1, 1
+    produtos, fora, pagina, total = [], [], 1, 1
     while pagina <= total and pagina <= 60:
         dados = json.loads(baixar(KABUM.format(categoria=COMPONENTES[comp]['categoria'], pagina=pagina)))
         total = int((dados.get('meta') or {}).get('total_pages_count') or 1)
@@ -169,8 +304,12 @@ def coletar(comp):
             p = ler_produto(comp, item)
             if p:
                 produtos.append(p)
+            else:
+                fora.append((item.get('attributes') or {}).get('title', ''))
         pagina += 1
         time.sleep(1.5)
+    # Amostra do que ficou de fora, no registro da rodada: é por ela que se vê um título que a regra devia reconhecer.
+    print(f'{comp}: {len(fora)} anúncios não reconhecidos. Exemplos: ' + ' | '.join(t[:90] for t in fora[:25]), flush=True)
     return produtos
 
 
@@ -179,7 +318,7 @@ def salvar_dia(comp, produtos, data):
     pasta.mkdir(parents=True, exist_ok=True)
     cat_path = pasta / 'produtos.json'
     catalogo = json.loads(cat_path.read_text(encoding='utf-8')) if cat_path.exists() else {}
-    extras = [k for k in ('marca', 'vram', 'tipo', 'gb') if any(k in p for p in produtos)]
+    extras = [k for k in EXTRAS if any(k in p for p in produtos)]
     for p in produtos:
         reg = catalogo.setdefault(p['id'], {'visto_primeiro': data})
         reg.update({k: p.get(k) for k in ['titulo', 'grupo', *extras, 'link', 'fabricante', 'marketplace']})
@@ -325,7 +464,7 @@ def historico(comp, args, fim):
 def main():
     hoje = dt.date.today()
     ap = argparse.ArgumentParser()
-    ap.add_argument('--so', default=','.join(COMPONENTES), help='componentes separados por vírgula: gpu,cpu,ssd')
+    ap.add_argument('--so', default='', help='componentes separados por vírgula: gpu,cpu,ssd,placa-mae... (padrão: todos)')
     ap.add_argument('--data', default=dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).date().isoformat())
     ap.add_argument('--historico', action='store_true', help='lê o Arquivo da Internet em vez da loja de hoje')
     ap.add_argument('--desde', default=f'{hoje.year - 2}-{hoje.month:02d}')
@@ -334,7 +473,7 @@ def main():
     ap.add_argument('--pausa', type=float, default=1.0)
     ap.add_argument('--minutos', type=float, default=0, help='histórico: para sozinho depois desse tempo')
     args = ap.parse_args()
-    comps = [c for c in args.so.split(',') if c]
+    comps = [c for c in args.so.split(',') if c] or [c for c in COMPONENTES if not args.historico or 'arquivo' in COMPONENTES[c]]
     fim_geral = time.time() + args.minutos * 60 if args.minutos else None
     falhas = 0
     for i, comp in enumerate(comps):
