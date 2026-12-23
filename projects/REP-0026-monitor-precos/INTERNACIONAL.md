@@ -20,6 +20,7 @@ Pedro esperou duas semanas pela chave da API da Best Buy e pediu outro caminho. 
 | API oficial da Best Buy | Continua possível pelo PR 83, se a chave sair. Deixou de ser necessária. |
 
 - `coleta/eua.py precos` grava `app/dados/eua/produtos.csv` (cada produto com data, preço, loja e a comparação com o Brasil) e `resumo.json`; `historico` põe a memória de desktop de cada semana desde outubro de 2026 em `precos.csv`, e a página "Importar" passa a ter EUA.
+- `coleta/eua.py semanas` grava `app/dados/eua/semanas.csv`, o preço de cada domingo desde outubro de 2026 (uma coluna por semana). A página usa isso para o minigráfico e os avisos "menor preço" e "já custou".
 - Roda todo dia no mesmo workflow, porque o preço brasileiro muda todo dia; o americano muda uma vez por semana. Se o Pricify falhar, fica o último preço lido.
 - `br_tipo` diz com o que se compara: `igual` (o código do fabricante está no título da KaBuM e o modelo bate), `parecido` (mediana da própria KaBuM para o mesmo chip, processador ou capacidade) ou `media` (média do Pangoly para fonte, HD e placa-mãe). Quando o produto idêntico só existe com vendedor parceiro, mais caro que o parecido, vale o parecido.
 - A licença pede crédito com link, que está na página. O coletor para se a licença ou a moeda do arquivo mudar.

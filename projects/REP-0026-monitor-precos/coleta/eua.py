@@ -10,10 +10,12 @@ Partes:
             igual    mesmo produto na KaBuM, reconhecido pelo código do fabricante no título;
             parecido mediana da KaBuM para o mesmo modelo de chip, processador ou capacidade;
             media    média do Pangoly para a mesma categoria (fonte, HD e placa-mãe, que a leitura da KaBuM não cobre);
+  semanas   preço de fim de semana de cada produto desde outubro de 2026 -> app/dados/eua/semanas.csv (uma coluna por
+            domingo; vazio = fora dos 100 mais procurados ou sem estoque naquela semana);
   historico memória de desktop de cada semana publicada -> app/dados/internacional/precos.csv, que alimenta a
             página "Importar". Semanas já gravadas não são baixadas de novo.
 Nada é estimado: produto sem preço no fim da semana fica de fora; sem par no Brasil, fica sem comparação.
-Uso: python eua.py [precos] [historico] [--pasta CÓPIA_LOCAL_DO_REPOSITÓRIO]
+Uso: python eua.py [precos] [semanas] [historico] [--pasta CÓPIA_LOCAL_DO_REPOSITÓRIO]
 """
 import argparse, datetime as dt, json, re, statistics, sys, urllib.error, urllib.request
 from pathlib import Path
@@ -204,6 +206,36 @@ def precos(pasta=None):
     (destino / 'resumo.json').write_text(json.dumps(resumo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
+def domingos(hoje=None):
+    """(data, pasta) de cada semana já encerrada, desde a primeira do Pricify."""
+    d = dt.date.fromisocalendar(*PRIMEIRA_SEMANA, 7)
+    while d < (hoje or dt.date.today()):
+        ano, semana, _ = d.isocalendar()
+        yield d.isoformat(), f'data/{ano}/W{semana:02d}/json'
+        d += dt.timedelta(days=7)
+
+
+def semanas(pasta=None, hoje=None):
+    destino = DADOS / 'eua' / 'semanas.csv'
+    tabela = {l['id']: l for l in ler_csv(destino)}
+    tem = set(next(iter(tabela.values()), {}))
+    for data, caminho in domingos(hoje):
+        if data in tem:
+            continue
+        lidos = [ler(f'{caminho}/{site}.json', pasta) for site in SITES]
+        if not any(lidos):
+            print(f'{data}: ainda não publicada'); continue
+        for p in (p for d in lidos if d for p in d['products']):
+            if p.get('week_close'):
+                tabela.setdefault(str(p['product_id']), {'id': str(p['product_id'])})[data] = p['week_close']
+        tem.add(data)
+    if tabela:
+        campos = ['id', *sorted(tem - {'id'})]
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        gravar_csv(destino, [{c: l.get(c, '') for c in campos} for _, l in sorted(tabela.items(), key=lambda x: int(x[0]))], campos)
+        print(f'semanas: {len(tabela)} produtos em {len(campos) - 1} semanas')
+
+
 def linhas_ram(dados):
     """Memória de desktop de uma semana no formato de internacional/precos.csv."""
     saida = []
@@ -219,15 +251,13 @@ def linhas_ram(dados):
 def historico(pasta=None, hoje=None):
     existentes = internacional.ler_csv('precos.csv')
     tem = {l['data'] for l in existentes if l['fonte'] == FONTE}
-    novas, domingo = [], dt.date.fromisocalendar(*PRIMEIRA_SEMANA, 7)
-    while domingo < (hoje or dt.date.today()):
-        ano, semana, _ = domingo.isocalendar()
-        if domingo.isoformat() not in tem:
-            dados = ler(f'data/{ano}/W{semana:02d}/json/rams.live.json', pasta)
+    novas = []
+    for data, caminho in domingos(hoje):
+        if data not in tem:
+            dados = ler(f'{caminho}/rams.live.json', pasta)
             linhas = linhas_ram(dados) if dados else []
-            print(f'{ano}-W{semana:02d}: {len(linhas)} memórias de desktop' if dados else f'{ano}-W{semana:02d}: ainda não publicada')
+            print(f'{data}: {len(linhas)} memórias de desktop' if dados else f'{data}: ainda não publicada')
             novas += linhas
-        domingo += dt.timedelta(days=7)
     if novas:
         internacional.gravar_csv('precos.csv', internacional.CAMPOS_PRECOS,
                                  sorted(existentes + novas, key=lambda l: (l['data'], l['origem'], l['id'])))
@@ -235,11 +265,13 @@ def historico(pasta=None, hoje=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('partes', nargs='*', default=['precos', 'historico'])
+    ap.add_argument('partes', nargs='*', default=['precos', 'semanas', 'historico'])
     ap.add_argument('--pasta', help='cópia local do repositório do Pricify, em vez de baixar')
     a = ap.parse_args(argv)
     if 'precos' in a.partes:
         precos(a.pasta)
+    if 'semanas' in a.partes:
+        semanas(a.pasta)
     if 'historico' in a.partes:
         historico(a.pasta)
 
