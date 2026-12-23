@@ -19,7 +19,7 @@ class MonteSeuPC(unittest.TestCase):
 
     def test_arquivos_lidos_existem(self):
         for pasta in ['dados/componentes/cpu/', 'dados/componentes/gpu/', 'dados/componentes/ssd/', 'dados/']:
-            self.assertIn(f"kabum('{pasta}')", self.html)
+            self.assertIn(f"kabum('{pasta}', manter(", self.html)
             for nome in ['produtos.json', 'precos.csv']:
                 self.assertTrue((APP / pasta / nome).exists(), pasta + nome)
         tipos = re.search(r"\['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'\]", self.html)

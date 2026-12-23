@@ -6,11 +6,13 @@
 <title>Monitor de preços de peças · Gráficos desde 2022</title>
 <meta name="description" content="O que subiu e o que caiu entre as peças de PC no Brasil: memória, placa de vídeo, processador, SSD, HD, placa-mãe, fonte, monitor, gabinete e cooler, desde 2022.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23e">
+<link rel="stylesheet" href="painel.css?v=2026-12-23f">
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23e"></script>
+<script src="painel.js?v=2026-12-23f"></script>
+<script src="seguir.js?v=2026-12-23f"></script>
+<script src="meupc.js?v=2026-12-23f"></script>
 <script>barra('tendencias');</script>
 <main>
 <div class="cabeca">
@@ -84,13 +86,13 @@ aoTrocarTema = () => { if (D.tipos) desenharTudo(); };
 async function carregar() {
   D.info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
   if (!D.info) { $('#sem-dados').hidden = false; return; }
-  const [cats, ram, ssd, gpu, cpu, mb, fonte, monitor] = await Promise.all([
-    Promise.all(PECAS.map(p => pangolyTipo(p.pg, D.info.ate))),
+  const [hist, ram, ssd, gpu, cpu, mb, fonte, monitor] = await Promise.all([
+    Promise.all(PECAS.map(p => lerHistorico(p.id))),
     ...['dados/', ...['ssd', 'gpu', 'cpu', 'placa-mae', 'fonte', 'monitor'].map(c => `dados/componentes/${c}/`)].map(d => pegar(d + 'indice.csv'))]);
-  D.tipos = PECAS.map((p, i) => ({...p, cats: cats[i], idx: indiceTipo(cats[i])})).filter(t => t.idx);
+  D.tipos = PECAS.map((p, i) => ({...p, cats: hist[i].cats, idx: hist[i].idx})).filter(t => t.idx);
   D.loja = {ram: ram || [], ssd: ssd || [], gpu: gpu || [], cpu: cpu || [], 'placa-mae': mb || [], fonte: fonte || [], monitor: monitor || []};
   const diaLoja = Object.values(D.loja).flat().map(l => l.data).sort().at(-1);
-  $('#estado').innerHTML = `Histórico de ${nomeMes(D.info.desde)} a <b>${dataBR(parseData(D.info.ate))}</b>${diaLoja ? ` · preço de loja lido em <b>${dataBR(parseData(diaLoja))}</b>` : ''}`;
+  $('#estado').innerHTML = `Histórico de ${nomeMes(D.info.desde)} a <b>${dataBR(parseData(D.info.ate))}</b>${diaLoja ? `, continuado com a leitura diária da KaBuM até <b>${dataBR(parseData(diaLoja))}</b>` : ''}`;
   // No gráfico: as três peças que mais subiram desde a régua e as duas que mais caíram.
   const ord = [...D.tipos].sort((a, b) => b.idx.vBase - a.idx.vBase);
   D.sel = [...ord.slice(0, 3), ...ord.slice(-2)].map(t => t.id);
@@ -154,7 +156,7 @@ function desenharGrafico() {
   const periodo = +$('#periodo').value, corte = periodo ? new Date(+parseData(D.info.ate) - periodo * 30.44 * DIA) : null;
   const n0 = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 0});
   const series = D.sel.map(id => D.tipos.find(t => t.id === id)).filter(Boolean).map(t => ({nome: t.curto, cor: cor(corDe(t.id)), lacuna: 21, semPontos: true,
-    pontos: t.idx.pontos.filter(q => !corte || q.x >= corte).map(q => ({x: q.x, y: q.y, rotuloX: 'semana de ' + dataBR(q.x), html: `mediana de ${q.n} categorias`}))}));
+    pontos: t.idx.pontos.filter(q => !corte || q.x >= corte).map(q => ({x: q.x, y: q.y, rotuloX: 'semana de ' + dataBR(q.x), html: `mediana de ${q.n} categorias${+q.x > +parseData(D.info.ate) ? ', pela variação dos preços da KaBuM' : ''}`}))}));
   grafico($('#grafico'), series, {fmtY: n0, altura: 380, rotulosFim: true, marcos: [{x: parseData('2025-08-01'), rotulo: '= 100', lado: 'dir'}], vazio: 'Escolha uma peça nos botões acima.'});
 }
 

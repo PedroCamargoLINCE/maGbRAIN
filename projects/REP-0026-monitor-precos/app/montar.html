@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23e">
+<link rel="stylesheet" href="painel.css?v=2026-12-23f">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -242,9 +242,9 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23e"></script>
-<script src="seguir.js?v=2026-12-23e"></script>
-<script src="meupc.js?v=2026-12-23e"></script>
+<script src="painel.js?v=2026-12-23f"></script>
+<script src="seguir.js?v=2026-12-23f"></script>
+<script src="meupc.js?v=2026-12-23f"></script>
 <script>barra('montar');</script>
 <main>
 <div class="m-cab">
@@ -265,6 +265,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
       <label class="dolar">Até <span><i>R$</i><input type="text" id="orc-valor" inputmode="numeric" placeholder="5.000" autocomplete="off" aria-label="Quanto quer gastar, em reais"></span></label>
       <div class="pilulas orc-uso" role="group" aria-label="Para quê" id="orc-uso"></div>
       <label class="com-tela"><input type="checkbox" id="orc-tela"> Preciso de um monitor, dentro desse valor</label>
+      <p class="nota" id="orc-pago" style="flex:1 1 100%;margin:0" hidden></p>
       <button type="submit" class="botao cheio">Montar o melhor PC</button>
     </form>
     <div class="orc-res" id="orc-res" aria-live="polite" hidden></div>
@@ -292,6 +293,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
       <ul class="pilha-leg" id="pilha-leg"></ul>
       <div class="r-sec">
         <h3>Tudo encaixa?</h3>
+        <p class="nota" id="r-compradas" style="margin:0 0 10px" hidden></p>
         <ul class="checagens" id="checagens"></ul>
       </div>
       <div class="r-sec" id="r-fora"></div>
@@ -440,7 +442,7 @@ const IC = {
 };
 const svgP = (paths, w = 18) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
-const D = {opts: {}, por: {}, pg: {}, esc: {}, pronto: null, fora: {}, icms20: false, aberto: null};
+const D = {opts: {}, por: {}, pg: {}, esc: {}, compras: {}, pronto: null, fora: {}, icms20: false, aberto: null};
 const sem = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const reais = v => BRL(v);
 const reais0 = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
@@ -449,7 +451,8 @@ const lista = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e '
 
 // ------------------------------------------------------------------ leitura dos dados
 // Produtos da KaBuM ainda à venda na última leitura, vendidos pela própria loja, com o menor preço à vista do dia.
-async function kabum(pasta) {
+// `manter`: id da peça já comprada, que entra mesmo sem estoque ou fora de linha.
+async function kabum(pasta, manter) {
   const [prod, precos] = await Promise.all([pegar(pasta + 'produtos.json', 'json'), pegar(pasta + 'precos.csv')]);
   if (!prod || !precos) return {itens: [], data: null};
   const ult = {};
@@ -458,6 +461,7 @@ async function kabum(pasta) {
   const itens = [];
   for (const [id, p] of Object.entries(prod)) {
     const l = ult[id];
+    if (id === manter) { itens.push({...p, id, preco: (l && Math.min(...[num(l.pix), num(l.oferta)].filter(x => x > 0))) || 1}); continue; }
     if (p.marketplace || p.visto_ultimo !== visto || !l || l.disponivel !== '1') continue;
     const v = [num(l.pix), num(l.oferta)].filter(x => x > 0);
     if (v.length) itens.push({...p, id, preco: Math.min(...v)});
@@ -473,16 +477,6 @@ function nomeCurto(t, prefixo) {
 }
 
 // ---- processador
-function soqueteCPU(p) {
-  const m = /\b(AM4|AM5)\b/i.exec(p.titulo) || /LGA\s*(\d{4})/i.exec(p.titulo);
-  if (m) return /^\d/.test(m[1]) ? 'LGA' + m[1] : m[1].toUpperCase();
-  const g = p.grupo;
-  if (/^Ryzen \d [35]\d{3}/.test(g)) return 'AM4';
-  if (/^Ryzen \d [789]\d{3}/.test(g)) return 'AM5';
-  if (/Ultra/.test(g)) return 'LGA1851';
-  if (/i\d-1[234]\d{3}/.test(g)) return 'LGA1700';
-  return null;
-}
 function wattsCPU(g) {
   const sfx = g.split(/[ -]/).at(-1);
   if (/^Ryzen/.test(g)) {
@@ -498,13 +492,6 @@ function wattsCPU(g) {
 }
 // Caixa com cooler: Ryzen sem X no nome e Intel sem K costumam trazer um cooler simples.
 const coolerNaCaixa = g => /^Ryzen/.test(g) ? !/X/.test(g.split(' ').at(-1)) : !/\dKF?$/.test(g);
-function familiaCPU(g) {
-  let m = /^Ryzen \d (\d)\d{3}(G?)/.exec(g);
-  if (m) return {2: 'am4-pinnacle-ridge', 3: m[2] ? null : 'am4-matisse', 5: m[2] ? 'am4-cezanne' : 'am4-vermeer', 7: 'am5-raphael', 8: 'am5-phoenix', 9: 'am5-granite-ridge'}[m[1]] || null;
-  if (/Ultra/.test(g)) return 'lga1851-arrow-lake';
-  m = /i\d-(\d{2})\d{3}/.exec(g);
-  return m ? {10: 'lga1200-comet-lake', 11: 'lga1200-rocket-lake', 12: 'lga1700-alder-lake', 13: 'lga1700-raptor-lake', 14: 'lga1700-raptor-lake'}[m[1]] || null : null;
-}
 function opcoesCPU(itens) {
   return itens.map(p => {
     const soq = soqueteCPU(p);
@@ -516,30 +503,20 @@ function opcoesCPU(itens) {
     const caixa = coolerNaCaixa(p.grupo);
     return {id: p.id, slot: 'cpu', nome: `${marca} ${p.grupo}`, curto: p.grupo, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo,
       grupo: soq, marca, det: [nuc ? `${nuc[1]} núcleos` : null, soq, video ? 'vídeo integrado' : 'sem vídeo integrado', caixa ? 'cooler na caixa' : null].filter(Boolean),
-      p: {soq, video, watts: wattsCPU(p.grupo), caixa, nuc: nuc ? +nuc[1] : null}, hist: {pg: 'cpu', cat: familiaCPU(p.grupo)}};
+      p: {soq, video, watts: wattsCPU(p.grupo), caixa, nuc: nuc ? +nuc[1] : null}, hist: histDe('cpu', p)};
   }).filter(Boolean);
 }
 // ---- placa de vídeo
 function opcoesGPU(itens) {
   return itens.map(p => {
-    let cat = p.grupo.toLowerCase().replace(/ /g, '-');
-    if (cat === 'rtx-5060-ti' && p.vram === 8) cat += '-8gb';
     const nome = nomeCurto(p.titulo, /^Placa\s+de\s+V[íi]deo\s+/i).replace(/\b(NVIDIA|Nvidia|GeForce|Geforce|AMD|Radeon)\b\s*/g, '').replace(/\s+/g, ' ').trim();
     return {id: p.id, slot: 'gpu', nome, curto: p.grupo, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo, grupo: p.grupo, marca: p.marca,
       det: [p.grupo, p.vram ? `${p.vram} GB` : null, p.fabricante && !nome.toLowerCase().includes(p.fabricante.toLowerCase()) ? p.fabricante : null].filter(Boolean),
-      p: {watts: WATTS_GPU[p.grupo] || 180, vram: p.vram || null}, hist: {pg: 'vga', cat}};
+      p: {watts: WATTS_GPU[p.grupo] || 180, vram: p.vram || null}, hist: histDe('gpu', p)};
   });
 }
 // ---- SSD
-function catSSD(tipo, gb, gen, existe) {
-  const cap = gb <= 130 ? (gb >= 128 ? '128gb' : '120gb') : gb <= 260 ? (gb === 240 ? '240gb' : gb === 250 ? '250gb' : '256gb')
-    : gb <= 520 ? (gb === 480 ? '480gb' : gb === 512 ? '512gb' : '500gb') : gb <= 1030 ? '1tb' : gb <= 2100 ? '2tb' : gb <= 4200 ? '4tb' : null;
-  if (!cap) return null;
-  const cands = tipo === 'SATA' ? [cap, cap === '512gb' ? '480gb' : cap === '250gb' ? '240gb' : cap].map(c => `${c}-sata-6-gbs`)
-    : [gen, 4, 3, 5].map(g => `${cap}-pcie-gen${g}-x4`);
-  return cands.find(c => existe.has(c)) || null;
-}
-function opcoesSSD(itens, existe) {
+function opcoesSSD(itens) {
   return itens.map(p => {
     const gen = +(/PCIe\s*(?:Gen\s*)?(\d)(?:\.0)?/i.exec(p.titulo) || [])[1] || 4;
     const le = /Leitura:?\s*([\d.]+)\s*MB/i.exec(p.titulo);
@@ -547,7 +524,7 @@ function opcoesSSD(itens, existe) {
     return {id: p.id, slot: 'ssd', nome: nomeCurto(p.titulo, /^SSD\s+(PCIe\s+)?(SATA\s+III\s+)?/i), curto: `${capTexto(p.gb)} ${p.tipo}`, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo,
       grupo: p.grupo, marca: p.tipo,
       det: [capTexto(p.gb), p.tipo === 'NVMe' ? `NVMe PCIe ${gen}.0` : 'SATA', le ? `lê ${(+le[1].replace('.', '')).toLocaleString('pt-BR')} MB/s` : null, forma].filter(Boolean),
-      p: {gb: p.gb, tipo: p.tipo, gen: p.tipo === 'NVMe' ? gen : 0}, hist: {pg: 'ssd', cat: catSSD(p.tipo, p.gb, gen, existe)}};
+      p: {gb: p.gb, tipo: p.tipo, gen: p.tipo === 'NVMe' ? gen : 0}, hist: histDe('ssd', p)};
   });
 }
 // ---- memória
@@ -558,7 +535,7 @@ function opcoesRAM(itens) {
     return {id: p.id, slot: 'ram', nome, curto: `${p.gb} GB ${p.tipo}`, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo,
       grupo: `${p.tipo} · ${p.gb} GB`, marca: p.tipo,
       det: [`${p.gb} GB`, p.tipo, p.mhz ? `${p.mhz} MHz` : null, pentes].filter(Boolean),
-      p: {gb: p.gb, ddr: p.tipo}, hist: {pg: 'ram', cat: `${p.gb}gb-${p.tipo.toLowerCase()}`}};
+      p: {gb: p.gb, ddr: p.tipo}, hist: histDe('ram', p)};
   });
 }
 // ---- memória da China (AliExpress): a leitura da página "Importar", com imposto de importação e ICMS já somados
@@ -583,8 +560,11 @@ function opcoesChina(custos) {
 const nacionais = slot => D.opts[slot].filter(o => !o.china);
 
 // ---- placa-mãe, fonte, gabinete, cooler, monitor e HD: produto por produto, como as outras.
-// `hist` aponta para a categoria do Pangoly que dá o histórico; sem categoria, a peça fica com o preço de hoje.
-const catPg = (pg, ...ids) => ids.find(id => (D.pg[pg] || []).some(o => o.id === id)) || null;
+// `hist` aponta para a categoria do Pangoly que dá o histórico (categoriaDe, em meupc.js); sem a categoria exata, a peça fica com o preço de hoje.
+function histDe(tipo, p) {
+  const pg = PECAS.find(x => x.id === tipo).pg, c = categoriaDe(tipo, p, new Set(D.pg[pg].map(o => o.id)));
+  return {pg, cat: c?.exata ? c.cat : null};
+}
 const daLoja = (slot, p, o) => ({id: p.id, slot, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo, fabricante: p.fabricante, ...o});
 const nivelPlaca = chip => /^(A|H)/.test(chip) ? 'entrada' : /^(X|Z)/.test(chip) ? 'topo' : 'meio';
 const DESC_PLACA = {entrada: 'simples', meio: 'intermediária', topo: 'completa, para overclock'};
@@ -593,7 +573,7 @@ function opcoesMB(itens) {
     const chip = p.grupo.split(' ')[0], soq = p.soquete, unico = SOQUETES[soq].ddr, ddr = p.ddr || (unico.includes('ou') ? null : unico), nivel = nivelPlaca(chip), wifi = /wi-?fi|\bAX\b/i.test(p.titulo);
     return daLoja('mb', p, {marca: wifi ? 'Com Wi-Fi' : '', nome: nomeCurto(p.titulo, /^Placa[ -]?M[ãa]e\s+(Gamer\s+)?/i), curto: `${chip} (${soq})`, grupo: soq,
       det: [chip, soq, ddr || unico, p.forma, wifi ? 'Wi-Fi' : 'sem Wi-Fi no anúncio', DESC_PLACA[nivel]].filter(Boolean), p: {soq, ddr: ddr || unico, forma: p.forma || null, nivel, chip, wifi},
-      hist: {pg: 'motherboard', cat: catPg('motherboard', `${soq}-${/^AM/.test(soq) ? 'amd' : 'intel'}-${chip}`.toLowerCase())}});
+      hist: histDe('placa-mae', p)});
   });
 }
 function opcoesPSU(itens) {
@@ -601,17 +581,16 @@ function opcoesPSU(itens) {
     const w = p.watts, Selo = p.selo || '';
     return daLoja('psu', p, {nome: nomeCurto(p.titulo, /^Fonte\s+(Gamer\s+)?/i), curto: `${w} W${Selo ? ' ' + Selo : ''}`, grupo: w < 700 ? 'Até 650 W' : w < 1000 ? '700 a 950 W' : '1000 W ou mais', marca: Selo,
       det: [`${w} W`, Selo ? (Selo === 'White' ? '80 Plus' : `80 Plus ${Selo}`) : 'sem selo 80 Plus', /full[ -]?modular/i.test(p.titulo) ? 'cabos que saem' : null].filter(Boolean),
-      p: {w, selo: Selo.toLowerCase()}, hist: {pg: 'psu', cat: catPg('psu', `${w}w-80plus-${Selo.toLowerCase()}`)}});
+      p: {w, selo: Selo.toLowerCase()}, hist: histDe('fonte', p)});
   });
 }
 const DESC_CASE = {ATX: 'cabe qualquer placa-mãe', 'Micro-ATX': 'placa-mãe micro-ATX ou menor', 'Mini-ITX': 'só placa-mãe mini-ITX'};
 function opcoesCase(itens) {
   return itens.filter(p => !p.com_fonte && ORDEM_FORMA[p.forma] != null).map(p => {
     const fans = ventoinhas(p.titulo), grupo = p.forma === 'E-ATX' ? 'ATX' : p.forma;
-    const cat = grupo === 'ATX' ? (/full[ -]?tower/i.test(p.titulo) ? 'atx-full-tower' : 'atx-mid-tower') : grupo === 'Micro-ATX' ? (/mid[ -]?tower/i.test(p.titulo) ? 'microatx-mid-tower' : 'microatx-mini-tower') : 'mini-itx-tower';
     return daLoja('case', p, {nome: nomeCurto(p.titulo, /^Gabinete\s+(Gamer\s+|Office\s+)?/i), curto: `Gabinete ${grupo}`, grupo, marca: grupo,
       det: [`${grupo}: ${DESC_CASE[grupo]}`, fans == null ? null : fans ? `${fans} ${fans === 1 ? 'ventoinha' : 'ventoinhas'}` : 'sem ventoinhas', /vidro/i.test(p.titulo) ? 'vidro' : null].filter(Boolean),
-      p: {forma: p.forma, fans}, hist: {pg: 'case', cat: catPg('case', cat)}});
+      p: {forma: p.forma, fans}, hist: histDe('gabinete', p)});
   });
 }
 function opcoesCooler(itens) {
@@ -619,19 +598,19 @@ function opcoesCooler(itens) {
     const amd = /\bAMD\b|\bAM[45]\b/i.test(p.titulo), intel = /\bintel\b|\bLGA/i.test(p.titulo), curto = p.ar ? 'Air cooler' : `Water cooler ${p.mm} mm`;
     return daLoja('cooler', p, {nome: nomeCurto(p.titulo, /^(Air|Water)\s*Cooler\s+(Gamer\s+)?/i), curto, grupo: p.ar ? 'A ar' : curto, marca: p.ar ? 'A ar' : 'Water cooler',
       det: [curto, p.tdp ? `aguenta ${p.tdp} W` : null, amd && !intel ? 'só para AMD' : intel && !amd ? 'só para Intel' : null].filter(Boolean),
-      p: {ar: !!p.ar, mm: p.mm || 0, tdp: p.tdp || null, so: amd && !intel ? 'AMD' : intel && !amd ? 'Intel' : null}, hist: {pg: 'cpu-cooler', cat: catPg('cpu-cooler', p.ar ? 'air-cooler' : `${p.mm}mm-aio`)}});
+      p: {ar: !!p.ar, mm: p.mm || 0, tdp: p.tdp || null, so: amd && !intel ? 'AMD' : intel && !amd ? 'Intel' : null}, hist: histDe('cooler', p)});
   });
 }
 const DESC_RES = {'1080p': 'Full HD (1080p)', '1440p': '2K (1440p)', '1440p ultrawide': '2K ultrawide', '4K': '4K'};
 function opcoesMonitor(itens) {
   return itens.map(p => daLoja('monitor', p, {nome: nomeCurto(p.titulo, /^Monitor\s+(Gamer\s+|Profissional\s+)?/i), curto: `${p.pol}" ${DESC_RES[p.res] || p.res}`, grupo: `${p.pol} polegadas · ${DESC_RES[p.res] || p.res}`, marca: p.res.split(' ')[0],
     det: [`${p.pol}"`, DESC_RES[p.res] || p.res, p.hz ? `${p.hz} Hz` : null, p.painel].filter(Boolean), p: {res: p.res, hz: p.hz, pol: p.pol},
-    hist: {pg: 'monitor', cat: catPg('monitor', `${p.pol}-${p.res}-${p.painel || ''}`.toLowerCase())}}));
+    hist: histDe('monitor', p)}));
 }
 function opcoesHD(itens) {
   return itens.map(p => daLoja('hd', p, {nome: nomeCurto(p.titulo, /^HD\s+(Interno\s+)?/i), curto: `HD ${capTexto(p.gb)}`, grupo: capTexto(p.gb),
     det: [capTexto(p.gb), /surveillance|purple|skyhawk|s300|vigil/i.test(p.titulo) ? 'feito para câmeras, serve em PC' : /nas\b|red|ironwolf|n300/i.test(p.titulo) ? 'feito para servidor, serve em PC' : null].filter(Boolean),
-    p: {gb: p.gb}, hist: {pg: 'hdd', cat: catPg('hdd', p.gb >= 1000 ? `${p.gb / 1000}tb` : `${p.gb}gb`)}}));
+    p: {gb: p.gb}, hist: histDe('hd', p)}));
 }
 
 // ---- categorias do Pangoly (preço médio da última semana): só entram quando a leitura diária da peça falhou
@@ -668,23 +647,49 @@ function opcaoPangoly(slot, pg, o) {
   }
 }
 
+// ------------------------------------------------------------------ peças já compradas (Meu PC)
+// Elas ficam fixas: o montador só sugere o que combina com elas e conta o que foi pago. Um link de outro PC (com outra peça no lugar de uma comprada) abre sem travas.
+const travada = slot => D.compras[slot] ? D.por[slot].get(D.compras[slot].id) || null : null;
+const nCompras = () => Object.keys(D.compras).length;
+function lerCompras() {
+  const c = MeuPC.compras(), q = new URLSearchParams(location.hash.slice(1));
+  D.outroPC = Object.entries(c).some(([slot, x]) => q.get(slot) && q.get(slot) !== x.id);
+  return D.outroPC ? {} : c;
+}
+function travarCompras() {
+  for (const [slot, c] of Object.entries(D.compras)) {
+    const o = D.por[slot]?.get(c.id);
+    if (!o) { delete D.compras[slot]; D.semDados = (D.semDados || []).concat(SLOT[slot].min); continue; }   // produto que o montador não sabe conferir
+    const pago = {...o, preco: c.preco, fonte: 'pago', em: c.em};
+    D.por[slot].set(c.id, pago); D.opts[slot] = [pago];
+  }
+  const cpu = travada('cpu'), mb = travada('mb'), ram = travada('ram'), cs = travada('case'), so = (slot, f) => { if (!D.compras[slot]) D.opts[slot] = D.opts[slot].filter(f); };
+  if (cpu) { so('mb', o => servePlaca(o, cpu)); so('ram', o => SOQUETES[cpu.p.soq].ddr.includes(o.p.ddr)); so('cooler', o => o.id === 'box' ? cpu.p.caixa : !o.p.so || o.p.so === cpu.marca); }
+  if (mb) { so('cpu', o => servePlaca(mb, o)); so('ram', o => mb.p.ddr.includes(o.p.ddr)); so('case', o => cabeNoGabinete(o, mb)); }
+  if (ram) { so('mb', o => o.p.ddr.includes(ram.p.ddr)); so('cpu', o => SOQUETES[o.p.soq].ddr.includes(ram.p.ddr)); }
+  if (cs) so('mb', o => cabeNoGabinete(cs, o));
+}
+const comCompras = esc => ({...esc, ...Object.fromEntries(Object.entries(D.compras).map(([slot, c]) => [slot, c.id]))});
+const pagoAteAgora = () => Object.values(D.compras).reduce((t, c) => t + c.preco, 0);
+
 async function carregar() {
+  D.compras = lerCompras();
+  const manter = slot => D.compras[slot]?.id;
   const info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
   const [regras, cambio, custos, eua, cpu, gpu, ssd, ram, mb, psu, cs, cooler, monitor, hd, ...pgs] = await Promise.all([
     pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv'), pegar('dados/internacional/custos.csv'), pegar('dados/eua/produtos.csv'),
-    kabum('dados/componentes/cpu/'), kabum('dados/componentes/gpu/'), kabum('dados/componentes/ssd/'), kabum('dados/'),
-    ...['placa-mae', 'fonte', 'gabinete', 'cooler', 'monitor', 'hd'].map(t => kabum(`dados/componentes/${t}/`)),
+    kabum('dados/componentes/cpu/', manter('cpu')), kabum('dados/componentes/gpu/', manter('gpu')), kabum('dados/componentes/ssd/', manter('ssd')), kabum('dados/', manter('ram')),
+    ...['placa-mae', 'fonte', 'gabinete', 'cooler', 'monitor', 'hd'].map(t => kabum(`dados/componentes/${t}/`, manter(Object.keys(TIPO_DO_SLOT).find(s => TIPO_DO_SLOT[s] === t)))),
     ...['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].map(pg => info ? pangolyTipo(pg, info.ate) : [])]);
   $('#carregando').hidden = true;
   if (!info || !cpu.itens.length) { $('#sem-dados').hidden = false; return; }
   ['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].forEach((pg, i) => { D.pg[pg] = pgs[i]; });
   D.eua = eua || [];
   D.info = info; D.diaLoja = [cpu.data, gpu.data, ssd.data, ram.data].filter(Boolean).sort().at(-1);
-  const existeSSD = new Set(D.pg.ssd.map(o => o.id));
   const pangoly = (slot, pg) => D.pg[pg].filter(o => o.atual).map(o => opcaoPangoly(slot, pg, o));
   const ou = (daKabum, slot, pg) => daKabum.length ? daKabum : pangoly(slot, pg);   // sem leitura diária, vale a média
   D.opts = {
-    cpu: opcoesCPU(cpu.itens), gpu: opcoesGPU(gpu.itens), ssd: opcoesSSD(ssd.itens, existeSSD), ram: opcoesRAM(ram.itens),
+    cpu: opcoesCPU(cpu.itens), gpu: opcoesGPU(gpu.itens), ssd: opcoesSSD(ssd.itens), ram: opcoesRAM(ram.itens),
     mb: ou(opcoesMB(mb.itens), 'mb', 'motherboard').filter(o => SOQUETES[o.p.soq]), psu: ou(opcoesPSU(psu.itens), 'psu', 'psu'), case: ou(opcoesCase(cs.itens), 'case', 'case'),
     cooler: [{id: 'box', slot: 'cooler', nome: 'O que vem com o processador', curto: 'cooler da caixa', preco: 0, fonte: null, grupo: 'Sem gastar', det: ['Só para processadores que trazem um na caixa'], p: {caixa: true}}, ...ou(opcoesCooler(cooler.itens), 'cooler', 'cpu-cooler')],
     monitor: ou(opcoesMonitor(monitor.itens), 'monitor', 'monitor'), hd: ou(opcoesHD(hd.itens), 'hd', 'hdd'),
@@ -700,12 +705,15 @@ async function carregar() {
     for (const o of D.opts[s.id]) o.texto = sem([o.nome, o.curto, ...(o.det || []), o.grupo, o.titulo || ''].join(' '));
     D.por[s.id] = new Map(D.opts[s.id].map(o => [o.id, o]));
   }
+  travarCompras();
   D.estado = `Diga quanto quer gastar ou escolha peça por peça. A página confere se tudo encaixa e soma os preços de <b>${dataBR(parseData(D.diaLoja))}</b> na KaBuM.`;
   ligar();
   // Começa pelo PC do link, depois pelo último montado neste navegador e, sem nenhum, pelo de jogos em Full HD.
   const doLink = lerLink(location.hash.slice(1));
   let salvo = null;
-  try { salvo = lerLink(localStorage.getItem('monitor-montar') || ''); } catch {}
+  try { salvo = lerLink((nCompras() && MeuPC.ler()?.hash) || localStorage.getItem('monitor-montar') || ''); } catch {}
+  if (nCompras() && !salvo) salvo = {esc: {}};
+  for (const l of [doLink, salvo]) if (l && !(l === doLink && l.orc && !Object.keys(l.esc).length)) l.esc = comCompras(l.esc);
   const inicio = doLink || salvo;
   desenharNotas();
   D.usoSel = (doLink || salvo)?.orc?.uso || 'jogos1080';
@@ -728,6 +736,8 @@ async function carregar() {
   } else aplicarPronto('fullhd', true);
   $('#conteudo').hidden = false;
   desenhar();
+  if (D.outroPC) mostrarToast('Este link é de outro PC. As peças que você já comprou não entram nele.');
+  else if (D.semDados) mostrarToast(`Não consegui conferir ${lista(D.semDados)}: a peça comprada não está nos dados da loja.`);
 }
 
 // ------------------------------------------------------------------ estado, link e PCs prontos
@@ -803,10 +813,11 @@ function placaPara(cpu, {gb = 16, so = null, nivel = null, chip = null} = {}) {
     return melhor && melhor.o;
   });
 }
-const ramBarata = (ddr, gb) => lembrar(`ram|${ddr}|${gb}`, () => maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb === gb)));
-const gpuBarata = min => lembrar(`gpu|${min}`, () => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min)));
+const ramBarata = (ddr, gb) => travada('ram') ? (ddr.includes(travada('ram').p.ddr) ? travada('ram') : null) : lembrar(`ram|${ddr}|${gb}`, () => maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb === gb)));
+const gpuBarata = min => travada('gpu') || lembrar(`gpu|${min}`, () => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min)));
 // Fonte: a mais barata com a potência recomendada e selo 80 Plus (sem selo, só se a pessoa escolher).
 function fontePara(w, selos) {
+  if (travada('psu')) return travada('psu');
   return lembrar(`psu|${w}|${selos}`, () => {
     const v = vivo(D.opts.psu.filter(o => o.p.selo && o.p.w >= w));
     return maisBarato(v.filter(o => !selos || selos.includes(o.p.selo))) || maisBarato(v) || D.opts.psu.reduce((a, b) => !a || b.p.w > a.p.w ? b : a, null);
@@ -815,6 +826,7 @@ function fontePara(w, selos) {
 // Gabinete: cabe a placa-mãe e, com placa de vídeo, já traz pelo menos `fans` ventoinhas.
 const cabeNoGabinete = (cs, mb) => !mb || !mb.p.forma || ORDEM_FORMA[mb.p.forma] <= ORDEM_FORMA[cs.p.forma];
 function gabinetePara(mb, fans) {
+  if (travada('case')) return travada('case');
   return lembrar(`case|${mb?.p.forma}|${fans}`, () => {
     const v = vivo(D.opts.case.filter(o => cabeNoGabinete(o, mb)));
     return maisBarato(v.filter(o => (o.p.fans || 0) >= fans)) || maisBarato(v) || maisBarato(D.opts.case);
@@ -832,6 +844,7 @@ function coolerAguenta(o, cpu) {
   return w < 180 ? o.p.mm >= 120 : o.p.mm >= 240;
 }
 function coolerPara(cpu, mm = 0) {
+  if (travada('cooler')) return travada('cooler');
   if (!mm && cpu.p.caixa && cpu.p.watts < 180) return D.por.cooler.get('box');
   return lembrar(`cooler|${cpu.id}|${mm}`, () => {
     const v = vivo(D.opts.cooler.filter(o => o.id !== 'box' && coolerAguenta(o, cpu) && !coolerFraquinho(o)));
@@ -1014,9 +1027,10 @@ function mover(esc0, slot, id, enxuto) {
 // PC que serve para o uso: mínimos de memória, SSD e placa de vídeo, e nenhuma conferência vermelha ou amarela.
 function serve(esc, uso) {
   const U = USOS[uso], ram = opcDe(esc, 'ram'), ssd = opcDe(esc, 'ssd'), gpu = opcDe(esc, 'gpu');
-  if (!ram || !ssd || !gpu || ram.china || ram.p.gb < U.ramMin || ssd.p.gb < U.ssdMin * 0.9) return false;
-  if (gpu.id === 'nenhuma' ? !U.semGpu : desempGPU(gpu) < U.gpuMin) return false;
-  return !conferir(esc).some(c => c.nivel === 'erro' || c.nivel === 'aviso');
+  if (!ram || !ssd || !gpu || ram.china || (!D.compras.ram && ram.p.gb < U.ramMin) || (!D.compras.ssd && ssd.p.gb < U.ssdMin * 0.9)) return false;
+  if (!D.compras.gpu && (gpu.id === 'nenhuma' ? !U.semGpu : desempGPU(gpu) < U.gpuMin)) return false;
+  // Aviso sobre uma peça já comprada não impede (D.brando): não dá para trocá-la.
+  return !conferir(esc).some(c => c.nivel === 'erro' || (c.nivel === 'aviso' && !(D.brando && D.compras[c.slot])));
 }
 // Trocas possíveis a partir de um PC: processador, placa de vídeo, memória (capacidade) e SSD (o mais barato de cada grupo).
 function trocas(esc, uso, enxuto) {
@@ -1040,13 +1054,22 @@ function trocas(esc, uso, enxuto) {
 // Troca que dá menos de 0,5% a mais por R$ 1.000 não vale a pena (no escritório, menos de 2%: lá o PC simples já sobra).
 const RENDE_MIN = 0.005, rendeMin = uso => USOS[uso].rende || RENDE_MIN;
 function montarPorOrcamento(valor, uso) {
+  D.brando = false;
+  const r = montarNoValor(valor, uso);
+  if (r || !nCompras()) return r;
+  D.brando = true;
+  const r2 = montarNoValor(valor, uso);
+  D.brando = false;
+  return r2;
+}
+function montarNoValor(valor, uso) {
   let melhor = null;
   for (const cpu of D.opts.cpu) {
     const U = USOS[uso], esc = {cpu: cpu.id};
     const ddr = SOQUETES[cpu.p.soq].ddr;
-    esc.ram = maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb >= U.ramMin))?.id;
-    esc.gpu = U.semGpu && cpu.p.video ? 'nenhuma' : gpuBarata(U.gpuMin)?.id;
-    esc.ssd = maisBarato(D.opts.ssd.filter(o => o.p.gb >= U.ssdMin * 0.9))?.id;
+    esc.ram = travada('ram')?.id || maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb >= U.ramMin))?.id;
+    esc.gpu = travada('gpu') ? travada('gpu').id : U.semGpu && cpu.p.video ? 'nenhuma' : gpuBarata(U.gpuMin)?.id;
+    esc.ssd = travada('ssd')?.id || maisBarato(D.opts.ssd.filter(o => o.p.gb >= U.ssdMin * 0.9))?.id;
     const pc = esc.ram && esc.gpu && esc.ssd ? mover(esc, 'cpu', cpu.id, true) : null;
     if (pc && serve(pc, uso) && (!melhor || custoPC(pc) < custoPC(melhor))) melhor = pc;
   }
@@ -1094,13 +1117,13 @@ const pctGanho = g => Math.max(1, Math.round(g * 100)) + '%';
 // O PC montado pelo orçamento em duas partes: a resposta (curta) e o porquê (vale também depois que a pessoa troca alguma peça).
 function textoOrcamento() {
   const O = D.orc, U = USOS[O.uso];
-  if (O.semPc) return {resposta: `Com as peças à venda hoje, não consegui montar um PC para ${U.curto}.`, porque: ''};
+  if (O.semPc) return {resposta: `Com as peças à venda hoje, não consegui montar um PC para ${U.curto}${nCompras() ? ' em volta do que você já comprou' : ''}.`, porque: ''};
   const tela = O.tela ? opc('monitor') : null, total = custoPC(D.esc) + (tela?.preco || 0), sobra = O.valor - total;
-  const pesos = SLOTS.map(s => ({s, v: opc(s.id)?.preco || 0})).sort((a, b) => b.v - a.v);
+  const pesos = SLOTS.map(s => ({s, v: D.compras[s.id] ? 0 : opc(s.id)?.preco || 0})).sort((a, b) => b.v - a.v);
   const maior = pesos[0];
   const resposta = `Sai <b>${reais0(total)}</b>${tela ? ' com o monitor' : ''}` + (sobra >= 0 ? `. ${Math.round(sobra) === 1 ? 'Sobra' : 'Sobram'} <b>${reais0(sobra)}</b> dos ${reais0(O.valor)}.`
     : `, <b class="sobe">${reais0(-sobra)} acima</b> dos ${reais0(O.valor)}${O.minimo && total - (tela?.preco || 0) <= O.minimo + 1 ? '. É o mais barato que encaixa e serve para isso hoje' : ''}.`);
-  let t = '';
+  let t = nCompras() ? ` ${reais0(pagoAteAgora())} já foram pagos (${lista(Object.keys(D.compras).map(k => SLOT[k].min))}); o resto do dinheiro foi para o que falta.` : '';
   if (tela) t += ` O monitor de ${esc(tela.curto.replace(/ \(.*\)$/, ''))} leva ${reais0(tela.preco)}; o resto foi para o PC.`;
   if (maior.v > 0) t += ` O que mais pesou foi ${ARTIGO[maior.s.id]} ${maior.s.min} (${opc(maior.s.id).curto.replace(/ \(.*\)$/, '')}), com ${Math.round(maior.v / total * 100)}% do dinheiro.`;
   const ts = trocas(D.esc, O.uso, false);
@@ -1121,12 +1144,12 @@ function textoOrcamento() {
 function porNoFormulario(orc) { $('#orc-valor').value = orc.valor.toLocaleString('pt-BR'); $('#orc-tela').checked = !!orc.tela; D.usoSel = orc.uso; }
 function aplicarOrcamento(valor, uso, calado, comTela) {
   const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, orcAntes = D.orc;
-  const tela = comTela ? telaPara(uso) : null, paraPC = valor - (tela?.preco || 0);
+  const tela = comTela ? travada('monitor') || telaPara(uso) : null, paraPC = valor - (tela?.preco || 0);
   const r = montarPorOrcamento(paraPC, uso);
   if (!r) { D.orc = {valor, uso, semPc: true}; desenhar(); return; }
   D.usoSel = uso; D.editando = false;
   // Um monitor que veio do orçamento anterior sai se a pessoa desmarcou; o que ela escolheu à mão fica.
-  const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id] && !(e.id === 'monitor' && (tela || orcAntes?.tela))).map(e => [e.id, D.esc[e.id]]));
+  const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id] && (D.compras[e.id] || !(e.id === 'monitor' && (tela || orcAntes?.tela)))).map(e => [e.id, D.esc[e.id]]));
   D.esc = {...r.esc, ...extras, ...(tela && {monitor: tela.id})}; D.pronto = null; D.aberto = null;
   D.fora = Object.fromEntries(Object.entries(D.fora).filter(([k]) => extras[k]));
   D.orc = {valor, uso, minimo: custoPC(r.inicio), ...(tela && {tela: true})};
@@ -1144,7 +1167,9 @@ function desenharOrcamento(conf = conferir(D.esc)) {
   const res = $('#orc-res'), feito = !!D.orc && !D.orc.semPc && !D.editando;
   for (const b of document.querySelectorAll('#orc-uso button')) b.setAttribute('aria-pressed', String(b.dataset.u === D.usoSel));
   // Com o PC montado, a resposta fica no lugar do formulário e dos PCs prontos; "Mudar valor ou uso" traz os dois de volta.
-  $('#orc').classList.toggle('feito', feito); $('#prontos-c').hidden = feito;
+  $('#orc').classList.toggle('feito', feito); $('#prontos-c').hidden = feito || !!nCompras();
+  $('#orc-pago').hidden = !nCompras();
+  $('#orc-pago').textContent = nCompras() ? `O valor é do PC inteiro e inclui os ${reais0(pagoAteAgora())} que você já pagou. As peças compradas ficam; o montador escolhe as que faltam.` : '';
   $('#estado').innerHTML = feito ? `Preços à vista de <b>${dataBR(parseData(D.diaLoja))}</b> na KaBuM. Não gostou de alguma peça? Toque nela para trocar.` : D.estado;
   res.hidden = !D.orc || !!D.editando;
   if (res.hidden) return;
@@ -1386,7 +1411,7 @@ function problema(o, esc) {
 // Depois de uma troca, ajusta as peças que deixaram de encaixar e devolve o que mudou.
 function ajustar(mudou) {
   const ditos = [];
-  const trocar = (slot, nova, porque) => { if (nova && nova.id !== D.esc[slot]) { D.esc[slot] = nova.id; if (D.fora[slot]?.modo !== 'tenho') delete D.fora[slot]; ditos.push(`${SLOT[slot].min} para ${nova.curto}${porque ? ' ' + porque : ''}`); } };
+  const trocar = (slot, nova, porque) => { if (!D.compras[slot] && nova && nova.id !== D.esc[slot]) { D.esc[slot] = nova.id; if (D.fora[slot]?.modo !== 'tenho') delete D.fora[slot]; ditos.push(`${SLOT[slot].min} para ${nova.curto}${porque ? ' ' + porque : ''}`); } };
   let cpu = opc('cpu'), mb = opc('mb');
   if (cpu && mb && cpu.p.soq !== mb.p.soq) {
     if (mudou === 'mb') {
@@ -1462,11 +1487,13 @@ function preco(o, slot) {
   if (!o) return '';
   const f = slot && D.fora[slot], c = slot && contaFora(slot);
   if (c) return f.modo === 'tenho' ? 'R$ 0<small>já tenho</small>' : `${reais(c.brl)}<small>${MODOS[f.modo].rot}</small>`;
+  if (o.fonte === 'pago') return `${reais(o.preco)}<small>já pago</small>`;
   if (o.preco === 0) return 'R$ 0<small>já incluso</small>';
   if (o.fonte === 'ali') return `${reais(o.preco)}<small>com imposto</small>`;
   return o.fonte === 'kabum' ? `${reais(o.preco)}<small>à vista</small>` : `${reais0(o.preco)}<small>preço médio</small>`;
 }
 function linkLoja(o) {
+  if (o.fonte === 'pago') return `<span class="tag-fora">Comprada em ${dataBR(parseData(o.em))}</span><a href="meu-pc.html">Ver em Meu PC</a>`;
   if (o.fonte === 'kabum') return `<a href="${esc(o.link)}" target="_blank" rel="noopener">Ver na KaBuM ${IC.externo}</a>`;
   if (o.fonte === 'ali') return `<span>${emDolar(o.usd)} + imposto ${reais0(o.ii)} + ICMS ${reais0(o.icms)}, lido em ${dataBR(parseData(o.dia))}</span><a href="${esc(o.link)}" target="_blank" rel="noopener">Ver no AliExpress ${IC.externo}</a>`;
   if (o.fonte === 'pangoly') return `<span>${o.faixa ? `De ${reais0(o.faixa[0])} a ${reais0(o.faixa[1])}` : 'Poucos anúncios'}${o.parado ? ` · ${o.parado}` : ''}</span><a href="https://www.kabum.com.br/busca/${encodeURIComponent(o.busca.replace(/\s+/g, '-'))}" target="_blank" rel="noopener">Procurar na KaBuM ${IC.externo}</a>`;
@@ -1508,7 +1535,7 @@ function desenhar() {
   desenharTempo();
   salvar();
 }
-const podeFora = slot => !!D.imp && !!opc(slot) && opc(slot).preco > 0;
+const podeFora = slot => !!D.imp && !D.compras[slot] && !!opc(slot) && opc(slot).preco > 0;
 function totalDe(esc) { return TODOS.reduce((t, s) => t + (opcDe(esc, s.id)?.preco || 0), 0); }
 function desenharProntos() {
   $('#prontos').innerHTML = PRONTOS.map(P => {
@@ -1520,10 +1547,10 @@ function desenharProntos() {
 }
 function zerar() {
   const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, orcAntes = D.orc;
-  D.esc = {}; D.pronto = null; D.fora = {}; D.aberto = null; D.orc = null; desenhar();
+  D.esc = comCompras({}); D.pronto = null; D.fora = {}; D.aberto = null; D.orc = null; desenhar();
   document.querySelector('.slot-b')?.focus({preventScroll: true});
   $('#slots').scrollIntoView({behavior: 'smooth', block: 'start'});
-  mostrarToast('PC zerado. Comece pelo processador.', () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); });
+  mostrarToast(nCompras() ? 'Ficaram só as peças que você já comprou.' : 'PC zerado. Comece pelo processador.', () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); });
 }
 function desenharResumo(conf) {
   const partes = TODOS.map(s => ({s, o: opc(s.id), v: precoDe(s.id), f: contaFora(s.id) ? D.fora[s.id].modo : null})).filter(x => x.o && x.v > 0);
@@ -1536,7 +1563,7 @@ function desenharResumo(conf) {
   const pecas = partes.filter(x => x.o.slot), nF = pecas.filter(x => x.f || x.o.china).length;
   const nK = pecas.filter(x => !x.f && x.o.fonte === 'kabum').length, nP = pecas.filter(x => !x.f && x.o.fonte === 'pangoly').length;
   $('#total-s').textContent = !pecas.length ? (tenho ? 'Só peças que você já tem: nada a gastar.' : 'Escolha as peças ou comece por um PC pronto.')
-    : `${pecas.length} ${pecas.length === 1 ? 'peça' : 'peças'}: ${lista([nK && `${nK} com preço à vista na KaBuM`, nP && `${nP} pelo preço médio no Brasil`, nF && `${nF} ${nF === 1 ? 'comprada' : 'compradas'} fora`].filter(Boolean))}.${tenho ? ` ${tenho === 1 ? 'Uma peça que você já tem fica' : tenho + ' peças que você já tem ficam'} de fora.` : ''}`;
+    : `${pecas.length} ${pecas.length === 1 ? 'peça' : 'peças'}: ${lista([nK && `${nK} com preço à vista na KaBuM`, nP && `${nP} pelo preço médio no Brasil`, nF && `${nF} ${nF === 1 ? 'comprada' : 'compradas'} fora`, nCompras() && `${nCompras()} já ${nCompras() === 1 ? 'comprada' : 'compradas'} (${reais0(pagoAteAgora())})`].filter(Boolean))}.${tenho ? ` ${tenho === 1 ? 'Uma peça que você já tem fica' : tenho + ' peças que você já tem ficam'} de fora.` : ''}`;
   // Barra: as cinco peças principais com cor própria; o resto junto, em cinza.
   const grupos = [];
   for (const x of partes) {
@@ -1555,6 +1582,8 @@ function desenharResumo(conf) {
     sp.onpointermove = dica; sp.onpointerdown = dica; sp.onpointerleave = esconderDica;
   }
   const ordem = {erro: 0, aviso: 1, info: 2, ok: 3};
+  $('#r-compradas').hidden = !nCompras();
+  $('#r-compradas').textContent = nCompras() ? `Conferido com o que você já comprou: ${lista(Object.keys(D.compras).map(k => SLOT[k].min))}. Nas outras peças, a lista só mostra o que combina com ${nCompras() === 1 ? 'ela' : 'elas'}.` : '';
   $('#checagens').innerHTML = conf.length ? [...conf].sort((a, b) => ordem[a.nivel] - ordem[b.nivel]).map(c => `<li class="${c.nivel}"><span class="si">${IC[c.nivel]}</span><span>${comTermos(esc(c.texto))}</span></li>`).join('')
     : '<li class="info"><span class="si">' + IC.info + '</span><span>Escolha o processador para começar.</span></li>';
   $('#r-fora').hidden = !pecas.length;
@@ -1658,6 +1687,7 @@ const SUB = {
 };
 const J = {slot: null, filtro: null, foco: null};
 function abrir(slot) {
+  if (D.compras[slot]) { mostrarToast('Você já comprou esta peça. Para trocar, desfaça a compra em Meu PC.'); return; }
   J.slot = slot; J.filtro = null; J.foco = document.activeElement;
   const s = SLOT[slot];
   $('#esc-t').innerHTML = `${icone(s.icone)}${esc(s.nome)}`;
@@ -1770,6 +1800,7 @@ function ligar() {
   new IntersectionObserver(([e]) => { const m = !e.isIntersecting && e.boundingClientRect.top > 0; bt.classList.toggle('mostra', m); bt.setAttribute('aria-hidden', String(!m)); }, {threshold: 0}).observe($('#resumo'));
   addEventListener('hashchange', () => {
     const l = lerLink(location.hash.slice(1));
+    if (l && (l.faltou || l.orc || Object.keys(l.esc).length) && Object.keys(MeuPC.compras()).length) { location.reload(); return; }   // as travas dependem do endereço
     // Só reage quando o endereço mudou por fora (link colado, voltar do navegador): salvar() usa replaceState.
     if (!l) return;
     if (!Object.keys(l.esc).length) { if (l.orc) { porNoFormulario(l.orc); aplicarOrcamento(l.orc.valor, l.orc.uso, true, l.orc.tela); } return; }

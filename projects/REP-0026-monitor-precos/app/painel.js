@@ -112,6 +112,9 @@ function comTermos(texto) {
   for (const g of GLOSSARIO) { const m = g.re && g.re.exec(texto); if (m && !achados.some(a => m.index < a.fim && a.ini < m.index + m[0].length)) achados.push({g, ini: m.index, fim: m.index + m[0].length}); }
   return achados.sort((a, b) => b.ini - a.ini).reduce((t, a) => `${t.slice(0, a.ini)}<button type="button" class="termo" data-termo="${a.g.id}">${t.slice(a.ini, a.fim)}</button>${t.slice(a.fim)}`, texto);
 }
+// Usam chips de memória e sobem juntas: na alta que começou em 2025, esperar saiu mais caro. Nas outras seis, preço alto
+// costumou voltar, mesmo quando ainda subia. Medido no histórico desde 2022 por coleta/medir_conselho.js.
+const SOBE_JUNTO = ['ram', 'ssd', 'hd', 'gpu'];
 // É boa hora de comprar esta peça? Resume a variação de 12 e de 3 meses (ver indiceTipo) numa frase sem jargão.
 function momento(idx, peca) {
   if (!idx || idx.v12 == null) return null;
@@ -119,7 +122,7 @@ function momento(idx, peca) {
   const p = v => Math.round(Math.abs(v)) + '%';
   const deAno = ano >= 100 ? `Custa ${VEZES(1 + ano / 100).replace('×', ' vezes')} o que custava há um ano` : Math.abs(ano) < 3 ? 'Custa quase o mesmo que há um ano' : `Está ${p(ano)} mais ${ano > 0 ? 'car' : 'barat'}${o} que há um ano`;
   if (ano >= 15) {
-    if (tri >= 5) return {nivel: 'alta', selo: `Car${o} e subindo`, frase: `${deAno} e subiu ${p(tri)} nos últimos 3 meses. Se você precisa, esperar tem saído mais caro.`};
+    if (tri >= 5) return {nivel: 'alta', selo: `Car${o} e subindo`, frase: `${deAno} e subiu ${p(tri)} nos últimos 3 meses. ${SOBE_JUNTO.includes(peca.id) ? 'Se você precisa, esperar tem saído mais caro.' : 'Nesta peça, preço alto costuma voltar: se puder, espere.'}`};
     if (tri <= -3) return {nivel: 'alta', selo: `Car${o}, mas caindo`, frase: `${deAno}, mas caiu ${p(tri)} nos últimos 3 meses. Se der, espere uma oferta.`};
     return {nivel: 'alta', selo: `Car${o}`, frase: `${deAno} e o preço parou de mexer. Procure uma oferta antes de fechar.`};
   }
@@ -415,25 +418,48 @@ async function pangolyTipo(pg, ate, fonte = 'pangoly') {
     (por[c] ||= {id: c, nome: nomeCategoria(pg, c), pontos: []}).pontos.push({x: parseData(l.semana), semana: l.semana, media: +l.media, minimo: +l.minimo || null, maximo: +l.maximo || null, dias: +l.dias});
   }
   const fimGeral = ate ? parseData(ate) : new Date(Math.max(...linhas.map(l => +parseData(l.semana))));
-  for (const o of Object.values(por)) {
-    const s = o.pontos, u = s.at(-1);
-    const b = s.filter(q => BASE_MESES.includes(q.semana.slice(0, 7))).map(q => q.media);
-    o.base = b.length ? b.reduce((a, x) => a + x, 0) / b.length : null;
-    o.u = u;
-    const v = variacoes(s, 'media');
-    o.agora = v.agora; o.v3 = v.v3; o.v12 = v.v12;
-    o.vBase = o.base ? (v.agora / o.base - 1) * 100 : null;
-    o.piso = s.reduce((a, q) => q.media < a.media ? q : a);
-    o.atual = (fimGeral - u.x) < 21 * DIA;
-    // Preço igual semana após semana: quase sempre um só anúncio parado na categoria.
-    let k = s.length - 1;
-    while (k > 0 && Math.abs(s[k - 1].media - u.media) < 0.01) k--;
-    o.paradoDesde = s.length - 1 - k >= 8 ? s[k].semana : null;
-  }
+  for (const o of Object.values(por)) resumirCategoria(o, fimGeral);
   return Object.values(por).sort((a, b) => ordemNatural(a.nome, b.nome));
 }
-// Índice de um tipo de peça: em cada semana, a mediana de (preço da categoria / preço dela em jul–ago/2025) × 100,
-// entre as categorias que existiam em jul–ago/2025 e não estão com o preço parado. Semana com menos de 2 categorias fica de fora.
+function resumirCategoria(o, fimGeral) {
+  const s = o.pontos, u = s.at(-1);
+  const b = s.filter(q => BASE_MESES.includes(q.semana.slice(0, 7))).map(q => q.media);
+  o.base = b.length ? b.reduce((a, x) => a + x, 0) / b.length : null;
+  o.u = u;
+  const v = variacoes(s, 'media');
+  o.agora = v.agora; o.v3 = v.v3; o.v12 = v.v12;
+  o.vBase = o.base ? (v.agora / o.base - 1) * 100 : null;
+  o.piso = s.reduce((a, q) => q.media < a.media ? q : a);
+  o.atual = (fimGeral - u.x) < 21 * DIA;
+  // Preço igual semana após semana: quase sempre um só anúncio parado na categoria.
+  let k = s.length - 1;
+  while (k > 0 && Math.abs(s[k - 1].media - u.media) < 0.01) k--;
+  o.paradoDesde = s.length - 1 - k >= 8 ? s[k].semana : null;
+}
+/* Onde o preço médio de agora (últimas 4 semanas) fica entre os 12 meses anteriores. `campo`: 'media' (R$) ou 'y' (índice).
+   Devolve {nivel, n, baratos, agora, meses: [{mes, y}], min, max, ate}. nivel: baixo, meio, alto, estavel (quase não mexeu) ou pouco (menos de 6 meses).
+   "Mais barato" exige 3% de diferença: menos que isso é oscilação da média. */
+const MESES_MIN = 6;
+function posicaoNoAno(pontos, campo = 'media') {
+  if (!pontos?.length) return null;
+  const fim = pontos.at(-1).x, agora = media4(pontos, fim, campo), mesAtual = fim.toISOString().slice(0, 7), por = {};
+  const primeiro = new Date(Date.UTC(fim.getUTCFullYear() - 1, fim.getUTCMonth(), 1));
+  for (const q of pontos) { const m = q.x.toISOString().slice(0, 7); if (m < mesAtual && q.x >= primeiro) (por[m] ||= []).push(q[campo]); }
+  const meses = Object.entries(por).sort().map(([mes, v]) => ({mes, y: v.reduce((a, b) => a + b, 0) / v.length}));
+  const r = {n: meses.length, meses, agora, ate: fim, baratos: meses.filter(m => m.y < agora * 0.97).length};
+  if (r.n < MESES_MIN) return {...r, nivel: 'pouco'};
+  r.min = meses.reduce((a, m) => m.y < a.y ? m : a); r.max = meses.reduce((a, m) => m.y > a.y ? m : a);
+  const amplitude = Math.max(r.max.y, agora) / Math.min(r.min.y, agora) - 1, parte = r.baratos / r.n;
+  return {...r, nivel: amplitude < 0.06 ? 'estavel' : parte <= 0.2 ? 'baixo' : parte >= 0.6 ? 'alto' : 'meio'};
+}
+// A posição no ano em uma frase curta.
+function frasePosicao(a) {
+  if (!a || a.nivel === 'pouco') return '';
+  if (a.nivel === 'estavel') return `O preço médio quase não mudou em ${a.n} meses.`;
+  if (!a.baratos) return `Nenhum dos últimos ${a.n} meses foi mais barato.`;
+  if (a.baratos === a.n) return `Todos os últimos ${a.n} meses foram mais baratos.`;
+  return a.baratos === 1 ? `Só 1 dos últimos ${a.n} meses foi mais barato.` : `${a.nivel === 'baixo' ? 'Só ' : ''}${a.baratos} dos últimos ${a.n} meses foram mais baratos.`;
+}
 function indiceTipo(cats) {
   const usadas = cats.filter(o => o.base && !o.paradoDesde), porSemana = {};
   for (const o of usadas) for (const q of o.pontos) (porSemana[q.semana] ||= []).push(q.media / o.base * 100);
