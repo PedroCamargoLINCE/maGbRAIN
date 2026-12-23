@@ -15,7 +15,7 @@
 <script>
 'use strict';
 // Uma página para todas as peças menos a memória (que tem a ram.html): ?c=gpu, cpu, ssd, hd, placa-mae, fonte, monitor, gabinete ou cooler.
-// Todas têm o histórico desde 2022 (Pangoly). As que estão em CFG têm também a leitura diária da KaBuM.
+// Todas têm o histórico desde 2022 (Pangoly) e a leitura diária da KaBuM (CFG diz como agrupar).
 const CFG = {
   gpu: {nome: 'Placa de vídeo', plural: 'as placas de vídeo', caro: 'caras', barato: 'baratas', grupo: 'chip', grupos: 'chips',
         marcas: ['NVIDIA', 'AMD', 'Intel'], marcaDe: g => /^(RTX|GTX)/.test(g) ? 'NVIDIA' : /^RX/.test(g) ? 'AMD' : 'Intel',
@@ -29,6 +29,19 @@ const CFG = {
         marcas: ['NVMe', 'SATA'], marcaDe: g => g.split(' ')[0], indices: ['NVMe', 'SATA'],
         sub: 'Cada linha é um tipo (NVMe ou SATA) e uma faixa de capacidade: 480, 500 e 512 GB contam como a mesma faixa.',
         como: 'O monitor reconhece o tipo (NVMe ou SATA) e a capacidade pelo título do anúncio e junta capacidades equivalentes (480, 500 e 512 GB) na mesma faixa. As leituras "NVMe" e "SATA" por TB usam a mediana do preço dividido pela capacidade, o que deixa SSDs de tamanhos diferentes na mesma régua. SSDs externos, gavetas e cartões ficam de fora.'},
+  // Só leitura diária, desde 23/12/2026 (sem cópias antigas).
+  'placa-mae': {grupo: 'chipset', grupos: 'chipsets', marcas: ['AMD', 'Intel'], marcaDe: g => /AM[45]/.test(g) ? 'AMD' : 'Intel', busca: 'B650, AM5…', novo: true,
+        sub: 'Cada linha junta as placas-mãe com o mesmo chipset e encaixe.', como: 'O monitor reconhece o chipset (B650, Z790…), a memória e o formato pelo título do anúncio. Placas para processadores antigos ou de servidor ficam de fora.'},
+  fonte: {grupo: 'potência e selo', grupos: 'faixas', marcas: ['Gold', 'Bronze', 'Platinum', 'sem selo'], marcaDe: g => g.replace(/^\d+ W /, ''), busca: '650, Gold…', novo: true,
+        sub: 'Cada linha junta as fontes de mesma potência e mesmo selo 80 Plus.', como: 'O monitor reconhece a potência e o selo pelo título do anúncio. "Sem selo" quer dizer que o título não fala em 80 Plus. Fontes de notebook, SFX, TFX e de câmera ficam de fora.'},
+  gabinete: {grupo: 'tamanho', grupos: 'tamanhos', marcas: [], marcaDe: () => '', busca: 'ATX…', novo: true,
+        sub: 'Cada linha é a maior placa-mãe que o gabinete aceita.', como: 'O monitor usa o formato escrito no título; sem ele, "mid tower" conta como ATX e "mini tower" como micro-ATX.'},
+  cooler: {grupo: 'tipo', grupos: 'tipos', marcas: [], marcaDe: () => '', busca: '240, air…', novo: true,
+        sub: 'Coolers a ar e, nos water coolers, o tamanho do radiador.', como: 'O monitor separa os coolers de processador pelo título. Ventoinhas avulsas, pasta térmica e suportes ficam de fora.'},
+  monitor: {grupo: 'tamanho e resolução', grupos: 'faixas', marcas: [], marcaDe: () => '', busca: '27, 1440p…', novo: true,
+        sub: 'Cada linha junta os monitores do mesmo tamanho e da mesma resolução. 1080p é Full HD; 1440p é o 2K.', como: 'O monitor reconhece o tamanho e a resolução pelo título do anúncio. Monitores portáteis, de toque e abaixo de Full HD ficam de fora.'},
+  hd: {grupo: 'capacidade', grupos: 'capacidades', marcas: [], marcaDe: () => '', busca: '2 TB…', novo: true,
+        sub: 'HDs internos de 3,5 polegadas, por capacidade. Quase todos à venda hoje são feitos para câmeras ou servidores, e funcionam num PC comum.', como: 'O monitor reconhece a capacidade pelo título do anúncio. HDs externos, de notebook e gavetas ficam de fora.'},
 };
 const C = new URLSearchParams(location.search).get('c');
 if (C === 'ram') location.replace('ram.html');
@@ -44,6 +57,7 @@ barra(comp);
     <p class="quando" id="estado-coleta"></p>
   </div>
 </div>
+<div class="explica" id="explica"></div>
 <nav class="secoes" aria-label="Nesta página" id="secoes"></nav>
 
 <div id="sem-dados" class="vazio" hidden></div>
@@ -125,11 +139,12 @@ const D = {sel: [], marca: '', limite: 25, aberto: null};   // leitura diária d
 const H = {sel: [], medida: 'reais'};                        // histórico desde 2022 (Pangoly)
 const U = {};                                                // EUA (PCPartPicker)
 $('#titulo').textContent = peca.nome;
+$('#explica').innerHTML = `${icone(comp)}<p>${esc(EXPLICA[comp].faz)}<small>${esc(EXPLICA[comp].dica)}</small></p>`;
 if (cfg) {
   $('#t-mod').textContent = comp === 'ssd' ? 'Por tipo e capacidade' : `${cfg.grupo.charAt(0).toUpperCase() + cfg.grupo.slice(1)} por ${cfg.grupo}`;
   $('#mod-sub').textContent = cfg.sub + ' Clique numa linha para ver o histórico e os produtos.';
   $('#como').textContent = cfg.como;
-  $('#f-busca').placeholder = comp === 'gpu' ? 'Buscar: 5060, RX 9070…' : comp === 'cpu' ? 'Buscar: 5600, i5…' : 'Buscar: 1 TB, SATA…';
+  $('#f-busca').placeholder = cfg.busca ? 'Buscar: ' + cfg.busca : comp === 'gpu' ? 'Buscar: 5060, RX 9070…' : comp === 'cpu' ? 'Buscar: 5600, i5…' : 'Buscar: 1 TB, SATA…';
 }
 aoTrocarTema = () => { if (U.cats) desenharEUA(); if (H.cats) { desenharResumo(); desenharHistorico(); desenharCategorias(); } if (D.pronto) { desenharLoja(); desenharTabela(); } };
 addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(aoTrocarTema, 150); });
@@ -258,7 +273,7 @@ function desenharEUA() {
 async function carregarLoja() {
 
   [D.idx, D.arq, D.produtos, D.precos, D.copias] = await Promise.all([
-    pegar(PASTA + 'indice.csv'), pegar(PASTA + 'indice_arquivo.csv'), pegar(PASTA + 'produtos.json', 'json'), pegar(PASTA + 'precos.csv'), pegar(PASTA + 'arquivo.csv')]);
+    pegar(PASTA + 'indice.csv'), cfg.novo ? [] : pegar(PASTA + 'indice_arquivo.csv'), pegar(PASTA + 'produtos.json', 'json'), pegar(PASTA + 'precos.csv'), cfg.novo ? [] : pegar(PASTA + 'arquivo.csv')]);
   D.idx ||= []; D.arq ||= []; D.produtos ||= {}; D.precos ||= []; D.copias ||= [];
   if (!D.idx.length && !D.arq.length) return;
   // Série de cada grupo: um ponto por mês das cópias arquivadas e, por cima, a leitura diária.
@@ -300,6 +315,7 @@ async function carregarLoja() {
   const comLinha = porN.filter(o => o.serie.length > 1);
   D.candidatos = [...D.grupos.filter(o => o.indice), ...(comLinha.length >= 2 ? comLinha : porN)].slice(0, 8);
   D.sel = D.candidatos.slice(0, comp === 'ssd' ? 2 : 4).map(o => o.nome);
+  $('#f-marca').hidden = !cfg.marcas.length;
   $('#f-marca').innerHTML = ['', ...cfg.marcas].map(m => `<button type="button" data-m="${m}" aria-pressed="${m === ''}">${m || (comp === 'ssd' ? 'Todos' : 'Todas')}</button>`).join('');
   for (const b of document.querySelectorAll('#f-marca button')) b.onclick = () => { D.marca = b.dataset.m; D.limite = 25; for (const o of document.querySelectorAll('#f-marca button')) o.setAttribute('aria-pressed', String(o === b)); desenharTabela(); };
   $('#f-ordem').onchange = () => { D.limite = 25; desenharTabela(); };
@@ -321,7 +337,7 @@ function desenharLoja() {
     const top = [...D.modelos].sort((a, b) => b.u.n - a.u.n).slice(0, 8).sort((a, b) => a.u.v - b.u.v), max = Math.max(...top.map(o => o.u.v), 1);
         $('#hist-sub').textContent = `Preço típico (mediana) à vista na KaBuM em ${dataBR(parseData(D.ultimoDia))}: os ${top.length} ${cfg.grupos} com mais produtos à venda, do mais barato ao mais caro.`;
     $('#sel-grupos').parentElement.hidden = true; $('#g-legenda').innerHTML = '';
-    $('#g-hist').innerHTML = `<div class="origens">${top.map(o => `<div class="origem"><div class="nome"><span>${esc(o.nome)}<small>${esc(o.marca)} · ${o.u.n} produtos</small></span></div>
+    $('#g-hist').innerHTML = `<div class="origens">${top.map(o => `<div class="origem"><div class="nome"><span>${esc(o.nome)}<small>${o.marca ? esc(o.marca) + ' · ' : ''}${o.u.n} ${o.u.n === 1 ? 'produto' : 'produtos'}</small></span></div>
       <div class="lado"><div class="trilho"><span class="cheio" style="width:${(o.u.v / max * 100).toFixed(1)}%;background:var(--s1)"></span></div><div class="valor">${BRL(o.u.v)}</div></div></div>`).join('')}</div>`;
     $('#g-nota').textContent = 'A leitura diária começou agora. Este quadro vira linha do tempo quando houver mais leituras; até lá, o caminho do preço está em "Desde 2022", acima.';
     return;
@@ -356,7 +372,7 @@ function desenharTabela() {
     (vis.length ? vis.map(o => {
       const v = varDe(o), de = o.vs3 != null ? o.de3 : o.ini;
       return `<tr class="clicavel ${o.nome === D.aberto ? 'ativo' : ''}" tabindex="0" data-g="${esc(o.nome)}">
-      <td><div class="prod-t">${esc(o.nome)}</div><div class="prod-m">${esc(o.marca)} · ${o.atual && D.ultimoDia ? dataBR(parseData(o.u.l.data)) : nomeMes(o.u.mes)} ${tagFonte(o.u.l.fonte)}</div></td>
+      <td><div class="prod-t">${esc(o.nome)}</div><div class="prod-m">${o.marca ? esc(o.marca) + ' · ' : ''}${o.atual && D.ultimoDia ? dataBR(parseData(o.u.l.data)) : nomeMes(o.u.mes)} ${tagFonte(o.u.l.fonte)}</div></td>
       <td class="num so-mesa">${o.u.n}</td>
       <td class="num forte">${BRL(o.u.v)}<span class="barra-preco so-mesa-b"><span style="width:${(o.u.v / max * 100).toFixed(1)}%"></span></span></td>
       <td class="spark-c">${spark(o.serie.map(p => ({x: parseData(p.mes + '-15'), y: p.v})), cor('--tinta-2'))}</td>
