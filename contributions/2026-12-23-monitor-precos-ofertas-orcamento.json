@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-23-monitor-precos-ofertas-orcamento",
+  "date": "2026-12-23",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços: página \"Ofertas\" com quedas de preço, produtos seguidos com alvo e preço dia a dia, e montagem de PC pelo orçamento.",
+  "types": [
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu a entrega no chat do projeto em 23/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-23-ofertas-e-orcamento.md"
+    },
+    {
+      "label": "Página Ofertas",
+      "path": "projects/REP-0026-monitor-precos/app/ofertas.html"
+    }
+  ]
+}

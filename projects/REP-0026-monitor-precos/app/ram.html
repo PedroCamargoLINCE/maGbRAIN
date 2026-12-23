@@ -6,11 +6,12 @@
 <title>Monitor de preços de peças · Memória RAM</title>
 <meta name="description" content="Preço da memória RAM no Brasil e no mercado mundial, com a fonte de cada número.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23">
+<link rel="stylesheet" href="painel.css?v=2026-12-23b">
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23"></script>
+<script src="painel.js?v=2026-12-23b"></script>
+<script src="seguir.js?v=2026-12-23b"></script>
 <script>barra('ram');</script>
 <main>
 <div class="cabeca">
@@ -145,7 +146,10 @@ async function carregar() {
   }
   D.itemSpot = [...new Set(D.spot.map(l => l.item))].sort((a, b) => serieSpot(b).length - serieSpot(a).length || a.localeCompare(b))[0];
   ligarControles();
+  const pedido = new URLSearchParams(location.search).get('p');
+  if (pedido && D.produtos[pedido]) selecionado = pedido;
   desenharTudo();
+  if (selecionado) setTimeout(() => $('#p-detalhe').scrollIntoView({block: 'start'}), 300);
   addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(desenharTudo, 150); });
 }
 aoTrocarTema = () => desenharTudo();
@@ -436,6 +440,7 @@ function desenharDetalhe() {
   const alvo = $('#p-detalhe');
   if (!selecionado || !D.produtos[selecionado]) { alvo.innerHTML = ''; return; }
   const p = D.produtos[selecionado], h = historico(selecionado);
+  const a = (D.diario ||= montarDiario('ram', D.produtos, D.precos)).produtos[selecionado];
   const ate = parseData(p.visto_ultimo || h.at(-1)?.data);
   const mk = campo => {
     const pts = h.filter(l => num(l[campo])).map(l => ({x: parseData(l.data), y: num(l[campo]), html: tagFonte(l.fonte)}));
@@ -445,8 +450,8 @@ function desenharDetalhe() {
   const ponto = l => ({x: parseData(l.data), y: +l.preco, html: `${tagFonte('Arquivo')} ${esc(l.loja)}${l.disponivel === '0' ? ' · sem estoque' : ''}`});
   const todasArq = leiturasArquivo(selecionado), arq = todasArq.filter(l => l.disponivel !== '0').map(ponto), semEstoque = todasArq.filter(l => l.disponivel === '0').map(ponto);
   const series = [{nome: 'Cópias arquivadas', cor: cor('--s3'), pontos: arq}, {nome: 'Sem estoque (preço antigo da página)', cor: cor('--tinta-2'), tracejado: true, pontos: semEstoque}, {nome: 'PIX (leitura diária)', cor: cor('--s1'), degrau: true, pontos: mk('pix')}, {nome: 'Oferta', cor: cor('--s2'), degrau: true, pontos: mk('oferta')}].filter(s => s.pontos.length);
-  alvo.innerHTML = `<div class="detalhe"><div class="topo-d"><h3>${esc(p.titulo)}</h3><button type="button" id="fechar" class="fechar" aria-label="Fechar o detalhe">${icone('fechar')}</button></div>
-    <div class="g"></div>
+  alvo.innerHTML = `<div class="detalhe"><div class="topo-d"><h3>${esc(p.titulo)}</h3><span style="display:flex;gap:8px">${a ? botaoSeguir('ram', selecionado, p.titulo, a.hojeVisto ? a.v : null) : ''}<button type="button" id="fechar" class="fechar" aria-label="Fechar o detalhe">${icone('fechar')}</button></span></div>
+    ${a ? `<p class="resumo-prod">${resumoProduto(a)}</p>` : ''}<div class="g"></div>
     <p class="nota"><a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir na ${esc(p.loja || 'KaBuM')}</a> · primeira leitura em ${dataBR(parseData(p.visto_primeiro))}</p>
     ${todasArq.length ? `<details class="mais"><summary>${todasArq.length} ${todasArq.length > 1 ? 'cópias arquivadas' : 'cópia arquivada'}</summary><div class="rolagem"><table>${todasArq.slice().reverse().map(l => `<tr><td>${dataBR(parseData(l.data))}</td><td>${esc(l.loja)}${l.disponivel === '0' ? ' <small>sem estoque</small>' : ''}</td><td class="num">${BRL(+l.preco)}</td><td class="num"><a href="${esc(l.copia)}" target="_blank" rel="noopener">ver cópia</a></td></tr>`).join('')}</table></div></details>` : ''}</div>`;
   grafico(alvo.querySelector('.g'), series, {fmtY: BRL, fmtEixo: BRL0, altura: 230});

@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23">
+<link rel="stylesheet" href="painel.css?v=2026-12-23b">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -28,6 +28,23 @@
 .pronto .v small{font-weight:500;color:var(--tinta-2);font-size:.78rem}
 .pronto.zero{align-items:center;justify-content:center;text-align:center;border-style:dashed;background:transparent;min-width:120px}
 .pronto.zero .p-ico{background:transparent;border:1.5px dashed var(--linha)}
+
+/* montar pelo orçamento */
+.orc{margin-top:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--linha);background:var(--sup)}
+.orc-f{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.orc-f .orc-r{flex:1 1 100%;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
+.orc-f .orc-r small{font-family:var(--texto);font-weight:500;font-size:.84rem;color:var(--tinta-2);margin-left:6px;letter-spacing:0}
+.orc-f .dolar{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600;color:var(--tinta-2)}
+.orc-f .dolar input{width:110px;-moz-appearance:none;appearance:none}
+.orc-uso{flex-wrap:wrap;border-radius:14px}
+.orc-f .botao{margin-left:auto}
+.orc-res{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--realce);font-size:.9rem;line-height:1.5}
+.orc-res p{margin:0;max-width:90ch}
+.orc-res .ficha,#r-vale .ficha{font-size:.72rem;vertical-align:1px}
+.viagem-l{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-size:.86rem}
+.viagem-l a{font-weight:700}
+#notas-desempenho{scroll-margin-top:64px}
+.viagem-l .link-fora{margin-left:0}
 
 /* peças + resumo */
 .montagem{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start;margin-top:26px}
@@ -166,7 +183,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 .barra-total .bt-v{font-family:var(--display);font-size:1.45rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .barra-total .bt-a{font-size:.78rem;color:var(--barra-ativa);font-weight:600}
 .barra-total button{border:0;background:var(--barra-ativa);color:#172850;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;max-width:min(600px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:14px;background:var(--tinta);color:var(--papel);box-shadow:0 10px 30px rgb(10 16 32/.3);font-size:.9rem;line-height:1.4;transition:opacity .2s,transform .2s}
+.toast{position:fixed;left:50%;bottom:24px;width:max-content;z-index:40;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;max-width:min(600px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:14px;background:var(--tinta);color:var(--papel);box-shadow:0 10px 30px rgb(10 16 32/.3);font-size:.9rem;line-height:1.4;transition:opacity .2s,transform .2s}
 .toast.mostra{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{flex:none;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;padding:6px 13px;border-radius:999px;cursor:pointer}
 
@@ -195,6 +212,9 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
   .alerta{margin:0 12px 12px 63px}
   .fora{margin:0 12px 12px 12px;padding:12px}
   .fora-campos label{flex-wrap:wrap}
+  .orc{padding:12px}
+  .orc-f .orc-r small{display:block;margin:4px 0 0}
+  .orc-f .botao{margin-left:0;flex:1 1 100%}
   .link-fora{margin-left:0}
   .slot-nome{font-size:.97rem}
   .slot-pr{font-size:1rem}
@@ -212,7 +232,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23"></script>
+<script src="painel.js?v=2026-12-23b"></script>
 <script>barra('montar');</script>
 <main>
 <div class="m-cab">
@@ -229,6 +249,15 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 <section aria-labelledby="t-prontos" style="margin-top:0">
   <h2 id="t-prontos" class="prontos-t">Comece por um PC pronto e troque o que quiser</h2>
   <div class="prontos" id="prontos"></div>
+  <div class="orc" aria-labelledby="t-orc">
+    <form class="orc-f" id="orc-f">
+      <h2 id="t-orc" class="orc-r" style="margin:0">Ou diga quanto quer gastar <small>e para quê: eu monto o melhor PC que cabe, com o que está à venda hoje</small></h2>
+      <label class="dolar">Até <span><i>R$</i><input type="text" id="orc-valor" inputmode="numeric" placeholder="5.000" autocomplete="off" aria-label="Quanto quer gastar, em reais"></span></label>
+      <div class="pilulas orc-uso" role="group" aria-label="Para quê" id="orc-uso"></div>
+      <button type="submit" class="botao cheio">Montar o melhor PC</button>
+    </form>
+    <div class="orc-res" id="orc-res" aria-live="polite" hidden></div>
+  </div>
 </section>
 
 <div class="montagem">
@@ -250,6 +279,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
         <h3>Tudo encaixa?</h3>
         <ul class="checagens" id="checagens"></ul>
       </div>
+      <div id="r-vale-c"></div>
       <div class="r-sec" id="r-antes" hidden></div>
       <div class="acoes">
         <button type="button" class="botao cheio" id="copiar">Copiar link deste PC</button>
@@ -276,6 +306,11 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
       <p>O consumo estimado soma o pico do processador (o limite de potência do fabricante), a potência da placa de vídeo e 60 W para placa-mãe, memória, SSD e ventoinhas. A fonte recomendada tem 40% de folga sobre isso, arredondada para cima, com no mínimo 400 W. É uma conta de segurança, parecida com a recomendação dos fabricantes das placas de vídeo; o PC não consome isso o tempo todo.</p></details>
     <details><summary>Peças compradas fora do Brasil</summary>
       <p>Em cada peça, "Comprar fora ou já tem?" deixa pôr o preço da loja em dólar. China: loja certificada no Remessa Conforme (como o AliExpress), que cobra em reais. EUA com entrega: loja que cobra em dólar no cartão (com IOF) e não é certificada. Nos dois, a conta é a mesma da página <a href="internacional.html">Importar</a>: imposto de importação pela regra em vigor, ICMS do estado por dentro e o dólar PTAX do último dia lido. EUA na mala: preço com sales tax de Orlando (ou sem, se a loja for de um estado que não cobra) e IOF; cada viajante traz até US$ 1.000 sem imposto, e o que passar paga 50%. EUA na mala sem imposto: o mesmo preço, sem imposto na volta e fora da cota, como quando alguém tira a peça da caixa e traz junto das próprias coisas (pela regra, peça de computador não é bem de uso pessoal; se a mala for fiscalizada, entra na cota). "Já tenho" tira a peça do total, mas ela continua contando para o encaixe e para a fonte. Nas memórias, os grupos "da China" são anúncios do AliExpress lidos pelo monitor, já com imposto. Frete, garantia e voltagem ficam por sua conta.</p></details>
+    <details><summary>Como o montador escolhe as peças pelo orçamento</summary>
+      <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). As notas de placa de vídeo e processador vêm de testes publicados (veja abaixo). O peso de cada peça em cada uso, e o da memória e do SSD, é uma regra nossa: por isso os "% mais desempenho" são estimativa e servem para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte, gabinete e cooler ficam no mais barato que funciona; monitor e HD não entram na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
+    <details id="notas-desempenho"><summary>De onde vêm as notas de desempenho</summary>
+      <p>Placa de vídeo: jogos em 1440p no ultra, sem ray tracing, com a RTX 4060 valendo 100. Processador: jogos em 1080p, com o Ryzen 5 5600 valendo 100. Os sites testam com jogos e computadores diferentes; para juntar tudo numa régua só, usamos os modelos que aparecem em mais de um teste. A RX 580 vendida hoje pode ser uma versão com menos núcleos que a testada.</p>
+      <div class="rolagem" id="tab-notas" style="padding:0 18px 16px 38px"></div></details>
     <details><summary>Como sai o "quanto custava antes"</summary>
       <p>Cada peça acompanha a variação de preço da categoria dela no Pangoly, semana a semana desde 2022: um Ryzen 5 7600 segue a média dos Ryzen 7000, uma memória de 32 GB DDR5 segue a média das memórias de 32 GB DDR5, e assim por diante. O preço de hoje de cada peça é multiplicado pela razão entre a média da categoria na época e a média das últimas 4 semanas. Peças sem categoria no Pangoly ficam com o preço de hoje em todas as datas, e o gráfico só começa quando todas as peças escolhidas já existiam. É uma estimativa da tendência, não o preço que estava na etiqueta.</p></details>
   </div>
@@ -462,7 +497,7 @@ function opcoesCPU(itens) {
     const caixa = coolerNaCaixa(p.grupo);
     return {id: p.id, slot: 'cpu', nome: `${marca} ${p.grupo}`, curto: p.grupo, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo,
       grupo: soq, marca, det: [nuc ? `${nuc[1]} núcleos` : null, soq, video ? 'vídeo integrado' : 'sem vídeo integrado', caixa ? 'cooler na caixa' : null].filter(Boolean),
-      p: {soq, video, watts: wattsCPU(p.grupo), caixa}, hist: {pg: 'cpu', cat: familiaCPU(p.grupo)}};
+      p: {soq, video, watts: wattsCPU(p.grupo), caixa, nuc: nuc ? +nuc[1] : null}, hist: {pg: 'cpu', cat: familiaCPU(p.grupo)}};
   }).filter(Boolean);
 }
 // ---- placa de vídeo
@@ -473,7 +508,7 @@ function opcoesGPU(itens) {
     const nome = nomeCurto(p.titulo, /^Placa\s+de\s+V[íi]deo\s+/i).replace(/\b(NVIDIA|Nvidia|GeForce|Geforce|AMD|Radeon)\b\s*/g, '').replace(/\s+/g, ' ').trim();
     return {id: p.id, slot: 'gpu', nome, curto: p.grupo, preco: p.preco, fonte: 'kabum', link: p.link, titulo: p.titulo, grupo: p.grupo, marca: p.marca,
       det: [p.grupo, p.vram ? `${p.vram} GB` : null, p.fabricante && !nome.toLowerCase().includes(p.fabricante.toLowerCase()) ? p.fabricante : null].filter(Boolean),
-      p: {watts: WATTS_GPU[p.grupo] || 180}, hist: {pg: 'vga', cat}};
+      p: {watts: WATTS_GPU[p.grupo] || 180, vram: p.vram || null}, hist: {pg: 'vga', cat}};
   });
 }
 // ---- SSD
@@ -600,8 +635,18 @@ async function carregar() {
   let salvo = null;
   try { salvo = lerLink(localStorage.getItem('monitor-montar') || ''); } catch {}
   const inicio = doLink || salvo;
+  desenharNotas();
+  D.usoSel = (doLink || salvo)?.orc?.uso || 'jogos1080';
+  if (doLink && doLink.orc && !Object.keys(doLink.esc).length) {
+    // Link só com o orçamento (#orc=5000&uso=jogos1080): monta na hora, com os preços do dia.
+    $('#orc-valor').value = doLink.orc.valor.toLocaleString('pt-BR');
+    $('#conteudo').hidden = false;
+    aplicarOrcamento(doLink.orc.valor, doLink.orc.uso, true);
+    return;
+  }
   if (inicio && Object.keys(inicio.esc).length) {
     D.esc = inicio.esc; D.pronto = inicio.pronto; D.fora = inicio.fora || {}; D.icms20 = inicio.icms20;
+    if (inicio.orc) { D.orc = inicio.orc; $('#orc-valor').value = inicio.orc.valor.toLocaleString('pt-BR'); }
     if (inicio.faltou) mostrarToast(`${inicio.faltou === 1 ? 'Uma peça' : inicio.faltou + ' peças'} do PC salvo saíram da loja. Escolha outra no lugar.`);
   } else aplicarPronto('fullhd', true);
   $('#conteudo').hidden = false;
@@ -623,7 +668,9 @@ function lerLink(s) {
     const [slot, modo, usd, sem] = f.split('~');
     if (esc[slot] && MODOS[modo]) fora[slot] = {modo, usd: +usd || null, semTax: sem === '1'};
   }
-  return {esc, pronto: q.get('pronto'), faltou, fora, icms20: q.get('icms') === '20'};
+  const valor = Math.round(+q.get('orc')), uso = q.get('uso');
+  const orc = valor > 0 && USOS[uso] ? {valor, uso} : null;
+  return {esc, pronto: q.get('pronto'), faltou, fora, icms20: q.get('icms') === '20', orc};
 }
 function salvar() {
   const q = new URLSearchParams();
@@ -632,6 +679,7 @@ function salvar() {
   const fora = Object.entries(D.fora).filter(([k, f]) => D.esc[k] && f.modo !== 'br').map(([k, f]) => [k, f.modo, f.usd || '', f.semTax ? 1 : ''].join('~').replace(/~+$/, ''));
   if (fora.length) q.set('fora', fora.join('_'));
   if (D.icms20) q.set('icms', '20');
+  if (D.orc && !D.orc.semPc) { q.set('orc', D.orc.valor); q.set('uso', D.orc.uso); }
   const s = q.toString();
   history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
   try { localStorage.setItem('monitor-montar', s); } catch {}
@@ -683,9 +731,328 @@ function aplicarPronto(id, calado) {
   const P = PRONTOS.find(p => p.id === id);
   const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora};
   const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id]).map(e => [e.id, D.esc[e.id]]));
-  D.esc = {...resolverPronto(P), ...extras}; D.pronto = id; D.aberto = null;
+  const orcAntes = D.orc;
+  D.esc = {...resolverPronto(P), ...extras}; D.pronto = id; D.aberto = null; D.orc = null;
   D.fora = Object.fromEntries(Object.entries(D.fora).filter(([k]) => extras[k]));
-  if (!calado) { desenhar(); mostrarToast(`Montei o PC "${P.nome}". Troque qualquer peça tocando nela.`, () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; desenhar(); }); }
+  if (!calado) { desenhar(); mostrarToast(`Montei o PC "${P.nome}". Troque qualquer peça tocando nela.`, () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); }); }
+}
+
+// ------------------------------------------------------------------ montar pelo orçamento
+// Desempenho relativo, só para comparar uma peça com outra e decidir onde o dinheiro rende mais.
+// Cada nota vem do teste publicado listado em FONTES_DESEMP, passado para a mesma régua (os números lidos e a conta estão em
+// tests/test_monitor_orcamento.py e DECISIONS.md). Quem não aparece em FONTES_DESEMP é estimativa pelo modelo mais próximo, e a página diz.
+// Placa de vídeo: jogos em 1440p no ultra, sem ray tracing, RTX 4060 = 100.
+const DESEMP_GPU = {
+  'RTX 5090': 352, 'RTX 5080': 270, 'RTX 5070 Ti': 246, 'RTX 5070': 203, 'RTX 5060': 126, 'RTX 5050': 95, 'RTX 4090': 302, 'RTX 4080': 248,
+  'RTX 4070 Ti': 206, 'RTX 4070 Super': 192, 'RTX 4070': 164, 'RTX 4060 Ti': 124, 'RTX 4060': 100, 'RTX 3080': 173, 'RTX 3070': 123,
+  'RTX 3060 Ti': 107, 'RTX 3060': 88, 'RTX 3050': 63, 'RX 9070 XT': 245, 'RX 9070': 219, 'RX 9070 GRE': 182, 'RX 7900 XTX': 257, 'RX 7900 XT': 227,
+  'RX 7800 XT': 179, 'RX 7700 XT': 153, 'RX 7600': 96, 'Arc B580': 107, 'RTX 5060 Ti': 144, 'RX 9060 XT': 131, 'RX 580': 42, 'RX 6500 XT': 29,
+  'RX 6600': 73, 'RX 7600 XT': 108, 'Arc A750': 88,
+};
+// Mesmo chip com desempenho diferente conforme a memória (GB). A RTX 3050 de 6 GB tem um chip mais fraco e ficou sem fonte.
+const DESEMP_GPU_VRAM = {'RTX 5060 Ti 16': 155, 'RTX 4060 Ti 16': 127, 'RX 9060 XT 16': 142, 'RTX 3050 6': 50};
+// Processador em jogos (1080p), Ryzen 5 5600 = 100 (versões F e KF da Intel rendem igual às sem F).
+const DESEMP_CPU = {
+  'Ryzen 7 9850X3D': 189, 'Ryzen 7 9800X3D': 183, 'Ryzen 9 9950X3D': 181, 'Ryzen 9 9900X3D': 164, 'Ryzen 7 7800X3D': 162, 'Ryzen 9 7950X3D': 159,
+  'Ryzen 5 7600X3D': 152, 'Ryzen 9 9950X': 145, 'Ryzen 9 9900X': 140, 'Ryzen 5 9600X': 137, 'Ryzen 9 7950X': 134, 'Ryzen 9 7900X': 131,
+  'Ryzen 7 7700X': 133, 'Ryzen 5 7600X': 127, 'Core i9-14900K': 148, 'Core i7-14700K': 144, 'Core i5-14600K': 138, 'Core i5-14400': 110,
+  'Core i7-12700K': 124, 'Core i5-12600K': 115, 'Core Ultra 9 285K': 136, 'Core Ultra 7 270K': 146, 'Core Ultra 7 265K': 133,
+  'Core Ultra 5 250K': 139, 'Core Ultra 5 245K': 127, 'Core Ultra 5 225': 118, 'Ryzen 5 7600': 122, 'Ryzen 9 5950X': 110, 'Ryzen 9 5900X': 110,
+  'Ryzen 7 5800X': 108, 'Ryzen 7 5700X': 106, 'Ryzen 5 5600X': 103, 'Core i5-12400': 102, 'Core i9-12900K': 127, 'Ryzen 5 3600': 80,
+  'Ryzen 5 5600': 100, 'Ryzen 5 5500': 85, 'Ryzen 5 5600G': 86, 'Core i3-12100': 90, 'Core i3-14100': 95, 'Ryzen 7 9700X': 136, 'Ryzen 7 7700': 131,
+  'Ryzen 7 5800X3D': 135, 'Ryzen 7 5800XT': 108, 'Ryzen 5 8400F': 102, 'Ryzen 7 7700X3D': 144, 'Ryzen 5 8500G': 104, 'Ryzen 3 3200G': 55,
+  'Ryzen 5 5600XT': 104, 'Ryzen 5 5600GT': 87, 'Ryzen 7 5700': 90, 'Ryzen 5 8600G': 105, 'Ryzen 7 8700G': 110, 'Core i7-12700': 121,
+  'Core i9-12900': 124, 'Core i3-13100': 93, 'Core i5-13400': 108, 'Core i5-13600K': 136, 'Core i7-13700': 138, 'Core i7-13700K': 142,
+  'Core i9-13900K': 146, 'Core i7-14700': 140, 'Core i9-14900': 144, 'Core Ultra 9 285': 133,
+};
+const FONTES_DESEMP = [
+  {nome: "Tom's Hardware, placas de vídeo (jun/2026)", url: 'https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html',
+    pecas: ['RTX 5090', 'RTX 5080', 'RTX 5070 Ti', 'RTX 5070', 'RTX 5060', 'RTX 5050', 'RTX 4090', 'RTX 4080', 'RTX 4070 Ti', 'RTX 4070 Super', 'RTX 4070', 'RTX 4060 Ti', 'RTX 4060', 'RTX 3080', 'RTX 3070', 'RTX 3060 Ti', 'RTX 3060', 'RTX 3050', 'RX 9070 XT', 'RX 9070', 'RX 9070 GRE', 'RX 7900 XTX', 'RX 7900 XT', 'RX 7800 XT', 'RX 7700 XT', 'RX 7600', 'Arc B580', 'RTX 5060 Ti', 'RX 9060 XT']},
+  {nome: "Tom's Hardware, placas de 2022 a 2024", url: 'https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html',
+    pecas: ['RX 580', 'RX 6500 XT', 'RX 6600', 'RX 7600 XT', 'Arc A750']},
+  {nome: "Tom's Hardware, processadores (2026)", url: 'https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html',
+    pecas: ['Ryzen 7 9850X3D', 'Ryzen 7 9800X3D', 'Ryzen 9 9950X3D', 'Ryzen 9 9900X3D', 'Ryzen 7 7800X3D', 'Ryzen 9 7950X3D', 'Ryzen 5 7600X3D', 'Ryzen 9 9950X', 'Ryzen 9 9900X', 'Ryzen 5 9600X', 'Ryzen 9 7950X', 'Ryzen 9 7900X', 'Ryzen 7 7700X', 'Ryzen 5 7600X', 'Core i9-14900K', 'Core i7-14700K', 'Core i5-14600K', 'Core i5-14400', 'Core i7-12700K', 'Core i5-12600K', 'Core Ultra 9 285K', 'Core Ultra 7 270K', 'Core Ultra 7 265K', 'Core Ultra 5 250K', 'Core Ultra 5 245K', 'Core Ultra 5 225']},
+  {nome: "Tom's Hardware, processadores anteriores", url: 'https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html',
+    pecas: ['Ryzen 5 7600', 'Ryzen 9 5950X', 'Ryzen 9 5900X', 'Ryzen 7 5800X', 'Ryzen 7 5700X', 'Ryzen 5 5600X', 'Core i5-12400', 'Core i9-12900K', 'Ryzen 5 3600']},
+  {nome: "Tom's Hardware, teste do Ryzen 5 5600 e 5500", url: 'https://www.tomshardware.com/reviews/amd-ryzen-5-5600-and-ryzen-5-5500-review/3',
+    pecas: ['Ryzen 5 5600', 'Ryzen 5 5500', 'Ryzen 5 5600G', 'Core i3-12100']},
+  {nome: "Tom's Hardware, teste do Ryzen 5 5500F", url: 'https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-5500f-review/2',
+    pecas: ['Core i3-14100']},
+  {nome: 'TechSpot, reteste do Zen 5', url: 'https://www.techspot.com/review/2906-amd-zen-5-performance-retest/',
+    pecas: ['Ryzen 7 9700X', 'Ryzen 7 7700']},
+  {nome: 'TechSpot, comparação de processadores para jogos', url: 'https://www.techspot.com/review/2859-top-gaming-cpu-recap',
+    pecas: ['Ryzen 7 5800X3D']},
+  {nome: 'TechSpot, AM4 revisitado', url: 'https://www.techspot.com/review/3079-amd-ryzen-am4-5600x-5700x-5800xt-revisit/',
+    pecas: ['Ryzen 7 5800XT']},
+  {nome: 'TechSpot, Ryzen 5 baratos', url: 'https://www.techspot.com/review/3041-budget-ryzen-5-cpu/',
+    pecas: ['Ryzen 5 8400F']},
+  {nome: 'The FPS Review, teste do Ryzen 7 7700X3D', url: 'https://www.thefpsreview.com/2026/09/29/amd-ryzen-7-7700x3d-cpu-review/7/',
+    pecas: ['Ryzen 7 7700X3D']},
+  {nome: 'TechPowerUp, teste do Ryzen 5 8500G', url: 'https://techpowerup.com/review/amd-ryzen-5-8500g/28.html',
+    pecas: ['Ryzen 5 8500G']},
+];
+const SEM_FONTE_VRAM = new Set(['RTX 3050 6']);
+const FONTE_DE = new Map(FONTES_DESEMP.flatMap(f => f.pecas.map(p => [p, f])));
+const semF = g => /^Core/.test(g) ? g.replace(/(\d)F$/, '$1').replace(/KF$/, 'K') : g;
+const desempGPU = o => DESEMP_GPU_VRAM[`${o.grupo} ${o.p.vram}`] || DESEMP_GPU[o.grupo] || 60;
+// Fonte da nota de um processador ou placa de vídeo; null = estimativa.
+const fonteDesemp = o => o.slot === 'gpu' && SEM_FONTE_VRAM.has(`${o.grupo} ${o.p.vram}`) ? null : FONTE_DE.get(o.slot === 'cpu' ? semF(o.curto) : o.grupo) || null;
+// Modelo fora da tabela: estima pela família e pela faixa (Ryzen 5/7/9, i3/i5/i7/i9...).
+function desempCPU(g) {
+  const base = semF(g);
+  if (DESEMP_CPU[base]) return DESEMP_CPU[base];
+  let m = /^Ryzen (\d) (\d)\d{3}/.exec(g);
+  if (m) return ({3: 80, 5: 98, 7: 128, 8: 100, 9: 138}[m[2]] || 90) + (+m[1] - 5) * 2 + (/X3D/.test(g) ? 22 : 0);
+  m = /Ultra (\d)/.exec(g);
+  if (m) return 100 + (+m[1] - 5) * 10;
+  m = /i(\d)-(\d{2})/.exec(g);
+  if (m) return ({10: 75, 11: 82, 12: 95, 13: 108, 14: 110}[m[2]] || 85) + (+m[1] - 5) * 7;
+  return 80;
+}
+const USOS = {
+  escritorio: {nome: 'Estudo e escritório', curto: 'estudo e escritório', ramMin: 8, ssdMin: 240, gpuMin: 0, semGpu: true, rende: 0.02},
+  jogos1080: {nome: 'Jogos em 1080p', curto: 'jogos em Full HD (1080p)', ramMin: 16, ssdMin: 480, gpuMin: 40},
+  jogos1440: {nome: 'Jogos em 1440p', curto: 'jogos em 2K (1440p)', ramMin: 16, ssdMin: 1000, gpuMin: 95},
+  edicao: {nome: 'Edição e IA', curto: 'edição de vídeo e IA', ramMin: 32, ssdMin: 1000, gpuMin: 80},
+};
+// SSD de 960 GB conta como 1 TB, de 480 GB como 512 GB e assim por diante (por isso os limites com 10% de folga).
+// Teto macio: passou do ponto em que o uso aproveita, cada unidade a mais vale só uma fração.
+const teto = (x, k, resto) => x <= k ? x : k + (x - k) * resto;
+const degrau = (v, tabela) => { let r = tabela[0][1]; for (const [min, f] of tabela) if (v >= min) r = f; return r; };
+// Índice de desempenho de um PC para um uso (quanto maior, melhor; só faz sentido comparar PCs para o mesmo uso).
+function desempenho(esc, uso) {
+  const cpu = opcDe(esc, 'cpu'), gpu = opcDe(esc, 'gpu'), ram = opcDe(esc, 'ram'), ssd = opcDe(esc, 'ssd');
+  if (!cpu || !gpu || !ram || !ssd) return 0;
+  const c = desempCPU(cpu.curto), multi = c * Math.pow((cpu.p.nuc || 6) / 6, 0.4);
+  const g = gpu.id === 'nenhuma' ? (/G/.test(cpu.curto.split(' ').at(-1)) ? 22 : 10) : desempGPU(gpu);
+  const nvme = ssd.p.tipo === 'NVMe' ? 1 : 0.97;
+  if (uso === 'escritorio')
+    return Math.pow(teto(multi, 95, 0.05), 0.35) * degrau(ram.p.gb, [[0, 0.7], [8, 0.85], [16, 1], [32, 1.01]]) * degrau(ssd.p.gb, [[0, 0.9], [430, 0.97], [900, 1]]) * nvme;
+  const ssdJ = degrau(ssd.p.gb, [[0, 0.9], [430, 0.96], [900, 1], [1800, 1.01], [3600, 1.015]]) * nvme;
+  if (uso === 'jogos1080')
+    return Math.pow(teto(g, 230, 0.35), 0.65) * Math.pow(c, 0.35) * degrau(ram.p.gb, [[0, 0.75], [16, 1], [32, 1.02], [64, 1.025]]) * ssdJ;
+  if (uso === 'jogos1440')
+    return Math.pow(teto(g, 320, 0.6), 0.8) * Math.pow(c, 0.2) * degrau(ram.p.gb, [[0, 0.75], [16, 0.97], [32, 1], [64, 1.01]]) * ssdJ;
+  // Edição e IA: memória da placa de vídeo e CUDA (NVIDIA) pesam; processador com mais núcleos também.
+  const vram = gpu.id === 'nenhuma' ? 2 : (gpu.p.vram || 8), marca = gpu.id === 'nenhuma' ? 0.6 : gpu.marca === 'NVIDIA' ? 1 : 0.8;
+  return Math.pow(g * Math.pow(Math.min(vram, 32) / 8, 0.35) * marca, 0.45) * Math.pow(multi, 0.35)
+    * degrau(ram.p.gb, [[0, 0.7], [32, 1], [64, 1.08], [128, 1.12]]) * degrau(ssd.p.gb, [[0, 0.9], [900, 1], [1800, 1.04], [3600, 1.06]]) * nvme;
+}
+// Uso que o resumo supõe para o PC na tela quando ele não veio do orçamento.
+function usoDe(esc) {
+  if (D.orc) return D.orc.uso;
+  const gpu = opcDe(esc, 'gpu');
+  if (!gpu || gpu.id === 'nenhuma') return 'escritorio';
+  if (D.pronto === 'topo' || D.pronto === 'qhd' || desempGPU(gpu) >= 180) return 'jogos1440';
+  return 'jogos1080';
+}
+const custoPC = esc => SLOTS.reduce((t, s) => t + (opcDe(esc, s.id)?.preco || 0), 0);
+const vivo = v => v.filter(o => !o.parado).length ? v.filter(o => !o.parado) : v;
+const mbBarata = soq => maisBarato(vivo(D.opts.mb.filter(o => o.p.soq === soq)));
+const ramBarata = (ddr, gb) => maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb === gb));
+const gpuBarata = min => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min));
+const fonteBarata = w => maisBarato(vivo(D.opts.psu.filter(o => o.p.w >= w)));
+// Cooler que deixa a conferência sem aviso: o da caixa se vier um e o processador não esquentar demais.
+function coolerPara(cpu) {
+  if (cpu.p.caixa && cpu.p.watts < 180) return D.por.cooler.get('box');
+  if (cpu.p.watts < 180) return D.por.cooler.get('air-cooler') || maisBarato(D.opts.cooler.filter(o => o.preco > 0));
+  return maisBarato(vivo(D.opts.cooler.filter(o => o.p.mm >= 240))) || D.por.cooler.get('air-cooler');
+}
+// Troca uma peça numa cópia do PC e ajusta o que deixou de encaixar. enxuto: placa-mãe, fonte, cooler e gabinete
+// voltam para o mais barato que funciona (é o que o montador por orçamento usa). Devolve null se não tiver jeito.
+function mover(esc0, slot, id, enxuto) {
+  const esc = {...esc0, [slot]: id};
+  const cpu = opcDe(esc, 'cpu');
+  if (!cpu) return null;
+  const mb = opcDe(esc, 'mb');
+  if (enxuto || !mb || mb.p.soq !== cpu.p.soq) { if (slot === 'mb') return null; esc.mb = mbBarata(cpu.p.soq)?.id; }
+  const ram = opcDe(esc, 'ram'), ddr = ddrDe(esc);
+  if (ram && ddr && !ddr.includes(ram.p.ddr)) { if (slot === 'ram') return null; esc.ram = ramBarata(ddr.includes('ou') ? ram.p.ddr : ddr, ram.p.gb)?.id; }
+  if (esc.gpu === 'nenhuma' && !cpu.p.video) { if (slot === 'gpu') return null; esc.gpu = gpuBarata(0)?.id; }
+  const co = opcDe(esc, 'cooler');
+  if (enxuto || !co || (co.id === 'box' && !cpu.p.caixa) || (cpu.p.watts >= 180 && (co.id === 'box' || co.p.ar))) esc.cooler = coolerPara(cpu)?.id;
+  const c = consumo(esc), psu = opcDe(esc, 'psu');
+  if (enxuto || !psu || psu.p.w < c.rec) esc.psu = fonteBarata(c.rec)?.id;
+  if (enxuto || !esc.case) esc.case = maisBarato(vivo(D.opts.case))?.id;
+  return SLOTS.every(s => esc[s.id]) ? esc : null;
+}
+// PC que serve para o uso: mínimos de memória, SSD e placa de vídeo, e nenhuma conferência vermelha ou amarela.
+function serve(esc, uso) {
+  const U = USOS[uso], ram = opcDe(esc, 'ram'), ssd = opcDe(esc, 'ssd'), gpu = opcDe(esc, 'gpu');
+  if (!ram || !ssd || !gpu || ram.china || ram.p.gb < U.ramMin || ssd.p.gb < U.ssdMin * 0.9) return false;
+  if (gpu.id === 'nenhuma' ? !U.semGpu : desempGPU(gpu) < U.gpuMin) return false;
+  return !conferir(esc).some(c => c.nivel === 'erro' || c.nivel === 'aviso');
+}
+// Trocas possíveis a partir de um PC: processador, placa de vídeo, memória (capacidade) e SSD (o mais barato de cada grupo).
+function trocas(esc, uso, enxuto) {
+  const cands = [];
+  const porGrupo = (v, chave = o => o.grupo) => Object.values(v.reduce((m, o) => { const k = chave(o); if (!m[k] || o.preco < m[k].preco) m[k] = o; return m; }, {}));
+  for (const o of D.opts.cpu) cands.push(['cpu', o]);
+  for (const o of porGrupo(D.opts.gpu, o => `${o.grupo} ${o.p.vram}`)) cands.push(['gpu', o]);
+  for (const o of porGrupo(nacionais('ram'))) cands.push(['ram', o]);
+  for (const o of porGrupo(D.opts.ssd)) cands.push(['ssd', o]);
+  const base = desempenho(esc, uso), custo = custoPC(esc), out = [];
+  for (const [slot, o] of cands) {
+    if (o.id === esc[slot]) continue;
+    const novo = mover(esc, slot, o.id, enxuto);
+    if (!novo || !serve(novo, uso)) continue;
+    out.push({slot, de: opcDe(esc, slot), para: o, esc: novo, custo: custoPC(novo) - custo, ganho: desempenho(novo, uso) / base - 1});
+  }
+  return out;
+}
+// O montador por orçamento: começa pelo PC mais barato que serve e, enquanto couber, aplica a troca
+// que dá mais desempenho por real gasto. Para quando nada cabe ou quando gastar mais quase não muda o resultado.
+// Troca que dá menos de 0,5% a mais por R$ 1.000 não vale a pena (no escritório, menos de 2%: lá o PC simples já sobra).
+const RENDE_MIN = 0.005, rendeMin = uso => USOS[uso].rende || RENDE_MIN;
+function montarPorOrcamento(valor, uso) {
+  let melhor = null;
+  for (const cpu of D.opts.cpu) {
+    const U = USOS[uso], esc = {cpu: cpu.id};
+    esc.mb = mbBarata(cpu.p.soq)?.id;
+    const ddr = ddrDe(esc);
+    if (!ddr) continue;
+    esc.ram = maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb >= U.ramMin))?.id;
+    esc.gpu = U.semGpu && cpu.p.video ? 'nenhuma' : gpuBarata(U.gpuMin)?.id;
+    esc.ssd = maisBarato(D.opts.ssd.filter(o => o.p.gb >= U.ssdMin * 0.9))?.id;
+    const pc = esc.ram && esc.gpu && esc.ssd ? mover(esc, 'cpu', cpu.id, true) : null;
+    if (pc && serve(pc, uso) && (!melhor || custoPC(pc) < custoPC(melhor))) melhor = pc;
+  }
+  if (!melhor) return null;
+  const inicio = melhor, passos = [];
+  let esc = melhor;
+  const subir = () => {
+    for (let i = 0; i < 80; i++) {
+      const sobra = valor - custoPC(esc);
+      const boas = trocas(esc, uso, true).filter(t => t.ganho > 1e-4 && t.custo <= sobra && (t.custo <= 0 || t.ganho / t.custo * 1000 >= rendeMin(uso)));
+      if (!boas.length) break;
+      const nota = t => t.custo <= 0 ? 1e9 + t.ganho : t.ganho / t.custo;
+      const t = boas.reduce((a, b) => nota(b) > nota(a) ? b : a);
+      passos.push(t); esc = t.esc;
+    }
+  };
+  subir();
+  // A escolha gulosa às vezes para perto do melhor: tenta pares de trocas (abrir mão de uma peça para melhorar outra)
+  // que caibam no orçamento e rendam pelo menos 1% a mais (e o mínimo por real, se custarem mais); depois usa o que sobrou.
+  for (let i = 0; i < 4 && custoPC(esc) <= valor; i++) {
+    const base = desempenho(esc, uso), custo = custoPC(esc);
+    let melhorPar = null, melhorD = base * 1.01;
+    for (const a of trocas(esc, uso, true)) for (const b of trocas(a.esc, uso, true)) {
+      const c = custoPC(b.esc);
+      if (b.slot === a.slot || c > valor) continue;
+      const d = desempenho(b.esc, uso);
+      if (d > melhorD && (c <= custo || (d / base - 1) / (c - custo) * 1000 >= rendeMin(uso))) { melhorD = d; melhorPar = b.esc; }
+    }
+    if (!melhorPar) break;
+    esc = melhorPar; subir();
+  }
+  return {esc, inicio, passos};
+}
+const nomeTroca = t => {
+  const vram = t.slot === 'gpu' && t.de.curto === t.para.curto;   // mesmo chip: a diferença é a memória
+  const n = o => o.curto + (vram ? ` ${o.p.vram} GB` : '');
+  return `${ARTIGO[t.slot] === 'a' ? 'a' : 'o'} ${SLOT[t.slot].min} ${n(t.de)} por ${n(t.para)}`;
+};
+// Peças cuja nota de desempenho não tem teste publicado: a página avisa pelo nome.
+function avisoSemFonte(...os) {
+  const v = [...new Set(os.filter(o => o && (o.slot === 'cpu' || o.slot === 'gpu') && o.id !== 'nenhuma' && !fonteDesemp(o)).map(o => o.curto))];
+  return v.length ? ` ${v.length === 1 ? 'A nota de desempenho de' : 'As notas de desempenho de'} ${v.join(' e ')} ${v.length === 1 ? 'é estimativa' : 'são estimativas'}, sem teste publicado.` : '';
+}
+const pctGanho = g => Math.max(1, Math.round(g * 100)) + '%';
+// Explicação do PC montado pelo orçamento (vale também depois que a pessoa troca alguma peça).
+function textoOrcamento() {
+  const O = D.orc, U = USOS[O.uso];
+  if (O.semPc) return `Com as peças à venda hoje, não consegui montar um PC para ${U.curto}.`;
+  const total = custoPC(D.esc), sobra = O.valor - total;
+  const pesos = SLOTS.map(s => ({s, v: opc(s.id)?.preco || 0})).sort((a, b) => b.v - a.v);
+  const maior = pesos[0];
+  let t = `Com <b>${reais0(O.valor)}</b> para ${U.curto}: o PC sai <b>${reais0(total)}</b>`;
+  t += sobra >= 0 ? `, sobram <b>${reais0(sobra)}</b>.` : `, <b class="sobe">${reais0(-sobra)} acima</b> do que você quer gastar${O.minimo ? ': é o PC mais barato que encaixa e serve para isso hoje' : ''}.`;
+  if (maior.v > 0) t += ` O que mais pesou foi ${ARTIGO[maior.s.id]} ${maior.s.min} (${opc(maior.s.id).curto.replace(/ \(.*\)$/, '')}), com ${Math.round(maior.v / total * 100)}% do dinheiro.`;
+  const ts = trocas(D.esc, O.uso, false);
+  const cabem = ts.filter(x => x.custo > 0 && x.custo <= sobra && x.ganho >= 0.01);
+  const c = cabem.length ? cabem.reduce((a, b) => b.ganho / b.custo > a.ganho / a.custo ? b : a) : null;
+  if (c && c.ganho / c.custo * 1000 >= rendeMin(O.uso)) t += ` Ainda cabe trocar ${nomeTroca(c)} (+${reais0(c.custo)}, ~${pctGanho(c.ganho)} mais desempenho).`;
+  else if (c) t += ` Para ${U.curto}, gastar mais quase não muda o resultado, então parei aqui.`;
+  const mais = ts.filter(x => x.custo > Math.max(0, sobra) && x.custo <= Math.max(0, sobra) + 500 && x.ganho >= 0.01);
+  const m = mais.length ? mais.reduce((a, b) => b.ganho > a.ganho ? b : a) : null;
+  if (m) t += ` Com mais R$ 500, trocaria ${nomeTroca(m)} (~${pctGanho(m.ganho)} mais desempenho).`;
+  else if (!c && sobra >= 300) {
+    // Nada cabe no que sobrou: diz qual seria o próximo degrau e quanto custa.
+    const prox = ts.filter(x => x.custo > sobra && x.ganho >= 0.01).sort((a, b) => a.custo - b.custo)[0];
+    if (prox) t += ` O próximo degrau seria trocar ${nomeTroca(prox)}, por mais ${reais0(prox.custo)} (~${pctGanho(prox.ganho)} mais desempenho).`;
+  }
+  return t;
+}
+function aplicarOrcamento(valor, uso, calado) {
+  const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, orcAntes = D.orc;
+  const r = montarPorOrcamento(valor, uso);
+  if (!r) { D.orc = {valor, uso, semPc: true}; desenhar(); return; }
+  D.usoSel = uso;
+  const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id]).map(e => [e.id, D.esc[e.id]]));
+  D.esc = {...r.esc, ...extras}; D.pronto = null; D.aberto = null;
+  D.fora = Object.fromEntries(Object.entries(D.fora).filter(([k]) => extras[k]));
+  D.orc = {valor, uso, minimo: custoPC(r.inicio) > valor};
+  desenhar();
+  if (!calado) mostrarToast(`Montei o melhor PC que achei para ${USOS[uso].curto} com ${reais0(valor)}.`, () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); });
+}
+// Tabela "De onde vêm as notas": só as peças à venda hoje, da mais rápida para a mais lenta.
+function desenharNotas() {
+  const linhas = (os, nota, nome) => [...new Map(os.filter(o => o.id !== 'nenhuma').map(o => [nome(o), o]))].sort((a, b) => nota(b[1]) - nota(a[1]))
+    .map(([n, o]) => { const f = fonteDesemp(o); return `<tr><td>${esc(n)}</td><td class="num">${nota(o)}</td><td>${f ? `<a href="${f.url}" target="_blank" rel="noopener">${esc(f.nome)}</a>` : '<span class="ficha">estimativa</span>'}</td></tr>`; }).join('');
+  const cab = t => `<tr><th>${t}</th><th class="num">Nota</th><th>Fonte</th></tr>`;
+  $('#tab-notas').innerHTML = `<table>${cab('Placa de vídeo')}${linhas(D.opts.gpu, desempGPU, o => o.grupo + (o.p.vram ? ` ${o.p.vram} GB` : ''))}${cab('Processador')}${linhas(D.opts.cpu, o => desempCPU(o.curto), o => semF(o.curto))}</table>`;
+}
+function desenharOrcamento() {
+  const res = $('#orc-res');
+  for (const b of document.querySelectorAll('#orc-uso button')) b.setAttribute('aria-pressed', String(b.dataset.u === D.usoSel));
+  if (!D.orc) { res.hidden = true; return; }
+  res.hidden = false;
+  res.innerHTML = `<p>${textoOrcamento()}${avisoSemFonte(opc('cpu'), opc('gpu'))} <a href="#notas-desempenho" id="ver-notas">De onde vêm as notas</a> <span class="ficha">estimativa</span></p>`;
+  $('#ver-notas').onclick = ev => { ev.preventDefault(); const d = $('#notas-desempenho'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+}
+// "Onde vale gastar mais": a troca até ~R$ 600 que mais rende e a economia que menos custa em desempenho, no PC da tela.
+function ondeVale() {
+  if (!SLOTS.every(s => D.esc[s.id])) return '';
+  const uso = usoDe(D.esc);
+  if (conferir(D.esc).some(c => c.nivel === 'erro')) return '';
+  const ts = trocas(D.esc, uso, false);
+  const subir = ts.filter(t => t.custo > 0 && t.custo <= 600 && t.ganho >= 0.01);
+  const up = subir.length ? subir.reduce((a, b) => b.ganho / b.custo > a.ganho / a.custo ? b : a) : null;
+  const baixar = ts.filter(t => t.custo <= -150 && t.ganho > -0.5);
+  const down = baixar.length ? baixar.reduce((a, b) => Math.max(0, -b.ganho) / -b.custo < Math.max(0, -a.ganho) / -a.custo ? b : a) : null;
+  D.vale = {up, down};
+  if (!up && !down) return '';
+  const linha = (k, txt) => `<li class="info"><span class="si">${IC.info}</span><span>${txt} <button type="button" class="link-fora vale-b" data-k="${k}">Trocar</button></span></li>`;
+  return `<div class="r-sec" id="r-vale"><h3>Onde vale gastar mais <span class="ficha">estimativa</span></h3><ul class="checagens">${
+    up ? linha('up', `Com <b>+${reais0(up.custo)}</b>, trocar ${nomeTroca(up)} dá ~${pctGanho(up.ganho)} mais desempenho.`) : ''}${
+    down ? linha('down', `Para economizar: trocar ${nomeTroca(down)} poupa <b>${reais0(-down.custo)}</b> e ${down.ganho > -0.005 ? 'quase não muda o desempenho' : `perde ~${pctGanho(-down.ganho)}`}.`) : ''
+  }</ul><p class="nota" style="margin-top:8px">Pensando em ${USOS[uso].curto}${D.orc ? '' : ' (pelo que o PC parece ser)'}, com preços daqui.${avisoSemFonte(...[up, down].flatMap(t => t ? [t.de, t.para] : []))}</p></div>`;
+}
+
+// ------------------------------------------------------------------ lista de compras dos EUA (a mesma de comprar-eua.html)
+const lerListaEUA = () => { try { const v = JSON.parse(localStorage.getItem('monitor-eua') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const naListaEUA = id => (lerListaEUA().lista || []).includes(id);
+function porNaListaEUA(p) {
+  const v = lerListaEUA();
+  v.lista = [...(v.lista || []).filter(id => id !== p.id), p.id];
+  try { localStorage.setItem('monitor-eua', JSON.stringify(v)); } catch { mostrarToast('Não consegui guardar a lista neste navegador.'); return; }
+  mostrarToast(`${p.nome} está na lista de compras dos EUA (${v.lista.length} ${v.lista.length === 1 ? 'peça' : 'peças'}).`);
+}
+function linhaListaEUA(slot, f) {
+  const s = f.modo === 'mala' || f.modo === 'livre' ? sugestaoEUA(slot) : null;
+  if (!s) return '';
+  return `<p class="viagem-l">${naListaEUA(s.p.id) ? '<span>Está na lista de compras dos EUA.</span>' : `<button type="button" class="link-fora" data-viagem>Pôr ${esc(s.p.nome)} na lista de compras</button>`}<a href="comprar-eua.html#lista">Ver a lista →</a></p>`;
+}
+function aplicarVale(k) {
+  const t = D.vale && D.vale[k];
+  if (!t) return;
+  const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora};
+  const extras = Object.fromEntries(EXTRAS.filter(e => D.esc[e.id]).map(e => [e.id, D.esc[e.id]]));
+  for (const s of SLOTS) if (t.esc[s.id] !== D.esc[s.id] && D.fora[s.id]?.modo !== 'tenho') delete D.fora[s.id];
+  const junto = SLOTS.filter(s => s.id !== t.slot && t.esc[s.id] !== D.esc[s.id]).map(s => s.min);
+  D.esc = {...t.esc, ...extras}; D.pronto = null; D.aberto = null;
+  desenhar();
+  mostrarToast(`Troquei ${nomeTroca(t)}${junto.length ? ` e, para encaixar, também ${ARTIGO[SLOTS.find(s => s.min === junto[0]).id]} ${lista(junto)}` : ''}.`, () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; desenhar(); });
 }
 
 // ------------------------------------------------------------------ peças compradas fora do Brasil
@@ -787,6 +1154,7 @@ function painelFora(slot) {
       ${botaoEUA(slot, f)}
     </div>` : ''}
     <p class="fora-conta" aria-live="polite">${textoConta(slot)}</p>
+    ${linhaListaEUA(slot, f)}
     <button type="button" class="botao leve fora-ok">Pronto</button>
   </div>`;
 }
@@ -811,6 +1179,8 @@ function ligarFora() {
   if (st) st.onchange = () => { D.fora[slot].semTax = st.checked; atualizarPrecos(); };
   const ic = el.querySelector('[data-icms]');
   if (ic) ic.onchange = () => { D.icms20 = ic.value === '20'; atualizarPrecos(); };
+  const vg = el.querySelector('[data-viagem]');
+  if (vg) vg.onclick = () => { const s = sugestaoEUA(slot), p = vg.parentNode; porNaListaEUA(s.p); if (naListaEUA(s.p.id)) vg.outerHTML = '<span>Está na lista de compras dos EUA.</span>'; p.querySelector('a')?.focus({preventScroll: true}); };
   el.querySelector('.fora-ok').onclick = () => { D.aberto = null; desenhar(); document.querySelector(`.slot-b[data-slot="${slot}"]`)?.focus({preventScroll: true}); };
 }
 // Atualiza os números sem redesenhar a lista (o campo de dólar não perde o foco enquanto se digita).
@@ -884,6 +1254,8 @@ function conferir(esc) {
   if (falta.length) out.push({nivel: 'erro', slot: null, texto: `Falta escolher ${lista(falta)}.`});
   if (cpu && mb) out.push(cpu.p.soq === mb.p.soq ? {nivel: 'ok', texto: `Processador e placa-mãe usam o mesmo encaixe (${cpu.p.soq}).`}
     : {nivel: 'erro', slot: 'mb', texto: `O processador é ${cpu.p.soq} e a placa-mãe é ${mb.p.soq}: não encaixam.`});
+  // Ryzen 2000 e Ryzen 3000 com G (3200G, 3400G) são de uma geração mais antiga que as placas B550 e A520 não aceitam.
+  if (cpu && mb && /^Ryzen \d [23]\d{3}G/.test(cpu.curto) && /^(B550|A520)/.test(mb.curto)) out.push({nivel: 'aviso', slot: 'mb', texto: `Placas ${mb.curto.split(' ')[0]} não aceitam o ${cpu.curto}: procure uma B450 ou X570 com suporte a ele, ou troque o processador.`});
   if (ram && (mb || cpu)) {
     const ddr = ddrDe(esc);
     if (!ddr.includes(ram.p.ddr)) out.push({nivel: 'erro', slot: 'ram', texto: `A memória é ${ram.p.ddr}, mas a placa-mãe ${mb ? mb.curto : ''} só aceita ${ddr}.`});
@@ -956,6 +1328,7 @@ function desenhar() {
   };
   ligarFora();
   desenharProntos();
+  desenharOrcamento();
   desenharResumo(conf);
   desenharTempo();
   salvar();
@@ -971,11 +1344,11 @@ function desenharProntos() {
   $('#do-zero').onclick = zerar;
 }
 function zerar() {
-  const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora};
-  D.esc = {}; D.pronto = null; D.fora = {}; D.aberto = null; desenhar();
+  const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, orcAntes = D.orc;
+  D.esc = {}; D.pronto = null; D.fora = {}; D.aberto = null; D.orc = null; desenhar();
   document.querySelector('.slot-b')?.focus({preventScroll: true});
   $('#slots').scrollIntoView({behavior: 'smooth', block: 'start'});
-  mostrarToast('PC zerado. Comece pelo processador.', () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; desenhar(); });
+  mostrarToast('PC zerado. Comece pelo processador.', () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); });
 }
 function desenharResumo(conf) {
   const partes = TODOS.map(s => ({s, o: opc(s.id), v: precoDe(s.id), f: contaFora(s.id) ? D.fora[s.id].modo : null})).filter(x => x.o && x.v > 0);
@@ -1009,6 +1382,8 @@ function desenharResumo(conf) {
   const ordem = {erro: 0, aviso: 1, info: 2, ok: 3};
   $('#checagens').innerHTML = conf.length ? [...conf].sort((a, b) => ordem[a.nivel] - ordem[b.nivel]).map(c => `<li class="${c.nivel}"><span class="si">${IC[c.nivel]}</span><span>${esc(c.texto)}</span></li>`).join('')
     : '<li class="info"><span class="si">' + IC.info + '</span><span>Escolha o processador para começar.</span></li>';
+  $('#r-vale-c').innerHTML = ondeVale();
+  for (const b of document.querySelectorAll('.vale-b')) b.onclick = () => aplicarVale(b.dataset.k);
   const ruins = conf.filter(c => c.nivel === 'erro').length;
   const avisos = conf.filter(c => c.nivel === 'aviso').length;
   $('#bt-a').textContent = ruins ? `${ruins} ${ruins === 1 ? 'coisa a resolver' : 'coisas a resolver'}` : avisos ? `Tudo encaixa · ${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}` : conf.length ? 'Tudo encaixa' : '';
@@ -1184,6 +1559,15 @@ function ligar() {
   $('#esc-busca').oninput = listar;
   $('#esc-busca').onkeydown = ev => { if (ev.key === 'Enter') { const b = $('#esc-lista .op:not(.fora)'); if (b) b.click(); } };
   $('#zerar').onclick = zerar;
+  $('#orc-uso').innerHTML = Object.entries(USOS).map(([k, u]) => `<button type="button" data-u="${k}" aria-pressed="false">${esc(u.nome)}</button>`).join('');
+  for (const b of $('#orc-uso').querySelectorAll('button')) b.onclick = () => { D.usoSel = b.dataset.u; desenharOrcamento(); };
+  $('#orc-f').onsubmit = ev => {
+    ev.preventDefault();
+    const v = +String($('#orc-valor').value).split(',')[0].replace(/\D/g, '');
+    if (!(v >= 100)) { $('#orc-valor').focus(); mostrarToast('Escreva quanto quer gastar, em reais (por exemplo, 5.000).'); return; }
+    $('#orc-valor').value = v.toLocaleString('pt-BR');
+    aplicarOrcamento(v, D.usoSel || 'jogos1080');
+  };
   $('#copiar').onclick = async () => {
     salvar();
     try { await navigator.clipboard.writeText(location.href); mostrarToast('Link copiado. Quem abrir vê este mesmo PC, com os preços do dia.'); }
@@ -1195,7 +1579,12 @@ function ligar() {
   new IntersectionObserver(([e]) => { const m = !e.isIntersecting && e.boundingClientRect.top > 0; bt.classList.toggle('mostra', m); bt.setAttribute('aria-hidden', String(!m)); }, {threshold: 0}).observe($('#resumo'));
   addEventListener('hashchange', () => {
     const l = lerLink(location.hash.slice(1));
-    if (l && Object.keys(l.esc).length && new URLSearchParams(location.hash.slice(1)).toString() !== new URLSearchParams(Object.entries({...(D.pronto ? {pronto: D.pronto} : {}), ...D.esc})).toString()) { D.esc = l.esc; D.pronto = l.pronto; desenhar(); }
+    // Só reage quando o endereço mudou por fora (link colado, voltar do navegador): salvar() usa replaceState.
+    if (!l) return;
+    if (!Object.keys(l.esc).length) { if (l.orc) { $('#orc-valor').value = l.orc.valor.toLocaleString('pt-BR'); D.usoSel = l.orc.uso; aplicarOrcamento(l.orc.valor, l.orc.uso, true); } return; }
+    D.esc = l.esc; D.pronto = l.pronto; D.fora = l.fora || {}; D.icms20 = l.icms20; D.orc = l.orc; D.aberto = null;
+    if (l.orc) { $('#orc-valor').value = l.orc.valor.toLocaleString('pt-BR'); D.usoSel = l.orc.uso; }
+    desenhar();
   });
   aoTrocarTema = () => desenharTempo();
   addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(desenharTempo, 150); });

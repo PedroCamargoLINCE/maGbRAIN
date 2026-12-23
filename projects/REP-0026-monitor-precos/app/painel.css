@@ -301,9 +301,10 @@ a.leitura:hover{background:var(--realce)}
   main{padding:20px 14px 56px}
   .barra-in{padding:0 14px;gap:6px}
   .marca span{display:none}
-  .menu{flex:1;justify-content:space-between;gap:0}
+  .menu{flex:1;min-width:0;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
+  .menu::-webkit-scrollbar{display:none}
   .marca{margin-right:0}
-  .menu a{padding:6px 5px;font-size:.85rem}
+  .menu a{padding:6px 4px;font-size:.81rem}
   .menu .longo{display:none} .menu .curto{display:inline}
   .pecas{padding:6px 8px}
   .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

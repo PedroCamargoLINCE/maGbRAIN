@@ -6,11 +6,12 @@
 <title>Monitor de preços de peças de PC</title>
 <meta name="description" content="O que subiu e o que caiu entre as peças de PC no Brasil: memória, placa de vídeo, processador, SSD, HD, placa-mãe, fonte, monitor, gabinete e cooler, desde 2022.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23">
+<link rel="stylesheet" href="painel.css?v=2026-12-23b">
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23"></script>
+<script src="painel.js?v=2026-12-23b"></script>
+<script src="seguir.js?v=2026-12-23b"></script>
 <script>barra('inicio');</script>
 <main>
 <div class="cabeca">
@@ -63,6 +64,13 @@
   <div class="leituras compacta" id="hoje-leituras"></div>
 </section>
 
+<section id="quedas" aria-labelledby="t-quedas" hidden>
+  <h2 id="t-quedas">Caíram de preço</h2>
+  <p class="sub" id="quedas-sub"></p>
+  <div class="leituras compacta" id="quedas-lista"></div>
+  <p class="rodape-dados"><a href="ofertas.html">Todas as quedas, os menores preços e os produtos que você segue →</a></p>
+</section>
+
 <section id="mais" aria-labelledby="t-mais">
   <h2 id="t-mais" class="sr">Mais no site</h2>
   <div class="atalhos">
@@ -113,7 +121,7 @@ async function carregar() {
   desenharTudo();
   addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(desenharGrafico, 150); });
 }
-function desenharTudo() { desenharResumo(); desenharGrafico(); desenharExtremos(); desenharHoje(); }
+function desenharTudo() { desenharResumo(); desenharGrafico(); desenharExtremos(); desenharHoje(); desenharQuedas(); }
 
 const lista = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v.at(-1);
 const minuscula = s => /^(SSD|HD)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
@@ -196,6 +204,20 @@ function desenharHoje() {
   $('#hoje').hidden = !blocos.length;
   $('#hoje-leituras').innerHTML = blocos.join('');
   $('#hoje-sub').textContent = 'Preço típico (mediana) à vista na KaBuM, lido todo dia. Na placa de vídeo, o chip com mais anúncios.';
+}
+
+// ------------------------------------------------------------------ caíram de preço (as 4 maiores quedas de hoje; a lista toda em ofertas.html)
+async function desenharQuedas() {
+  const ds = (await Promise.all(Object.keys(DIARIO).map(lerDiario))).filter(Boolean);
+  const quedas = ds.flatMap(d => Object.values(d.produtos)).filter(p => p.hojeVisto && p.v != null && !p.marketplace && p.dp <= -QUEDA_MIN).sort((a, b) => a.dp - b.dp);
+  if (!quedas.length) return;
+  const dia = ds.map(d => d.hoje).sort().at(-1);
+  $('#quedas-sub').textContent = `${quedas.length} ${quedas.length === 1 ? 'produto está' : 'produtos estão'} na KaBuM em ${dataBR(parseData(dia))} pelo menos ${QUEDA_MIN}% abaixo do preço da semana anterior. Os maiores descontos:`;
+  $('#quedas-lista').innerHTML = quedas.slice(0, 4).map(p => `<a class="leitura" href="${DIARIO[p.tipo].pagina(p.id)}" style="text-decoration:none"><div class="rot">${icone(p.tipo).replace('<svg', '<svg width="18" height="18"')}${esc(DIARIO[p.tipo].nome)}</div>
+    <div class="val">${BRL(p.v)}</div><div class="fichas">${ficha(p.dp, `antes ${BRL0(p.med)}`)}${p.noMinimo ? '<span class="selo-min">menor já visto</span>' : ''}</div>
+    <div class="mini">${spark(p.pontos, cor('--desce'), 300, 44, cor('--desce-f'))}</div>
+    <div class="pe" title="${esc(p.titulo)}">${esc(nomeProduto(p.titulo))}</div></a>`).join('');
+  $('#quedas').hidden = false;
 }
 
 carregar();
