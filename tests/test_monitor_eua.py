@@ -88,6 +88,18 @@ class Leitura(unittest.TestCase):
                 linhas = list(csv.DictReader((saida / 'precos.csv').open(encoding='utf-8')))
             self.assertEqual([(l['data'], l['origem'], l['gb'], l['preco_usd']) for l in linhas], [('2026-12-20', 'EUA', '16', '289.99')])
 
+    def test_semanas_uma_coluna_por_domingo(self):
+        import datetime as dt
+        with tempfile.TemporaryDirectory() as d:
+            for semana, preco in (('W50', 100.0), ('W51', 90.0)):
+                pasta = Path(d) / f'data/2026/{semana}/json'; pasta.mkdir(parents=True)
+                (pasta / 'cpu.live.json').write_text(json.dumps({**NOTA, 'products': [produto('AMD Ryzen 5 9600X', usd=preco)]}), encoding='utf-8')
+            with mock.patch.object(eua, 'DADOS', Path(d) / 'saida'):
+                for _ in range(2):
+                    eua.semanas(d, hoje=dt.date(2026, 12, 23))
+                linhas = eua.ler_csv(Path(d) / 'saida/eua/semanas.csv')
+            self.assertEqual(linhas, [{'id': '1', '2026-12-13': '100.0', '2026-12-20': '90.0'}])
+
 
 if __name__ == '__main__':
     unittest.main()
