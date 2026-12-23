@@ -6,12 +6,12 @@
 <title>Monitor de preços de peças · Memória RAM</title>
 <meta name="description" content="Preço da memória RAM no Brasil e no mercado mundial, com a fonte de cada número.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23b"></script>
-<script src="seguir.js?v=2026-12-23b"></script>
+<script src="painel.js?v=2026-12-23c"></script>
+<script src="seguir.js?v=2026-12-23c"></script>
 <script>barra('ram');</script>
 <main>
 <div class="cabeca">
@@ -24,6 +24,7 @@
   </nav>
 </div>
 
+<div class="explica"><script>document.write(`${icone('ram')}<p>${esc(EXPLICA.ram.faz)}<small>${esc(EXPLICA.ram.dica)}</small></p>`)</script></div>
 <nav class="secoes" aria-label="Nesta página"><a href="#resposta">Resumo</a><a href="#brasil">Desde 2022</a><a href="#hoje">Hoje na loja</a><a href="#produtos">Produtos</a><a href="#mundo">Mercado mundial</a><a href="#contexto">Notícias</a></nav>
 
 <section id="resposta" class="resposta" aria-label="A RAM baixou?" style="margin-top:0">

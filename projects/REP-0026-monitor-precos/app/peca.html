@@ -6,12 +6,12 @@
 <title>Monitor de preços de peças</title>
 <meta name="description" content="Preço de cada peça de PC no Brasil: histórico desde 2022 por categoria e, para placa de vídeo, processador e SSD, o preço de hoje na loja, modelo por modelo.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23b"></script>
-<script src="seguir.js?v=2026-12-23b"></script>
+<script src="painel.js?v=2026-12-23c"></script>
+<script src="seguir.js?v=2026-12-23c"></script>
 <script>
 'use strict';
 // Uma página para todas as peças menos a memória (que tem a ram.html): ?c=gpu, cpu, ssd, hd, placa-mae, fonte, monitor, gabinete ou cooler.
@@ -141,7 +141,7 @@ const U = {};                                                // EUA (PCPartPicke
 $('#titulo').textContent = peca.nome;
 $('#explica').innerHTML = `${icone(comp)}<p>${esc(EXPLICA[comp].faz)}<small>${esc(EXPLICA[comp].dica)}</small></p>`;
 if (cfg) {
-  $('#t-mod').textContent = comp === 'ssd' ? 'Por tipo e capacidade' : `${cfg.grupo.charAt(0).toUpperCase() + cfg.grupo.slice(1)} por ${cfg.grupo}`;
+  $('#t-mod').textContent = comp === 'ssd' ? 'Por tipo e capacidade' : / e /.test(cfg.grupo) ? 'Por ' + cfg.grupo : `${cfg.grupo.charAt(0).toUpperCase() + cfg.grupo.slice(1)} por ${cfg.grupo}`;
   $('#mod-sub').textContent = cfg.sub + ' Clique numa linha para ver o histórico e os produtos.';
   $('#como').textContent = cfg.como;
   $('#f-busca').placeholder = cfg.busca ? 'Buscar: ' + cfg.busca : comp === 'gpu' ? 'Buscar: 5060, RX 9070…' : comp === 'cpu' ? 'Buscar: 5600, i5…' : 'Buscar: 1 TB, SATA…';

@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-23-monitor-precos-meu-pc",
+  "date": "2026-12-23",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços: início para quem nunca montou um PC, \"Meu PC\" com conselho de compra, avisos por e-mail e leitura diária das dez peças.",
+  "types": [
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu a entrega no chat do projeto em 23/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-23-meu-pc-e-avisos.md"
+    },
+    {
+      "label": "Página Meu PC",
+      "path": "projects/REP-0026-monitor-precos/app/meu-pc.html"
+    }
+  ]
+}

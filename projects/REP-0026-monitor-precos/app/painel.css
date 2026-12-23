@@ -271,6 +271,7 @@ details.mais[open]>summary{margin-bottom:10px}
 
 a.leitura:hover{background:var(--realce)}
 .leituras.compacta{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.leituras.compacta .val small{display:block;margin:2px 0 0;line-height:1.2}
 .leituras.compacta .val{font-size:clamp(1.6rem,2.6vw,2rem)}
 .leituras.compacta .rot svg{flex:none}
 

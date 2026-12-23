@@ -6,11 +6,12 @@
 <title>Monitor de preços de peças · Fontes e método</title>
 <meta name="description" content="De onde vem cada número do monitor de preços: o que cada fonte mede, até quando vai, como é lida e se as fontes concordam entre si.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
+<style>@media (max-width:640px){#t-fontes td:nth-child(2),#t-fontes td:nth-child(3){grid-column:1/-1} #t-fontes td.num{text-align:left}}</style>
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23b"></script>
+<script src="painel.js?v=2026-12-23c"></script>
 <script>barra('fontes');</script>
 <main>
 <div class="cabeca">
@@ -48,14 +49,15 @@
   <div class="sanfona">
     <details id="pangoly"><summary><span class="tag coletor">Pangoly</span> preço médio no Brasil, desde julho de 2022</summary>
       <p>O Pangoly (pangoly.com) acompanha os preços das lojas brasileiras e publica, para cada categoria, o preço médio, o mais barato e o mais caro de cada dia, em reais. Aqui cada ponto é a média da semana. A categoria é a do próprio Pangoly: uma família de processador (Ryzen 5000, Core 12ª geração), um chip de placa de vídeo, uma capacidade de memória ou de SSD. A média muda quando o preço muda, mas também quando produtos entram ou saem da categoria (um modelo mais caro que chega puxa a média para cima), então leia as linhas como tendência, não como o preço de um produto.</p>
-      <p>É a série principal do site: o gráfico "Desde 2022" de cada peça e os cartões da visão geral saem dela. Na memória, a capacidade "todas" é a mediana só das capacidades que o Pangoly acompanha desde 2022, para a entrada de 48 e 96 GB não mexer na conta sem o preço mexer.</p>
+      <p>É a série principal do site: o gráfico "Desde 2022" de cada peça e os cartões da página Gráficos saem dela. Na memória, a capacidade "todas" é a mediana só das capacidades que o Pangoly acompanha desde 2022, para a entrada de 48 e 96 GB não mexer na conta sem o preço mexer.</p>
       <p>O site bloqueia leitura automática, então a série é baixada à mão, de tempos em tempos, pelo navegador de uma pessoa (o passo a passo está no handoff do projeto). Ela termina no dia do último download. Algumas categorias do menu do Pangoly não têm dados e ficam de fora.</p></details>
-    <details id="indice"><summary>O número de cada peça na visão geral</summary>
+    <details id="indice"><summary>O número de cada peça nos gráficos</summary>
       <p>Para resumir uma peça num número só, cada categoria dela é dividida pelo próprio preço médio de julho e agosto de 2025 (vira 100 naquela época). O número da peça em cada semana é a mediana entre as categorias. Ficam de fora as categorias que não existiam em julho e agosto de 2025 e as que estão com o preço parado há 8 semanas ou mais (quase sempre um só anúncio esquecido).</p>
       <p>As variações comparam a média das últimas 4 semanas com a média das 4 semanas de 3 ou 12 meses antes. Assim o mês pela metade não distorce a conta. "Antes da alta" é julho e agosto de 2025, logo antes de a memória disparar.</p></details>
     <details id="kabum"><summary><span class="tag coletor">coletor</span> KaBuM, todo dia</summary>
-      <p>Todo dia às 7h, o monitor lê o catálogo público da KaBuM e guarda o preço à vista (PIX ou oferta, o menor) de cada produto de memória, placa de vídeo, processador e SSD. O preço típico é a mediana entre os produtos em estoque vendidos pela própria loja; anúncios de marketplace aparecem na lista de produtos, mas não entram na mediana. Na memória, ficam de fora as de notebook, servidor e DDR3.</p>
-      <p>Na memória, o preço típico por GB é a mediana do preço à vista dividido pela capacidade: comparar por GB deixa pentes de 8, 16 e 32 GB na mesma régua. No SSD vale o mesmo, por TB. Na placa de vídeo o monitor agrupa pelo chip (RTX 5060 Ti, RX 9060 XT) e no processador pelo modelo, reconhecidos pelo título do anúncio; o que não dá para reconhecer fica de fora.</p></details>
+      <p>Todo dia às 7h, o monitor lê o catálogo público da KaBuM e guarda o preço à vista (PIX ou oferta, o menor) de cada produto das dez peças: memória, placa de vídeo, processador, SSD, placa-mãe, fonte, gabinete, cooler, monitor e HD (as seis últimas desde 23/12/2026). O preço típico é a mediana entre os produtos em estoque vendidos pela própria loja; anúncios de vendedores parceiros aparecem na lista de produtos, mas não entram na mediana. Na memória, ficam de fora as de notebook, servidor e DDR3.</p>
+      <p>Na memória, o preço típico por GB é a mediana do preço à vista dividido pela capacidade: comparar por GB deixa pentes de 8, 16 e 32 GB na mesma régua. No SSD vale o mesmo, por TB. Na placa de vídeo o monitor agrupa pelo chip (RTX 5060 Ti, RX 9060 XT) e no processador pelo modelo, reconhecidos pelo título do anúncio. A placa-mãe é agrupada pelo chipset e encaixe, a fonte pela potência e selo 80 Plus, o gabinete pelo tamanho, o cooler pelo tipo e tamanho do radiador, o monitor por polegadas e resolução e o HD pela capacidade. O que não dá para reconhecer fica de fora.</p>
+      <p>Depois da leitura, o monitor confere os <a href="meu-pc.html#aviso">avisos por e-mail</a> e publica as <a href="ofertas.xml">quedas do dia em RSS</a>.</p></details>
     <details id="arquivo"><summary><span class="tag arquivo">arquivo</span> Arquivo da Internet, meses anteriores</summary>
       <p>As lojas não mostram histórico, mas o Arquivo da Internet (web.archive.org) guarda cópias antigas das páginas de produto. O monitor procura as páginas da KaBuM, Pichau e Terabyte arquivadas nos últimos dois anos, abre até uma cópia por mês de cada uma e lê o preço que a página mostrava naquele dia. O ponto do mês usa a última leitura de cada produto e só aparece com pelo menos 3 produtos. Cópias em que o produto estava sem estoque ficam fora, porque a loja costuma deixar o preço antigo na página, e PCs montados e kits com placa-mãe também.</p>
       <p>Limites: o Arquivo guarda o que alguém pediu para guardar, então a amostra muda de mês a mês e favorece produtos populares. Cada leitura tem o link da cópia, para conferir, no detalhe de cada produto.</p></details>
@@ -74,7 +76,7 @@
     <details id="importacao"><summary>China e EUA em reais</summary>
       <p>Os preços lá fora, o câmbio e a conta de imposto de cada época estão explicados na própria página <a href="internacional.html#fontes">Importar</a>.</p></details>
     <details id="falta"><summary>O que não temos</summary>
-      <p>Buscapé não foi testado. Pangoly e PCPartPicker só se atualizam quando alguém baixa os arquivos de novo (a cada poucos meses basta, porque cada arquivo traz o histórico inteiro). A leitura diária de placa de vídeo, processador e SSD começou em dezembro de 2026, então ainda não tem linha do tempo própria.</p></details>
+      <p>Buscapé não foi testado. Pangoly e PCPartPicker só se atualizam quando alguém baixa os arquivos de novo (a cada poucos meses basta, porque cada arquivo traz o histórico inteiro). A leitura diária por produto começou em dezembro de 2026, então o histórico mais antigo é o da categoria (Pangoly), não o do produto.</p></details>
   </div>
 </section>
 
@@ -99,8 +101,8 @@ async function carregar() {
   const nCats = info ? Object.values(info.categorias).reduce((a, v) => a + v.length, 0) : 0;
   // [nome, o que mede, onde aparece (texto, link), última leitura, como atualiza (auto = sozinha), âncora da explicação]
   const tabela = [
-    ['Pangoly', `Preço médio em reais nas lojas brasileiras, ${nCats} categorias de 10 tipos de peça, desde ${info ? nomeMes(info.desde) : '2022'}`, ['Visão geral e "Desde 2022" de cada peça', './'], info?.ate, false, 'pangoly'],
-    ['KaBuM', 'Preço à vista de cada produto de memória, placa de vídeo, processador e SSD', ['"Hoje na loja" de cada peça', 'ram.html#hoje'], [atual?.ultima_coleta, ult(gpu)].filter(Boolean).sort().at(-1), true, 'kabum'],
+    ['Pangoly', `Preço médio em reais nas lojas brasileiras, ${nCats} categorias de 10 tipos de peça, desde ${info ? nomeMes(info.desde) : '2022'}`, ['Início, Gráficos e "Desde 2022" de cada peça', 'tendencias.html'], info?.ate, false, 'pangoly'],
+    ['KaBuM', 'Preço à vista de cada produto das dez peças', ['"Hoje na loja" de cada peça', 'ram.html#hoje'], [atual?.ultima_coleta, ult(gpu)].filter(Boolean).sort().at(-1), true, 'kabum'],
     ['Arquivo da Internet', 'Preço em cópias antigas das páginas da KaBuM, Pichau e Terabyte, mês a mês', ['Histórico de cada produto de memória', 'ram.html#produtos'], ult(arq), true, 'arquivo'],
     ['TrendForce', 'Preço spot e de contrato do chip de memória, em dólar', ['Mercado mundial, na memória', 'ram.html#mundo'], ult(spot), true, 'trendforce'],
     ['Comex Stat', 'Quanto o Brasil pagou por pente, chip e placa-mãe importados, desde 2019', ['As fontes batem?', '#batem'], mesFonte('comex'), true, 'comex'],

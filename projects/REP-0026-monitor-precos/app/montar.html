@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -591,12 +591,6 @@ function opcoesPSU(itens) {
   });
 }
 const DESC_CASE = {ATX: 'cabe qualquer placa-mãe', 'Micro-ATX': 'placa-mãe micro-ATX ou menor', 'Mini-ITX': 'só placa-mãe mini-ITX'};
-// Ventoinhas escritas no título: "Com 3 Fans", "4x FAN", "Sem Fans". null = o anúncio não diz.
-function ventoinhas(t) {
-  if (/sem\s+(fans?|ventoinhas?|coolers?)/i.test(t)) return 0;
-  const m = /(\d+)\s*x?\s*(?:fans?|ventoinhas?|coolers?)\b/i.exec(t);
-  return m && +m[1] > 0 && +m[1] <= 12 ? +m[1] : null;
-}
 function opcoesCase(itens) {
   return itens.filter(p => !p.com_fonte && ORDEM_FORMA[p.forma] != null).map(p => {
     const fans = ventoinhas(p.titulo), grupo = p.forma === 'E-ATX' ? 'ATX' : p.forma;
@@ -726,7 +720,7 @@ function lerLink(s) {
     const v = q.get(t.id);
     if (!v) continue;
     // Links de antes de 23/12/2026 guardavam a categoria do Pangoly (am5-amd-b650): vale o produto mais barato dela.
-    const o = D.por[t.id].get(v) || maisBarato(D.opts[t.id].filter(o => o.hist?.cat === v && (t.id !== 'psu' || o.p.selo)));
+    const o = D.por[t.id].get(v) || maisBarato(D.opts[t.id].filter(o => o.hist?.cat === v && (t.id !== 'psu' || o.p.selo) && !coolerFraquinho(o)));
     if (o) esc[t.id] = o.id; else faltou++;
   }
   const fora = {};
@@ -810,6 +804,7 @@ function gabinetePara(mb, fans) {
 const fansPara = esc => esc.gpu && esc.gpu !== 'nenhuma' ? 2 : 0;
 // O cooler dá conta deste processador? O da caixa e os a ar servem até perto de 180 W; acima disso, água ou um a ar que declare aguentar.
 // Air cooler que não diz quantos watts aguenta só entra na escolha automática a partir de R$ 60 (abaixo disso são os mais simples).
+const coolerFraquinho = o => o.slot === 'cooler' && !!o.p.ar && !o.p.tdp && o.preco < 60;
 function coolerAguenta(o, cpu) {
   const w = cpu.p.watts;
   if (o.id === 'box') return cpu.p.caixa && w < 180;
@@ -820,7 +815,7 @@ function coolerAguenta(o, cpu) {
 function coolerPara(cpu, mm = 0) {
   if (!mm && cpu.p.caixa && cpu.p.watts < 180) return D.por.cooler.get('box');
   return lembrar(`cooler|${cpu.id}|${mm}`, () => {
-    const v = vivo(D.opts.cooler.filter(o => o.id !== 'box' && coolerAguenta(o, cpu) && !(o.p.ar && !o.p.tdp && o.preco < 60)));
+    const v = vivo(D.opts.cooler.filter(o => o.id !== 'box' && coolerAguenta(o, cpu) && !coolerFraquinho(o)));
     return (mm && maisBarato(v.filter(o => o.p.mm >= mm))) || maisBarato(v) || maisBarato(D.opts.cooler.filter(o => o.id !== 'box'));
   });
 }

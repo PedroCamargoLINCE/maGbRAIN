@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-23 (preços dos EUA e página "Comprar nos EUA")
+- Última atualização: 2026-12-23 ("Meu PC", avisos por e-mail e leitura diária das dez peças)
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -30,7 +30,14 @@
 - Monte seu PC pelo orçamento (23/12/2026, em revisão): em `app/montar.html`, valor em reais e uso (estudo, 1080p, 1440p, edição) montam um PC com as peças do dia; o resumo ganhou "Onde vale gastar mais", e as peças "na mala" vão para a lista de `comprar-eua.html`. Testado com sete combinações de R$ 3.000 a R$ 30.000, sem conferência vermelha ou amarela. As notas de desempenho (`DESEMP_GPU`, `DESEMP_CPU`) vêm de testes publicados, listados em `FONTES_DESEMP` e na própria página; as sem fonte aparecem como estimativa (17 processadores da tabela, 8 deles à venda em 23/12/2026, e a RTX 3050 de 6 GB).
 - Preços dos EUA (23/12/2026, em revisão): `coleta/eua.py` leu a semana de 14 a 20/12/2026 do Pricify: 875 produtos em estoque, 67 idênticos a um produto da KaBuM, 228 parecidos e 218 comparados com a média do Pangoly. A memória ganhou 743 leituras dos EUA, de 11 semanas (antes, nenhuma). `app/comprar-eua.html` aberta no Chromium em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal; testadas a lista, a cota com 1 e 2 viajantes, a busca e a volta da lista ao recarregar. "Monte seu PC" sugere o preço americano da peça escolhida. O workflow rodou no GitHub Actions em 23/12/2026 (run 51437968121). A página ganhou o histórico semanal de cada produto (`semanas.csv`, 1.856 produtos em 11 semanas).
 
+- Leitura diária das dez peças (23/12/2026, run 51439070558 no Actions): placa-mãe, fonte, gabinete, cooler, monitor e HD passam a ser lidos na KaBuM. À venda pela própria loja naquele dia: 134 placas-mãe, 73 fontes, 222 gabinetes, 162 coolers, 106 monitores e 19 HDs. "Monte seu PC" usa esses produtos no lugar das médias do Pangoly e passou a conferir tamanho da placa no gabinete, cooler (marca e potência), placa simples com processador forte, BIOS e Wi-Fi. Sete orçamentos de R$ 1.500 a R$ 40.000 montados sem conferência vermelha ou amarela.
+- Início novo, "Meu PC", Gráficos e Ofertas (23/12/2026): percurso completo no Chromium (orçamento, montar, acompanhar, marcar compra, trocar por parecida, voltar ao montador, resumo no início) em 1280 px claro e 390 px escuro, e as demais páginas em 1280 e 390 px, sem erros de script nem rolagem horizontal.
+- Comparação com os EUA refeita com os produtos da KaBuM: placa-mãe, fonte e HD saem da média do Pangoly (218 produtos) para produto idêntico ou parecido; sobram 10 pela média.
+- Avisos: leitura dos alvos, decisão de avisar e texto do comentário cobertos por testes (`tests/test_monitor_avisos.py`).
+
 ## O que ainda não foi verificado
+- Os conselhos de "Meu PC" são regras simples sobre o passado; ninguém mediu ainda se seguir o conselho economiza. As seis peças novas têm uma leitura só: a comparação com a semana anterior começa depois de três.
+- Medidas físicas (altura do cooler, comprimento da placa de vídeo) não são conferidas pelo montador.
 - Nenhum preço do Pricify foi conferido na página da loja: a sessão não alcança as lojas.
 - A página publicada depois da reorganização (só muda com o merge) e leitores de tela.
 - O número de cada peça na visão geral é a mediana entre as categorias do Pangoly, não um preço: a memória aparece como 3,2× em 12 meses ali e, na página dela, em R$/GB por tipo. As duas contas estão explicadas em `fontes.html`.
@@ -44,12 +51,13 @@
 - O Pangoly só atualiza quando alguém baixa o arquivo de novo (o site bloqueia leitura automática).
 
 ## Trabalho ativo
-PR do histórico pelo Common Crawl (memória, placa de vídeo, processador e SSD). Depois do merge, o workflow "Monitor de preços (histórico do Common Crawl)" roda toda segunda e completa as cópias que faltaram.
+Nenhum depois do merge do PR do "Meu PC".
 
 ## Próxima contribuição disponível
 1. Depois do merge, rodar "Monitor de preços (coleta diária)" à mão uma vez e conferir a página publicada.
 2. Rodar o histórico com `max_produtos` maior (Run workflow) para encher os meses com poucos produtos.
 3. Acrescentar uma segunda loja à leitura diária.
+   Daqui a algumas semanas, medir com o histórico se "Compre agora" e "Espere um pouco" acertaram.
 4. Processador: um índice mensal por família (Ryzen 5, Core i5...) só da mesma geração, para aproveitar as 1.274 leituras que hoje ficam de fora por falta de 3 produtos do mesmo modelo no mês.
 
 ## Bloqueios

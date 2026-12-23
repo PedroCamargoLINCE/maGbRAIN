@@ -20,12 +20,23 @@ const MeuPC = {
 // ------------------------------------------------------------------ cada peça hoje
 const grupoDe = p => p.tipo === 'ram' ? `${p.sub} ${p.gb} GB` : p.grupo;
 const ORDEM_FORMA = {'Mini-ITX': 0, 'Micro-ATX': 1, ATX: 2, 'E-ATX': 3};
-// Produtos vendidos pela própria KaBuM que servem no lugar deste, do mais barato ao mais caro.
+// Ventoinhas escritas no título: "Com 3 Fans", "4x FAN", "Sem Fans". null = o anúncio não diz.
+function ventoinhas(t) {
+  if (/sem\s+(fans?|ventoinhas?|coolers?)/i.test(t)) return 0;
+  const m = /(\d+)\s*x?\s*(?:fans?|ventoinhas?|coolers?)\b/i.exec(t);
+  return m && +m[1] > 0 && +m[1] <= 12 ? +m[1] : null;
+}
+const geracaoSSD = t => +(/PCIe\s*(?:Gen\s*)?(\d)/i.exec(t || '') || [])[1] || 0;
+const soPara = t => /\bAMD\b|\bAM[45]\b/i.test(t) ? (/\bintel\b|\bLGA/i.test(t) ? null : 'AMD') : /\bintel\b|\bLGA/i.test(t) ? 'Intel' : null;   // cooler que só encaixa numa marca
+// Produtos vendidos pela própria KaBuM que servem no lugar deste sem perder nada do que o anúncio informa, do mais barato ao mais caro.
 function parecidos(p, produtos) {
   return Object.values(produtos).filter(o => o.id !== p.id && o.hojeVisto && o.v != null && !o.marketplace && grupoDe(o) === grupoDe(p)
     && (p.tipo !== 'gpu' || o.vram === p.vram)
     && (p.tipo !== 'placa-mae' || (o.ddr === p.ddr && o.forma && p.forma && ORDEM_FORMA[o.forma] <= ORDEM_FORMA[p.forma]))
-    && (p.tipo !== 'gabinete' || !o.com_fonte)).sort((a, b) => a.v - b.v);
+    && (p.tipo !== 'gabinete' || (!o.com_fonte && (ventoinhas(o.titulo) || 0) >= (ventoinhas(p.titulo) || 0)))
+    && (p.tipo !== 'cooler' || ((o.tdp || 0) >= (p.tdp || 0) && (!p.ar || o.tdp || o.v >= 60) && [null, soPara(p.titulo)].includes(soPara(o.titulo))))
+    && (p.tipo !== 'monitor' || (o.hz || 60) >= (p.hz || 60)) && (p.tipo !== 'ram' || (o.mhz || 0) >= (p.mhz || 0))
+    && (p.tipo !== 'ssd' || geracaoSSD(o.titulo) >= geracaoSSD(p.titulo))).sort((a, b) => a.v - b.v);
 }
 /* Compro agora ou espero? `a` é a análise do produto (seguir.js); `idx`, o histórico da peça toda (indiceTipo em painel.js).
    Devolve {nivel, selo, frase}. nivel: queda (bom), alta (ruim), meio. */
@@ -48,7 +59,7 @@ async function lerMeuPC(pc) {
   return pc.itens.map(i => {
     const p = diarios[i.tipo]?.produtos[i.id] || null, estoque = !!p?.hojeVisto && p.v != null;
     const ultimo = p?.pontos?.at(-1)?.y ?? i.preco, outra = p && !i.comprado ? parecidos(p, diarios[i.tipo].produtos)[0] : null;
-    return {...i, p, estoque, preco: estoque ? p.v : ultimo, barato: outra && (!estoque || outra.v < p.v * 0.97) ? outra : null, dia: diarios[i.tipo]?.hoje};
+    return {...i, precoSalvo: i.preco, p, estoque, preco: estoque ? p.v : ultimo, barato: outra && (!estoque || outra.v < p.v * 0.97) ? outra : null, dia: diarios[i.tipo]?.hoje};
   });
 }
 // Total do PC em cada dia de leitura. Antes da primeira leitura de uma peça, vale o primeiro preço dela; sem estoque, o último.
@@ -104,3 +115,5 @@ function linkAviso(linhas) {
   const corpo = `Quero um aviso quando o preço chegar a estes valores (pode mudar os números):\n\n${linhas.map(l => `- ${l.chave} | ${v(l.alvo, l.moeda)} | ${nome(l.nome)}`).join('\n')}\n\nÉ só apertar o botão verde para criar. O monitor confere uma vez por dia e comenta aqui; o GitHub manda o comentário para o seu e-mail. Para parar, feche esta Issue.\n`;
   return 'https://github.com/PedroCamargoLINCE/maGbRAIN/issues/new?' + new URLSearchParams({template: 'aviso-de-preco.md', title: `Aviso de preço: ${linhas.length === 1 ? nome(linhas[0].nome) : linhas.length + ' alvos'}`, body: corpo});
 }
+const emLista = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v.at(-1);
+const nomeMin = tipo => /^(ssd|hd)$/.test(tipo) ? tipo.toUpperCase() : DIARIO[tipo].nome.toLowerCase();

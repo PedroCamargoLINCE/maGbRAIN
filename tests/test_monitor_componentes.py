@@ -65,6 +65,26 @@ class Classificar(unittest.TestCase):
 
 
 class Indice(unittest.TestCase):
+    def test_placa_mae(self):
+        c = comp.classificar_placa_mae
+        a = c('Placa-Mãe ASRock B650M-H/M.2+, Ryzen AM5 B650, Micro ATX, DDR5 - 90-MXBMS0')
+        self.assertEqual((a['grupo'], a['soquete'], a['ddr'], a['forma']), ('B650 (AM5)', 'AM5', 'DDR5', 'Micro-ATX'))
+        self.assertEqual(c('Placa Mãe ASUS TUF GAMING B860M-PLUS, Intel LGA 1851, mATX, DDR5')['grupo'], 'B860 (LGA1851)')
+
+    def test_fonte(self):
+        c = comp.classificar_fonte
+        self.assertEqual(c('Fonte MSI MAG A650BN, 650W, 80 Plus Bronze, PFC Ativo, Com Cabo, Preto')['grupo'], '650 W Bronze')
+        self.assertEqual(c('Fonte Gamer Rise Mode Zeus, 500W, PFC Ativo, Preto')['grupo'], '500 W sem selo')
+        self.assertIsNone(c('Cabo para Fonte Modular 650W'))
+
+    def test_gabinete_cooler_monitor_hd(self):
+        self.assertEqual(comp.classificar_gabinete('Gabinete Gamer Husky Dome 30, Micro-ATX, Lateral em Vidro, Sem Fans, Preto')['forma'], 'Micro-ATX')
+        ar = comp.classificar_cooler('Air Cooler Gamer Husky Alisius 200, ARGB, AMD/ INTEL, 120mm, 220W - HAC200PT')
+        self.assertEqual((ar['grupo'], ar['tdp']), ('Air cooler', 220))
+        self.assertEqual(comp.classificar_cooler('Water Cooler MACH1 Logic, RGB, 360mm, AMD e Intel, Preto')['mm'], 360)
+        self.assertEqual(comp.classificar_monitor('Monitor Gamer Curvo Rise Mode Prime 27", QHD, 180Hz, 1ms, VA')['grupo'], '27" 1440p')
+        self.assertEqual(comp.classificar_hd("HD Surveillance Seagate Skyhawk, 2TB, Cache 256MB, 3.5', SATA")['gb'], 2000)
+
     def test_ssd_tem_grupo_por_tipo_e_preco_por_tb(self):
         itens = [{'grupo': 'NVMe 1 TB', 'tipo': 'NVMe', 'gb': 1000, 'preco': 400},
                  {'grupo': 'NVMe 1 TB', 'tipo': 'NVMe', 'gb': 1000, 'preco': 500},

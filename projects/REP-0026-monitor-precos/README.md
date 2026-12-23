@@ -3,18 +3,24 @@
 Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou caindo, com a tendência geral de cada componente em primeiro lugar e o histórico de cada produto em segundo. Começa pela memória RAM. Ideia em [REP-0026](../../ideas/REP-0026-monitor-precos/IDEA.md).
 
 ## O que tem aqui
-- `app/index.html`: a visão geral, com um cartão por tipo de peça (o que subiu e o que caiu em 3 meses, 12 meses e desde jul–ago/2025), todos os tipos na mesma régua e as categorias que mais mudaram. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
+- `app/index.html`: o início, para quem nunca montou um PC: quanto quer gastar e para quê, se é boa hora de comprar cada peça (em palavras, com a linha de dois anos e a variação de 3 e 12 meses ao lado) e as maiores quedas do dia. Publicado em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/.
+- `app/meu-pc.html` e `app/meupc.js`: "Meu PC". O PC guardado pelo montador, neste navegador: total dia a dia, conselho por peça (comprar, esperar, não demorar), parecida mais barata, peças já compradas, o que trazer dos EUA dentro da cota e o botão do aviso por e-mail.
+- `app/tendencias.html`: "Gráficos". Um cartão por tipo de peça (3 meses, 12 meses e desde jul–ago/2025), todos na mesma régua e as categorias que mais mudaram. Era a página inicial até 23/12/2026.
+- `app/ofertas.html`, `app/ofertas.xml` e `app/seguir.js`: quedas do dia, produtos seguidos com alvo, e as quedas em RSS (Atom).
 - `app/ram.html`: a memória RAM no Brasil (histórico desde 2022, preço de hoje na KaBuM, produto por produto, mercado mundial de chips e notícias).
 - `app/internacional.html`: a visão "Trazer de fora" (China e EUA, com impostos). Detalhes em [INTERNACIONAL.md](INTERNACIONAL.md).
 - `app/comprar-eua.html`: "Comprar nos EUA". Todas as peças com preço em loja americana, em reais, ao lado do Brasil, com lista de compras e cota de bagagem. Detalhes em [INTERNACIONAL.md](INTERNACIONAL.md).
-- `app/peca.html`: uma página para cada uma das outras peças (`?c=gpu`, `cpu`, `ssd`, `hd`, `placa-mae`, `fonte`, `monitor`, `gabinete`, `cooler`). Todas mostram o histórico desde 2022 por categoria (`app/dados/fontes/pangoly/`); placa de vídeo, processador e SSD mostram também a leitura diária da KaBuM (`app/dados/componentes/<gpu|cpu|ssd>/`).
-- `app/montar.html`: "Monte seu PC". Escolhe processador, placa-mãe, memória, placa de vídeo, SSD, fonte, gabinete e cooler (e, se quiser, monitor e HD), soma o total, confere o encaixe e estima quanto as mesmas peças custavam antes da alta. Usa os produtos vendidos pela KaBuM nas pastas da leitura diária e as médias por categoria do Pangoly; não tem dados próprios. Os PCs prontos ficam na lista `PRONTOS` no começo do script da página.
+- `app/peca.html`: uma página para cada uma das outras peças (`?c=gpu`, `cpu`, `ssd`, `hd`, `placa-mae`, `fonte`, `monitor`, `gabinete`, `cooler`). Todas mostram o histórico desde 2022 por categoria (`app/dados/fontes/pangoly/`); todas mostram também a leitura diária da KaBuM (`app/dados/componentes/<peça>/`); placa de vídeo, processador e SSD têm ainda as cópias antigas das lojas.
+- `app/montar.html`: "Monte seu PC". Escolhe processador, placa-mãe, memória, placa de vídeo, SSD, fonte, gabinete e cooler (e, se quiser, monitor e HD), soma o total, confere o encaixe e estima quanto as mesmas peças custavam antes da alta. Usa os produtos vendidos pela KaBuM nas pastas da leitura diária para todas as peças; o Pangoly dá o histórico por categoria e entra como preço médio só se a leitura de uma peça falhar. Os PCs prontos ficam na lista `PRONTOS` no começo do script da página.
 - `app/fontes.html`: fontes e método. A tabela de cada fonte com a data da última leitura, a comparação entre as fontes da memória e a explicação de cada número.
 - `app/componente.html` e `app/historico.html`: só redirecionam os endereços antigos para `peca.html`.
 - `app/painel.css` e `app/painel.js`: o visual e o código comuns às páginas (barra de componentes, tema, gráficos em SVG). A lista `PECAS` no começo de `painel.js` define as peças da barra: o tipo no Pangoly (`pg`) e, quando existe, a pasta da leitura diária (`dados`). As páginas chamam os dois com `?v=<data>`: ao mudar um deles, troque esse valor em todas as páginas, senão o navegador de quem já visitou junta a página nova com o arquivo antigo e ela fica em branco.
 - `app/fontes/`: as duas fontes da página (Bricolage Grotesque e Figtree, licença SIL OFL), servidas pelo próprio site.
 - `app/dados/`: os dados que a página lê (detalhes abaixo).
 - `coleta/coletar.py`: o coletor diário, só com a biblioteca padrão do Python.
+- `coleta/componentes.py`: leitura diária das outras nove peças. Reconhece grupo, encaixe, formato, potência etc. pelo título do anúncio. `--so placa-mae,fonte` lê só algumas; no Actions, o campo `so` faz o mesmo e não manda avisos.
+- `coleta/avisos.py`: avisos por e-mail. A pessoa abre uma Issue pelo botão do site; `confirmar` responde o que entendeu, `conferir` comenta quando o preço chega ao alvo (o GitHub manda o e-mail) e `feed` escreve `app/ofertas.xml`. O que já foi avisado fica em `coleta/avisos_estado.json`. O texto da Issue nunca é repetido no comentário.
+- `../../.github/workflows/monitor-precos-avisos.yml`: confirma cada Issue de aviso criada ou editada.
 - `coleta/eua.py`: preços das lojas dos EUA pelos dados abertos do Pricify (CC BY 4.0), cruzados com a KaBuM pelo código do fabricante. Grava `app/dados/eua/`.
 - `coleta/historico_arquivo.py`: monta o histórico dos últimos dois anos a partir do Arquivo da Internet (web.archive.org). Retoma de onde parou e começa pelos meses mais recentes.
 - `coleta/commoncrawl.py` e `coleta/historico_cc.py`: leem as mesmas páginas de loja nas cópias mensais do Common Crawl (data.commoncrawl.org), direto dos arquivos do índice, e gravam no mesmo `arquivo.csv` da memória e de cada peça. Funcionam no GitHub Actions, que o Arquivo da Internet recusa. Retomam de onde pararam.
@@ -25,7 +31,7 @@ Objetivo: um dashboard que mostra se o preço das peças de PC está subindo ou 
 ## Usar
 Para ver localmente: `cd app && python -m http.server` e abra http://localhost:8000 (abrir o arquivo direto do disco não funciona, porque a página lê os CSVs).
 
-Para coletar à mão: `python coleta/coletar.py` (ou `--so kabum`, `--so trendforce`, `--data AAAA-MM-DD`). Testes: `python -m unittest tests.test_monitor_precos` na raiz do repositório.
+Para coletar à mão: `python coleta/coletar.py` (ou `--so kabum`, `--so trendforce`, `--data AAAA-MM-DD`). Testes: `python -m unittest discover -s tests -p "test_monitor*.py"` na raiz do repositório.
 
 ## Como ler a página
 A barra do topo troca de componente (as abas de placa de vídeo, processador e SSD ligam quando houver coleta deles) e o seletor ao lado do título troca entre **No Brasil** e **Trazer de fora**.

@@ -6,7 +6,7 @@
 <title>Monitor de preços de peças · Comprar nos EUA</title>
 <meta name="description" content="Quanto custam as peças de PC nas lojas dos EUA, em reais, comparadas com o Brasil, com lista de compras e cota de bagagem.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23b">
+<link rel="stylesheet" href="painel.css?v=2026-12-23c">
 <style>
 .filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
 .filtros label{font-size:.85rem;font-weight:600;color:var(--tinta-2);display:flex;gap:7px;align-items:center}
@@ -38,7 +38,7 @@
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23b"></script>
+<script src="painel.js?v=2026-12-23c"></script>
 <script>barra('eua');</script>
 <main>
 <div class="cabeca"><div>
@@ -88,7 +88,7 @@
   <div class="sanfona">
     <details open><summary>Confira o preço antes de sair para comprar</summary><p>O preço é o menor do último dia da semana publicada, entre as lojas que vendem o produto elas mesmas, novo. Ele sai uma vez por semana, então pode já ter mudado: o nome do produto abre a página do Pricify com o preço atual de cada loja. "Loja física" quer dizer que o menor preço era para retirar no balcão, e nem toda cidade tem a loja.</p></details>
     <details><summary>Menor preço e "já custou"</summary><p>O histórico tem um preço por semana, de domingo, desde outubro de 2026, e só nas semanas em que o produto estava em estoque e entre os 100 mais procurados. O aviso só aparece com pelo menos quatro semanas anteriores. "Já custou" quer dizer que o preço de hoje está mais de 10% acima do menor já visto.</p></details>
-    <details><summary>As três comparações com o Brasil</summary><p><b>Mesmo produto</b>: o código do fabricante aparece no título de um produto à venda na KaBuM. <b>Parecido</b>: mediana dos produtos vendidos pela própria KaBuM com o mesmo chip, processador ou capacidade; a marca e a velocidade podem ser outras. <b>Média da categoria</b>: preço médio do Pangoly para fonte, HD e placa-mãe do mesmo tipo, do último arquivo baixado; é só uma ordem de grandeza, porque modelos caros e baratos entram na mesma média. Quando o mesmo produto só existe com vendedor parceiro, por mais que o parecido da KaBuM, a comparação usa o parecido.</p></details>
+    <details><summary>As três comparações com o Brasil</summary><p><b>Mesmo produto</b>: o código do fabricante aparece no título de um produto à venda na KaBuM. <b>Parecido</b>: mediana dos produtos vendidos pela própria KaBuM com o mesmo chip, processador ou capacidade; a marca e a velocidade podem ser outras. <b>Média da categoria</b>: só quando a KaBuM não tem nada parecido à venda: preço médio do Pangoly para fonte, HD e placa-mãe do mesmo tipo, do último arquivo baixado; é só uma ordem de grandeza, porque modelos caros e baratos entram na mesma média. Quando o mesmo produto só existe com vendedor parceiro, por mais que o parecido da KaBuM, a comparação usa o parecido.</p></details>
     <details><summary>Cota de bagagem e imposto</summary><p id="t-cota"></p></details>
     <details><summary>Garantia e voltagem</summary><p>A garantia de peça comprada fora costuma valer só no país da compra: confira no site do fabricante, principalmente em placa de vídeo. Fonte de computador quase sempre é bivolt, mas confirme "100-240V" na etiqueta; o cabo vem com o plugue americano.</p></details>
     <details><summary>De onde vêm os preços</summary><p>Preços dos EUA: <a href="https://pricify.ai" target="_blank" rel="noopener">Pricify (pricify.ai)</a>, <a href="https://github.com/pricify-ai/pc-hardware-prices" target="_blank" rel="noopener">dados abertos semanais</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. O monitor filtrou os produtos em estoque, converteu para reais e juntou os preços do Brasil. São os 100 produtos mais procurados de cada tipo, não o catálogo inteiro. O monitor não lê as páginas das lojas americanas.</p></details>

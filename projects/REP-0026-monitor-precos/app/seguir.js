@@ -73,6 +73,9 @@ function lerDiario(tipo) {
     .then(([p, l]) => p && l ? montarDiario(tipo, p, l) : null);
 }
 
+// Quedas de hoje entre os produtos vendidos pela própria KaBuM, da maior para a menor.
+const quedasDe = diarios => diarios.flatMap(d => Object.values(d.produtos)).filter(p => p.hojeVisto && p.v != null && !p.marketplace && p.dp <= -QUEDA_MIN).sort((a, b) => a.dp - b.dp);
+
 // ------------------------------------------------------------------ lista de seguidos (localStorage)
 const CHAVE_SEG = 'monitor.seguindo', CHAVE_AVISOS = 'monitor.seguindo.avisos', CHAVE_NOTIF = 'monitor.seguindo.notificar';
 const lerLS = (k, padrao) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : padrao; } catch { return padrao; } };
