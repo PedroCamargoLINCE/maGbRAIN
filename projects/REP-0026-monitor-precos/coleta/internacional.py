@@ -12,7 +12,7 @@ Saída em app/dados/internacional/. Cada linha guarda a fonte (e o link da cópi
 Uso: python internacional.py [cambio] [aliexpress] [arquivo] [calcular] [--minutos 30] [--desde 2022-12]
 Sem argumentos roda tudo. Nenhum preço é estimado: o que não foi lido fica de fora.
 """
-import argparse, csv, datetime as dt, json, re, statistics, sys, time, urllib.parse, urllib.request
+import argparse, csv, datetime as dt, json, os, re, statistics, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -97,6 +97,7 @@ def classificar(titulo):
     Anúncios do AliExpress costumam listar várias capacidades no mesmo título ("16gb 32gb 64gb"), e o preço
     mostrado é o da variação mais barata: sem saber qual é, o anúncio fica de fora."""
     titulo = NAO_E_ECC.sub(' ', titulo).replace('×', 'x')
+    titulo = re.sub(r'(\d+)\s*-?\s*PK\b', r'\1', titulo, flags=re.I)  # Best Buy: "(2PK x 16GB)"
     if FORA.search(titulo):
         return None
     if re.search(r'\d+\s*/\s*\d+\s*(?:/\s*\d+\s*)?GB', titulo, re.I):
@@ -182,6 +183,52 @@ def aliexpress(hoje=None):
     ali = {l['id']: l['titulo'] for l in ler_csv('anuncios_ali.csv')}
     ali.update(vistos)
     gravar_csv('anuncios_ali.csv', ['id', 'titulo'], [{'id': k, 'titulo': v} for k, v in sorted(ali.items())])
+
+
+# ------------------------------------------------------------------ Best Buy (API oficial)
+BESTBUY = ('https://api.bestbuy.com/v1/products(search={tipo}&search=desktop&search=memory)?format=json&pageSize=100'
+           '&page={pagina}&show=sku,name,salePrice,regularPrice,onlineAvailability,url&apiKey={chave}')
+
+
+def ler_bestbuy(dados):
+    """Itens de uma resposta da API de produtos da Best Buy: só os vendidos online, com tipo e capacidade claros."""
+    itens = []
+    for p in dados.get('products', []):
+        info = classificar(p.get('name') or '')
+        preco = _num(p.get('salePrice'))
+        if info and preco and p.get('onlineAvailability'):
+            itens.append({'id': str(p.get('sku')), 'titulo': p['name'], 'tipo': info['tipo'], 'gb': info['gb'],
+                          'preco_usd': preco, 'copia': p.get('url') or ''})
+    return itens
+
+
+def bestbuy(hoje=None, chave=None):
+    """Preço do dia na Best Buy pela API oficial. Precisa da chave em BESTBUY_API_KEY (segredo do repositório)."""
+    chave = chave or os.environ.get('BESTBUY_API_KEY')
+    if not chave:
+        print('Best Buy: sem BESTBUY_API_KEY, pulando'); return
+    hoje = hoje or dt.date.today().isoformat()
+    linhas = []
+    for tipo in ('ddr4', 'ddr5'):
+        for pagina in range(1, 6):
+            texto = baixar(BESTBUY.format(tipo=tipo, pagina=pagina, chave=urllib.parse.quote(chave)), tentativas=2)
+            if not texto:
+                break
+            dados = json.loads(texto)
+            for it in ler_bestbuy(dados):
+                if it['id'] not in {l['id'] for l in linhas}:
+                    linhas.append({'data': hoje, 'origem': 'EUA', 'loja': 'Best Buy', 'fonte': 'API da Best Buy', **it})
+            if pagina >= int(dados.get('totalPages') or 1):
+                break
+            time.sleep(1.2)  # a chave gratuita aceita poucos pedidos por segundo
+    print(f'Best Buy: {len(linhas)} produtos de memória de desktop à venda online')
+    acrescentar_do_dia(hoje, 'API da Best Buy', linhas)
+
+
+def acrescentar_do_dia(hoje, fonte, linhas):
+    """Troca as leituras de hoje desta fonte pelas novas (rodar duas vezes no dia não duplica)."""
+    antigas = [l for l in ler_csv('precos.csv') if not (l['data'] == hoje and l['fonte'] == fonte)]
+    gravar_csv('precos.csv', CAMPOS_PRECOS, sorted(antigas + linhas, key=lambda l: (l['data'], l['origem'], l['id'])))
 
 
 # ------------------------------------------------------------------ histórico (Arquivo da Internet)
@@ -407,7 +454,7 @@ def indice(custos, minimo=3):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('partes', nargs='*', default=['cambio', 'aliexpress', 'arquivo', 'calcular'])
+    ap.add_argument('partes', nargs='*', default=['cambio', 'aliexpress', 'bestbuy', 'arquivo', 'calcular'])
     ap.add_argument('--desde', default='2022-12', help='mês inicial do histórico (AAAA-MM)')
     ap.add_argument('--minutos', type=float, default=30, help='tempo máximo para o histórico')
     ap.add_argument('--max-paginas', type=int, default=80, help='páginas por loja americana')
@@ -416,6 +463,8 @@ def main(argv=None):
         cambio(a.desde + '-01' if len(a.desde) == 7 else a.desde)
     if 'aliexpress' in a.partes:
         aliexpress()
+    if 'bestbuy' in a.partes:
+        bestbuy()
     if 'arquivo' in a.partes:
         arquivo(a.desde, a.minutos, a.max_paginas)
     if 'calcular' in a.partes:

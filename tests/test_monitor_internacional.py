@@ -90,6 +90,15 @@ class Leitores(unittest.TestCase):
                '<script>window.__initialState__={"ItemCell":{"FinalPrice":89.99,"Instock":true},"x":{"FinalPrice":12.5}}</script>')
         self.assertEqual(inter.ler_produto_ld(pag), ('G.SKILL Ripjaws V 32GB (2 x 16GB) DDR4 3600 Desktop Memory', 89.99, True))
 
+    def test_bestbuy(self):
+        dados = {'totalPages': 1, 'products': [
+            {'sku': 6550000, 'name': 'CORSAIR - VENGEANCE 32GB (2PK x 16GB) DDR5 6000MHz C36 Desktop Memory - Black',
+             'salePrice': 109.99, 'regularPrice': 129.99, 'onlineAvailability': True, 'url': 'https://www.bestbuy.com/site/x'},
+            {'sku': 6550001, 'name': 'Crucial 16GB DDR5 5600 SODIMM Laptop Memory', 'salePrice': 49.99, 'onlineAvailability': True},
+            {'sku': 6550002, 'name': 'G.SKILL Ripjaws 16GB (2 x 8GB) DDR4 3200 Desktop Memory', 'salePrice': 39.99, 'onlineAvailability': False}]}
+        itens = inter.ler_bestbuy(dados)
+        self.assertEqual([(i['id'], i['gb'], i['preco_usd']) for i in itens], [('6550000', 32, 109.99)])
+
     def test_item_ali(self):
         self.assertEqual(inter.ler_item_ali(ALI_ITEM), ('KingBank DDR4 32GB 3200MHz Desktop RAM', 55.10))
 
