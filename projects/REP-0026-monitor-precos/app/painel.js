@@ -17,7 +17,7 @@ const PECAS = [
   {id: 'cooler', nome: 'Cooler', curto: 'Cooler', pg: 'cpu-cooler', plural: 'os coolers'},
 ];
 const hrefPeca = p => p.href || 'peca.html?c=' + p.id;
-const MENU = [{id: 'inicio', nome: 'Visão geral', href: './'}, {id: 'montar', nome: 'Monte seu PC', curto: 'Montar', href: 'montar.html'}, {id: 'importar', nome: 'Importar', href: 'internacional.html'}, {id: 'fontes', nome: 'Fontes e método', curto: 'Fontes', href: 'fontes.html'}];
+const MENU = [{id: 'inicio', nome: 'Visão geral', href: './'}, {id: 'montar', nome: 'Monte seu PC', curto: 'Montar', href: 'montar.html'}, {id: 'eua', nome: 'Comprar nos EUA', curto: 'EUA', href: 'comprar-eua.html'}, {id: 'importar', nome: 'Importar', href: 'internacional.html'}, {id: 'fontes', nome: 'Fontes e método', curto: 'Fontes', href: 'fontes.html'}];
 const ICONES = {
   ram: '<rect x="2" y="7" width="20" height="9" rx="1.5"/><path d="M6 10.5v2M10 10.5v2M14 10.5v2M18 10.5v2M5 16v2.5M9 16v2.5M15 16v2.5M19 16v2.5"/>',
   gpu: '<path d="M2 4v16M2 7h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2"/><circle cx="9" cy="12" r="2.6"/><circle cx="16.5" cy="12" r="2.6"/>',
@@ -53,7 +53,7 @@ const parseData = s => {
 };
 const nomeMes = m => parseData(m.slice(0, 7) + '-15').toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'}).replace('.', '').replace(' de ', '/');
 const mesExtenso = m => parseData(m.slice(0, 7) + '-15').toLocaleDateString('pt-BR', {month: 'long', year: 'numeric', timeZone: 'UTC'});
-const tagFonte = f => !f ? '' : /pangoly/i.test(f) ? '<span class="tag coletor">Pangoly</span>' : /Arquivo/i.test(f) ? '<span class="tag arquivo">arquivo</span>' : /coletor|busca/.test(f) ? '<span class="tag coletor">coletor</span>' : /manual/.test(f) ? '<span class="tag manual">lido à mão</span>' : '<span class="tag noticia">notícia</span>';
+const tagFonte = f => !f ? '' : /pangoly/i.test(f) ? '<span class="tag coletor">Pangoly</span>' : /pricify/i.test(f) ? '<span class="tag coletor">Pricify</span>' : /Arquivo/i.test(f) ? '<span class="tag arquivo">arquivo</span>' : /coletor|busca/.test(f) ? '<span class="tag coletor">coletor</span>' : /manual/.test(f) ? '<span class="tag manual">lido à mão</span>' : '<span class="tag noticia">notícia</span>';
 const cor = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const TRI = {sobe: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1l4.5 8h-9z" fill="currentColor"/></svg>', desce: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9L.5 1h9z" fill="currentColor"/></svg>', neutro: '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="4" width="8" height="2" fill="currentColor"/></svg>'};
 const sentido = v => v == null || isNaN(v) ? 'neutro' : v < -0.05 ? 'desce' : v > 0.05 ? 'sobe' : 'neutro';

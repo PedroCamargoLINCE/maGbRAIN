@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-10c">
+<link rel="stylesheet" href="painel.css?v=2026-12-23">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -212,7 +212,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-10c"></script>
+<script src="painel.js?v=2026-12-23"></script>
 <script>barra('montar');</script>
 <main>
 <div class="m-cab">
@@ -564,13 +564,14 @@ function opcaoPangoly(slot, pg, o) {
 
 async function carregar() {
   const info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
-  const [regras, cambio, custos, cpu, gpu, ssd, ram, ...pgs] = await Promise.all([
-    pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv'), pegar('dados/internacional/custos.csv'),
+  const [regras, cambio, custos, eua, cpu, gpu, ssd, ram, ...pgs] = await Promise.all([
+    pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv'), pegar('dados/internacional/custos.csv'), pegar('dados/eua/produtos.csv'),
     kabum('dados/componentes/cpu/'), kabum('dados/componentes/gpu/'), kabum('dados/componentes/ssd/'), kabum('dados/'),
     ...['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].map(pg => info ? pangolyTipo(pg, info.ate) : [])]);
   $('#carregando').hidden = true;
   if (!info || !cpu.itens.length) { $('#sem-dados').hidden = false; return; }
   ['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].forEach((pg, i) => { D.pg[pg] = pgs[i]; });
+  D.eua = eua || [];
   D.info = info; D.diaLoja = [cpu.data, gpu.data, ssd.data, ram.data].filter(Boolean).sort().at(-1);
   const existeSSD = new Set(D.pg.ssd.map(o => o.id));
   const pangoly = (slot, pg) => D.pg[pg].filter(o => o.atual).map(o => opcaoPangoly(slot, pg, o));
@@ -757,6 +758,22 @@ function textoConta(slot) {
   if (aqui) { const d = c.brl - o.preco; t += ` ${aqui}: ${Math.abs(d) < 1 ? 'dá o mesmo' : d < 0 ? `comprar fora fica <b class="desce">${reais0(-d)} mais barato</b>` : `comprar fora fica <b class="sobe">${reais0(d)} mais caro</b>`}.`; }
   return t;
 }
+// Preço de hoje nos EUA (dados/eua, ver coleta/eua.py) para a peça escolhida: o mesmo produto ou, sem ele, o mais barato
+// com o mesmo chip, processador ou capacidade.
+function sugestaoEUA(slot) {
+  const o = opc(slot);
+  if (!o || o.fonte !== 'kabum') return null;
+  const igual = D.eua.find(p => p.br_tipo === 'igual' && p.br_link === o.link);
+  if (igual) return {p: igual, texto: 'mesmo produto'};
+  const grupo = {cpu: o.curto, gpu: o.curto, ssd: o.grupo, ram: `${o.p.ddr} ${o.p.gb} GB`}[slot];
+  const vram = slot === 'gpu' && (o.det || []).find(d => /^\d+ GB$/.test(d))?.replace(' ', '');
+  const p = D.eua.filter(p => p.peca === slot && p.grupo === grupo && (!vram || p.nome.includes(' ' + vram))).reduce((a, b) => !a || +b.usd < +a.usd ? b : a, null);
+  return p && {p, texto: 'parecido mais barato'};
+}
+function botaoEUA(slot, f) {
+  const s = f.modo === 'china' ? null : sugestaoEUA(slot);
+  return s ? `<button type="button" class="botao leve" data-eua="${+s.p.usd}">Usar ${emDolar(+s.p.usd)}</button><span>${s.texto}: <a href="${esc(s.p.link)}" target="_blank" rel="noopener">${esc(s.p.nome)}</a>, ${esc(s.p.loja.replace(' (in store)', ', loja física'))}</span>` : '';
+}
 function painelFora(slot) {
   const f = D.fora[slot] || {modo: 'br'}, so = slot === 'ram' && opc('ram')?.china;
   const modos = so ? ['tenho'] : Object.keys(MODOS);
@@ -767,6 +784,7 @@ function painelFora(slot) {
       <label class="dolar">Preço na loja <span><i>US$</i><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="${f.usd || ''}" aria-label="Preço na loja em dólar"></span></label>
       ${f.modo === 'mala' || f.modo === 'livre' ? `<label class="chk"><input type="checkbox" ${f.semTax ? 'checked' : ''} data-semtax> Loja num estado sem sales tax</label>`
         : `<label>ICMS <select data-icms><option value="17" ${D.icms20 ? '' : 'selected'}>17%: SP e a maioria</option><option value="20" ${D.icms20 ? 'selected' : ''}>20%: AC, AL, BA, CE, MG, PB, PI, RN, RR, SE</option></select></label>`}
+      ${botaoEUA(slot, f)}
     </div>` : ''}
     <p class="fora-conta" aria-live="polite">${textoConta(slot)}</p>
     <button type="button" class="botao leve fora-ok">Pronto</button>
@@ -787,6 +805,8 @@ function ligarFora() {
   };
   const inp = el.querySelector('input[type=number]');
   if (inp) inp.oninput = () => { D.fora[slot].usd = parseFloat(inp.value.replace(',', '.')) || null; atualizarPrecos(); };
+  const us = el.querySelector('[data-eua]');
+  if (us) us.onclick = () => { D.fora[slot].usd = +us.dataset.eua; inp.value = us.dataset.eua; atualizarPrecos(); };
   const st = el.querySelector('[data-semtax]');
   if (st) st.onchange = () => { D.fora[slot].semTax = st.checked; atualizarPrecos(); };
   const ic = el.querySelector('[data-icms]');

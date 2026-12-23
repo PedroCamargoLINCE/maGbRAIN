@@ -3,7 +3,7 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-10 (histórico de memória, placa de vídeo, processador e SSD pelo Common Crawl)
+- Última atualização: 2026-12-23 (preços dos EUA e página "Comprar nos EUA")
 
 ## O que existe e foi verificado
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
@@ -26,7 +26,11 @@
 - Histórico pelo Common Crawl (10/12/2026, run 48620151835 no Actions, 2h04): 22 das 24 cópias mensais do Common Crawl de dez/2024 a nov/2026 lidas (CC-MAIN-2026-12 e CC-MAIN-2025-47 deram 503 no índice e ficam para a próxima rodada). Leituras novas: memória 4.044, placa de vídeo 4.971, processador 1.205, SSD 2.642. A memória passa a ter índice em todos os 24 meses (antes faltavam janeiro, setembro e novembro de 2026); placa de vídeo tem 22 meses com pelo menos um chip com 3 produtos em estoque, SSD 22 meses (NVMe de R$ 587/TB em dez/2024 a R$ 1.700/TB em nov/2026). `ram.html` e `peca.html?c=gpu|cpu|ssd` abertos no Chromium em 1280 px sem erros de script nem rolagem horizontal. `python -m unittest discover -s tests` passa (68 testes).
 - PCPartPicker para todas as peças (10/12/2026): Pedro salvou as 6 páginas de tendência (memória, processador, placa de vídeo, armazenamento, fonte, monitor). 113 gráficos lidos, 110 categorias com preço (3 gráficos de monitor e fonte sem nenhum preço no período), de jun/2025 a 10/12/2026. Série diária em `brutos/pcpartpicker_diario.csv.gz`, médias semanais em `app/dados/fontes/pcpartpicker/<tipo>.csv`. O topo do eixo foi lido da própria imagem e bateu com os 13 topos digitados antes para memória (diferença zero em 7.007 dias-kit). Seção "Brasil e Estados Unidos" em `peca.html` (placa de vídeo, processador, SSD, HD, fonte e monitor), aberta no Chromium em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal. `python -m unittest discover -s tests` passa (63 testes).
 
+- Preços dos EUA (23/12/2026, em revisão): `coleta/eua.py` leu a semana de 14 a 20/12/2026 do Pricify: 875 produtos em estoque, 67 idênticos a um produto da KaBuM, 228 parecidos e 218 comparados com a média do Pangoly. A memória ganhou 743 leituras dos EUA, de 11 semanas (antes, nenhuma). `app/comprar-eua.html` aberta no Chromium em 1280 px e 390 px, claro e escuro, sem erros de script nem rolagem horizontal; testadas a lista, a cota com 1 e 2 viajantes, a busca e a volta da lista ao recarregar. "Monte seu PC" sugere o preço americano da peça escolhida.
+
 ## O que ainda não foi verificado
+- `coleta/eua.py` no GitHub Actions: rodou só na sessão, baixando do mesmo endereço.
+- Nenhum preço do Pricify foi conferido na página da loja: a sessão não alcança as lojas.
 - A página publicada depois da reorganização (só muda com o merge) e leitores de tela.
 - O número de cada peça na visão geral é a mediana entre as categorias do Pangoly, não um preço: a memória aparece como 3,2× em 12 meses ali e, na página dela, em R$/GB por tipo. As duas contas estão explicadas em `fontes.html`.
 - `coleta/outras_fontes.py comex zoom` e o workflow `monitor-precos-fontes.yml` não rodaram no GitHub Actions: os dados de 10/12/2026 foram lidos pelo navegador do computador do Pedro, com as mesmas consultas. O ambiente das sessões não alcança essas APIs.

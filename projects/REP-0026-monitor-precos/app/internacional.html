@@ -6,7 +6,7 @@
 <title>Monitor de preços de peças · Trazer RAM de fora</title>
 <meta name="description" content="Preço da memória RAM da China e dos EUA em reais, com os impostos de importação de cada época.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-10c">
+<link rel="stylesheet" href="painel.css?v=2026-12-23">
 <style>
 .pilha{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;gap:12px;align-items:center;padding:7px 0}
 .pilha time{font-size:.82rem;font-weight:700;color:var(--tinta-2);font-variant-numeric:tabular-nums}
@@ -20,7 +20,7 @@
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-10c"></script>
+<script src="painel.js?v=2026-12-23"></script>
 <script>barra('importar');</script>
 <main>
 <div class="cabeca">
@@ -42,7 +42,7 @@
     </div>
     <div class="origens" id="origens"></div>
   </div>
-  <p class="nota" style="margin-top:0">Mediana de R$ por GB no mês mais recente de cada origem. China: AliExpress. EUA: Newegg e Micro Center. Brasil: preço na loja (KaBuM, Pichau, Terabyte).</p>
+  <p class="nota" style="margin-top:0">Mediana de R$ por GB no mês mais recente de cada origem. China: AliExpress. EUA: menor preço entre as lojas americanas, do Pricify. Todas as peças dos EUA estão em <a href="comprar-eua.html">Comprar nos EUA</a>. Brasil: preço na loja (KaBuM, Pichau, Terabyte).</p>
 </section>
 
 <section id="historia" aria-labelledby="t-hist">
@@ -85,6 +85,8 @@
     <details><summary>Comprar nos EUA, sem importação</summary><p id="viagem"></p></details>
     <details><summary><span class="tag coletor">coletor</span> AliExpress, todo dia</summary>
       <p>A busca pública do AliExpress (DDR4 16 e 32 GB, DDR5 16, 32 e 64 GB), lida em dólar. Fica de fora o anúncio que lista várias capacidades no título ("16gb 32gb 64gb"), porque o preço mostrado é o da variação mais barata e não dá para saber qual é. Memória de notebook e de servidor também ficam de fora.</p></details>
+    <details><summary><span class="tag coletor">Pricify</span> Lojas dos EUA, toda semana</summary>
+      <p>Memórias de desktop dos <a href="https://github.com/pricify-ai/pc-hardware-prices" target="_blank" rel="noopener">dados abertos</a> do <a href="https://pricify.ai" target="_blank" rel="noopener">Pricify (pricify.ai)</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, desde outubro de 2026: o menor preço no último dia de cada semana, de produto novo vendido pela própria loja, convertido aqui para reais. Entram só as que estão entre as 100 memórias mais procuradas.</p></details>
     <details><summary><span class="tag arquivo">arquivo</span> Histórico pelo Arquivo da Internet</summary>
       <p>Cópias antigas das páginas de produto da Newegg e da Micro Center (até uma por mês de cada), e dos anúncios do AliExpress vistos na busca. O preço vem dos dados estruturados da página; cópias com o produto sem estoque ficam fora. Cada leitura tem o link da cópia. O AliExpress monta a página no navegador e o Arquivo guarda poucas cópias dele, então a série da China tem buracos.</p></details>
     <details><summary>Câmbio</summary>
