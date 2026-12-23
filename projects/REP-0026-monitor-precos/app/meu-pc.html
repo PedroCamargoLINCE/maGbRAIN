@@ -6,7 +6,7 @@
 <title>Monitor de preços: meu PC</title>
 <meta name="description" content="Acompanhe o preço do PC que você está montando: total dia a dia, o que comprar agora, o que esperar, o que trazer dos EUA e aviso por e-mail.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23e">
+<link rel="stylesheet" href="painel.css?v=2026-12-23f">
 <style>
 .topo-pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:stretch}
 .total-pc{display:flex;flex-direction:column}
@@ -44,6 +44,14 @@
 .eua-r{margin:0 0 14px;font-family:var(--display);font-weight:600;font-size:1.2rem;line-height:1.3;letter-spacing:-.015em}
 .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 td .selo{font-size:.74rem}
+.anos{display:flex;align-items:flex-end;gap:2px;width:112px;height:34px} .anos i{flex:1;background:var(--neutro-f);border-radius:2px 2px 0 0;min-height:3px} .anos i.menor{background:var(--desce)} .anos i.agora{background:var(--tinta)}
+.meses{grid-column:2/-1;margin-top:12px;padding:16px 18px;border-radius:12px;background:var(--realce)} .meses h3{margin:0 0 4px;font-size:1rem} .meses>p{margin:0 0 12px;font-size:.88rem;color:var(--tinta-2);max-width:74ch} .meses>p:last-child{margin:12px 0 0}
+.meses table{width:100%;max-width:560px;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums} .meses td,.meses th{padding:4px 0;border:0;text-align:left;font-weight:500} .meses th{font-size:.78rem;color:var(--tinta-2);font-weight:600}
+.meses td:nth-child(2){width:46%;padding:4px 12px} .meses td:nth-child(2) span{display:block;height:10px;border-radius:5px;background:var(--neutro)} .meses tr.menor td:nth-child(2) span{background:var(--desce)} .meses tr.agora td:nth-child(2) span{background:var(--tinta)}
+.meses td:nth-child(n+3),.meses th:nth-child(n+3){text-align:right;white-space:nowrap;padding-left:14px} .meses tr.agora td{font-weight:700}
+.combina{margin:14px 0 0;font-weight:600;font-size:.95rem} .combina.ok{color:var(--desce)} .combina.ruim{color:var(--sobe)}
+.copia{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 18px;padding:14px 18px;border-radius:14px;background:var(--neutro-f)} .copia p{margin:0;flex:1 1 280px}
+.paguei input[type=date]{width:auto}
 .antes{margin:0;padding:0;list-style:none;display:grid;gap:10px;max-width:78ch} .antes li{padding-left:16px;border-left:3px solid var(--linha);color:var(--tinta-2)} .antes b{color:var(--tinta)}
 .comeco{max-width:640px;margin:10px auto 0;text-align:center;padding:36px 24px} .comeco h2{margin:0 0 8px;font-size:1.5rem} .comeco p{margin:0 0 18px;color:var(--tinta-2)}
 .comeco ol{text-align:left;margin:0 auto 22px;max-width:44ch;padding-left:22px;color:var(--tinta-2)} .comeco li{margin:6px 0} .comeco b{color:var(--tinta)}
@@ -62,13 +70,14 @@ td .selo{font-size:.74rem}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23e"></script>
-<script src="seguir.js?v=2026-12-23e"></script>
-<script src="meupc.js?v=2026-12-23e"></script>
+<script src="painel.js?v=2026-12-23f"></script>
+<script src="seguir.js?v=2026-12-23f"></script>
+<script src="meupc.js?v=2026-12-23f"></script>
 <script>barra('meupc');</script>
 <main>
 <div class="cabeca"><div><h1>Meu PC</h1><p class="quando" id="estado"></p></div></div>
 
+<div id="copia" class="copia" role="status" hidden></div>
 <div id="vazio" class="painel comeco" hidden>
   <h2>Você ainda não está acompanhando um PC</h2>
   <p>Monte um e guarde aqui. Todo dia o site lê o preço de cada peça de novo.</p>
@@ -86,8 +95,10 @@ td .selo{font-size:.74rem}
 <section aria-labelledby="t-pecas" style="margin-top:32px">
   <h2 id="t-pecas">Peça por peça</h2>
   <p class="sub" style="margin-bottom:0">O selo diz o que fazer hoje. Comprou uma? Marque e ponha quanto pagou.</p>
+  <p class="combina" id="combina" hidden></p>
   <ul class="itens-pc" id="itens"></ul>
   <div class="acoes"><a class="botao" id="editar" href="montar.html">Trocar peças no montador</a><button type="button" class="botao" id="copiar-lista">Copiar lista de compras</button><button type="button" class="botao leve" id="apagar">Parar de acompanhar</button></div>
+  <p class="nota">A lista fica só neste navegador. <button type="button" class="lk" id="copiar-pc">Copiar um link com as peças e as compras</button> para guardar ou abrir em outro aparelho. Quem tiver o link vê o que você pagou.</p>
   <p class="nota" id="lista-n" role="status">A lista leva o nome, o preço e o link de cada peça que falta. Dá para colar no WhatsApp ou nas notas.</p>
 </section>
 
@@ -126,11 +137,13 @@ td .selo{font-size:.74rem}
 <section aria-labelledby="t-como">
   <h2 id="t-como">Como as contas são feitas</h2>
   <div class="sanfona" style="margin-top:12px">
-    <details><summary>Como sai o conselho de cada peça</summary><p>O preço de hoje é comparado com a mediana das 7 leituras anteriores do mesmo produto. "Compre agora": 5% ou mais abaixo dela, ou 3% abaixo e no menor preço já lido. "Espere um pouco": 3% ou mais acima. No meio, vale o caminho da categoria inteira nos últimos 3 meses (Pangoly): subindo 5% ou mais, "Não demore"; caindo 5% ou mais, "Sem pressa". É uma regra simples em cima do passado, não uma previsão.</p></details>
+    <details><summary>Como sai o conselho de cada peça</summary><p>São duas comparações. A primeira é do produto com ele mesmo: o preço de hoje contra a mediana das 7 leituras anteriores. 5% ou mais abaixo (ou 3%, se for o menor já lido) vira "Compre agora"; 3% ou mais acima, "Espere um pouco". A segunda é do tipo de peça com os 12 meses anteriores: a média das últimas 4 semanas contra a média de cada mês. Se no máximo 2 em cada 10 meses foram mais baratos, "Bom mês". Memória, SSD, HD e placa de vídeo subindo 5% ou mais em 3 meses viram "Não demore". As outras peças, caindo 5% ou mais, viram "Sem pressa". No que sobra, 6 em cada 10 meses mais baratos dão "Mês caro". "Em oferta" é uma queda num tipo que está caro no ano e vem baixando. É uma regra simples em cima do passado, não uma previsão.</p></details>
+    <details><summary>Esse conselho já funcionou?</summary><p>Aplicamos a regra ao histórico desde 2022, como se cada mês fosse hoje, e olhamos o preço médio dos 6 meses seguintes. Depois de um "Bom mês", o preço ficou mais caro em 47% das vezes, igual em 25% e mais barato em 27%. Em processador, placa-mãe, fonte, gabinete, cooler e monitor, depois de um mês caro o preço caiu em 66% das vezes: ali, esperar costuma valer. Em memória, SSD, HD e placa de vídeo caras e subindo, de setembro de 2025 em diante o preço subiu mais em 68% das vezes; antes disso, em 35%. Essa parte vale para a alta atual e pode mudar. São médias por tipo de peça, com períodos que se sobrepõem.</p></details>
+    <details><summary>De onde vem o preço dos meses anteriores</summary><p>Do Pangoly, que publica o preço médio de cada tipo de peça no Brasil desde julho de 2022. É a média de vários produtos parecidos, não o preço do modelo que está na sua lista: serve para saber se o mês está caro ou barato, não quanto o produto custava. O arquivo vai até 10/12/2026. Dali em diante, a média segue a variação dos preços lidos todo dia na KaBuM, produto por produto (com menos de 3 produtos do tipo, a variação da peça em geral). Quando não há histórico do tipo exato, a página usa o tipo mais próximo ou a peça em geral, e diz isso em "Mês a mês". Com menos de 6 meses de dados, ou com o histórico parado há mais de 75 dias, aparece "Pouco histórico" no lugar do conselho. Os números dos EUA são do PCPartPicker, em dólar, e cobrem processador, memória, placa de vídeo, SSD, HD, fonte e monitor.</p></details>
     <details><summary>O que é "parecida e mais barata"</summary><p>Mesmo chip de placa de vídeo e mesma memória dela, mesmo processador, mesma capacidade e tipo de memória ou SSD, mesma potência e selo de fonte, mesmo chipset, memória e tamanho (ou menor) de placa-mãe, mesmo tipo de cooler, gabinete ou monitor. E nada pior no que o anúncio informa: ventoinhas do gabinete, watts que o cooler aguenta, Hz do monitor, velocidade da memória e geração do SSD. Só entram produtos vendidos pela própria KaBuM e pelo menos 3% mais baratos. Marca, garantia e visual podem mudar: abra o anúncio antes de trocar.</p></details>
-    <details><summary>O total de cada dia</summary><p>Soma o preço à vista lido em cada dia. Antes da primeira leitura de um produto, vale o primeiro preço dele; em dia sem estoque, o último preço visto. Peça comprada entra pelo que você pagou só no total de hoje. O gráfico usa as peças que estão na lista agora.</p></details>
+    <details><summary>O total de cada dia</summary><p>Soma o preço à vista lido em cada dia. Antes da primeira leitura de um produto, vale o primeiro preço dele; em dia sem estoque, o último preço visto. Peça comprada entra pelo que você pagou em todos os dias, então a linha mostra só o que ainda pode mudar. O gráfico usa as peças que estão na lista agora.</p></details>
     <details><summary>A conta dos EUA</summary><p>Preço de lá mais o imposto da loja, em reais pelo dólar PTAX, com o IOF do cartão. Cada viajante traz até US$ 1.000 sem imposto; o que passar paga 50%, e uma peça não pode ser dividida entre duas pessoas. O site testa todas as combinações das peças que faltam e fica com a que mais economiza depois do imposto. Gabinete, monitor e cooler ficam de fora: ocupam a mala ou quebram fácil. Quando não há o mesmo produto lá, a conta usa o mais barato do mesmo tipo (≈).</p></details>
-    <details><summary>Onde isso fica guardado</summary><p>Só neste navegador. Se limpar os dados dele ou trocar de aparelho, a lista não vai junto; para levar, abra o montador e use "Copiar link".</p></details>
+    <details><summary>Onde isso fica guardado</summary><p>Só neste navegador. Se limpar os dados dele ou trocar de aparelho, a lista não vai junto. Para levar, use "Copiar um link com as peças e as compras", logo abaixo da lista: tudo vai dentro do endereço, sem passar por servidor nenhum.</p></details>
   </div>
 </section>
 </div>
@@ -139,35 +152,54 @@ td .selo{font-size:.74rem}
 
 <script>
 'use strict';
-const D = {itens: [], idx: {}, abrindo: null};
+const D = {itens: [], hist: {}, lafora: {}, abrindo: null, mes: null};
 const r0 = v => BRL0(Math.round(v)), nomeTipo = i => DIARIO[i.tipo].nome, min = i => nomeMin(i.tipo);
 const pecaDe = i => PECAS.find(p => p.id === i.tipo), faltam = () => D.itens.filter(i => !i.comprado);
 const FORA_DA_MALA = ['gabinete', 'monitor', 'cooler'];
 
 async function carregar() {
+  receberCopia();
   const pc = D.pc = MeuPC.ler();
   $('#vazio').hidden = !!pc; $('#conteudo').hidden = !pc;
   if (!pc) return;
-  const [itens, info, eua, regras, cambio] = await Promise.all([lerMeuPC(pc), pegar('dados/fontes/pangoly/categorias.json', 'json'), pegar('dados/eua/produtos.csv'), pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv')]);
+  const [itens, eua, regras, cambio] = await Promise.all([lerMeuPC(pc), pegar('dados/eua/produtos.csv'), pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv')]);
   D.itens = itens;
   const dolar = (cambio || []).filter(l => +l.ptax_venda > 0).at(-1);
   if (eua?.length && regras && dolar) D.eua = {linhas: eua, ptax: +dolar.ptax_venda, iof: regras.iof.at(-1)[1], cota: regras.cota_bagagem_usd};
   const s = lerLS('monitor-eua', {});
   if (s.viaj >= 1 && s.viaj <= 9) $('#viaj').value = s.viaj;
+  await Promise.all([...new Set(itens.map(i => i.tipo))].map(async t => { D.hist[t] = await lerHistorico(t); }));
   desenhar();
-  if (info) {
-    await Promise.all([...new Set(itens.map(i => i.tipo))].map(async t => { const p = PECAS.find(x => x.id === t); D.idx[t] = indiceTipo(await pangolyTipo(p.pg, info.ate)); }));
-    desenhar();
-  }
+  lerForaDoBrasil();
 }
-const conselhoDe = i => conselho(i.p, D.idx[i.tipo], pecaDe(i));
+// Um link com cópia (#pc=...) vira a lista deste navegador; se já houver uma, pergunta antes.
+function receberCopia() {
+  const t = new URLSearchParams(location.hash.slice(1)).get('pc');
+  if (!t) return;
+  const v = MeuPC.doLink(t), el = $('#copia'), limpar = () => { history.replaceState(null, '', location.pathname); el.hidden = true; };
+  if (!v) { el.innerHTML = '<p>Este link de cópia está incompleto. Copie de novo no aparelho de origem.</p>'; el.hidden = false; return; }
+  if (!MeuPC.ler()) { MeuPC.gravar(v); limpar(); return; }
+  const c = v.itens.filter(i => i.comprado).length;
+  el.innerHTML = `<p>Este link traz um PC com ${v.itens.length} ${v.itens.length === 1 ? 'peça' : 'peças'}, ${c || 'nenhuma'} ${c > 1 ? 'compradas' : 'comprada'}. Usar no lugar do que está neste navegador?</p><button type="button" class="botao cheio" data-c="sim">Usar o do link</button><button type="button" class="botao" data-c="nao">Ficar com o meu</button>`;
+  el.hidden = false;
+  el.onclick = ev => { const r = ev.target.dataset.c; if (!r) return; if (r === 'sim') MeuPC.gravar(v); limpar(); if (r === 'sim') carregar(); };
+}
+addEventListener('hashchange', () => { if (/[#&]pc=/.test(location.hash)) carregar(); });
+// Variação das mesmas peças nos EUA (PCPartPicker), para comparar em "Mês a mês".
+async function lerForaDoBrasil() {
+  const info = await pegar('dados/fontes/pcpartpicker/categorias.json', 'json');
+  if (!info) return;
+  await Promise.all(Object.keys(D.hist).map(async t => { const pg = PECAS.find(p => p.id === t).pg; if (info.categorias?.[pg]?.length) { const x = indiceTipo(await pangolyTipo(pg, info.ate, 'pcpartpicker')); if (x) D.lafora[t] = {...x, ate: info.ate}; } }));
+}
+const baseDoItem = i => baseDe(i.tipo, i.p, D.hist[i.tipo]);
+const conselhoDe = i => conselho(i.p, baseDoItem(i), pecaDe(i));
 
 function desenhar() {
   const dia = D.itens.map(i => i.dia).filter(Boolean).sort().at(-1);
   $('#estado').innerHTML = `Acompanhando desde ${dataBR(parseData(D.pc.desde))}${dia ? ` · preços de <b>${dataBR(parseData(dia))}</b> na KaBuM` : ''}`;
   $('#copiar-lista').hidden = $('#lista-n').hidden = $('#compra').hidden = !faltam().length;
   $('#editar').href = 'montar.html#' + (D.pc.hash || '');
-  desenharTotal(); desenharFazer(); desenharItens(); desenharAviso(); desenharEUA();
+  desenharTotal(); desenharCombina(); desenharFazer(); desenharItens(); desenharAviso(); desenharEUA();
 }
 function desenharTotal() {
   const f = faltam(), c = D.itens.filter(i => i.comprado), gasto = c.reduce((t, i) => t + i.comprado.preco, 0), falta = f.reduce((t, i) => t + i.preco, 0), total = gasto + falta;
@@ -176,28 +208,49 @@ function desenharTotal() {
     <p>${Math.abs(dif) < 1 ? 'Mesmo preço de quando você começou a acompanhar.' : `<b class="${dif > 0 ? 'sobe' : 'desce'}">${r0(Math.abs(dif))} ${dif > 0 ? 'mais caro' : 'mais barato'}</b> que quando você começou a acompanhar.`}</p>
     <div class="anda"><div class="tr" role="img" aria-label="${c.length} de ${D.itens.length} peças compradas"><span style="width:${c.length / D.itens.length * 100}%"></span></div><p>${c.length ? `${c.length} de ${D.itens.length} peças compradas por ${r0(gasto)}. ${f.length ? `Faltam ${r0(falta)}.` : 'PC completo!'}` : `Nenhuma das ${D.itens.length} peças comprada ainda.`}</p></div>`;
   const pts = totalPorDia(D.itens);
-  if (pts.length < 2) $('#grafico').innerHTML = '<div class="vazio">O gráfico do total aparece a partir da segunda leitura.</div>';
+  if (pts.length < 2) $('#grafico').innerHTML = `<div class="vazio">${f.length ? 'O gráfico do total aparece a partir da segunda leitura.' : 'Tudo comprado: o total não muda mais.'}</div>`;
   else grafico($('#grafico'), [{nome: 'Total do PC', cor: cor('--s1'), degrau: true, semPontos: pts.length > 20, pontos: pts}], {fmtY: r0, altura: 210});
+}
+function desenharCombina() {
+  const el = $('#combina'), c = D.itens.filter(i => i.comprado), r = combina(D.itens);
+  el.hidden = !r.erros.length && !(c.length && r.conferidos && faltam().length);
+  el.className = 'combina ' + (r.erros.length ? 'ruim' : 'ok');
+  el.innerHTML = r.erros.length ? `${esc(r.erros.join(' '))} <a href="${esc($('#editar').getAttribute('href'))}">Trocar no montador</a>` : 'O que falta encaixa no que você já comprou (encaixe, memória e tamanho).';
 }
 function desenharFazer() {
   const v = faltam().map(i => ({i, c: conselhoDe(i)})), com = s => v.filter(x => x.c.selo === s).map(x => min(x.i));
-  const agora = com('Compre agora'), cedo = com('Não demore'), espere = [...com('Espere um pouco'), ...com('Sem pressa')], fora = com('Sem estoque');
+  const caras = v.filter(x => x.c.selo === 'Mês caro' && SOBE_JUNTO.includes(x.i.tipo)).map(x => min(x.i));
+  const agora = [...com('Compre agora'), ...com('Em oferta')], bom = com('Bom mês'), cedo = com('Não demore'), espere = [...com('Espere um pouco'), ...com('Sem pressa'), ...com('Mês caro').filter(n => !caras.includes(n))], pouco = com('Pouco histórico'), fora = com('Sem estoque');
   const el = $('#fazer');
-  el.className = 'fazer ' + (agora.length ? 'queda' : '');
-  el.innerHTML = `<p>${!v.length ? 'Você já comprou tudo. Agora é montar: <a href="guia.html#montar">veja o passo a passo</a>.' : [agora.length ? `Hoje vale comprar: ${esc(emLista(agora))}.` : 'Nenhuma peça da sua lista está em promoção hoje.', cedo.length ? `Não demore com ${esc(emLista(cedo))}: ${cedo.length > 1 ? 'os preços vêm' : 'o preço vem'} subindo.` : '', espere.length ? `Dá para esperar: ${esc(emLista(espere))}.` : '', fora.length ? `Sem estoque: ${esc(emLista(fora))}.` : ''].filter(Boolean).join(' ')}</p>`;
+  el.className = 'fazer ' + (agora.length || bom.length ? 'queda' : '');
+  el.innerHTML = `<p>${!v.length ? 'Você já comprou tudo. Agora é montar: <a href="guia.html#montar">veja o passo a passo</a>.' : [agora.length ? `Em promoção hoje: ${esc(emLista(agora))}.` : 'Nenhuma peça da sua lista está em promoção hoje.', bom.length ? `Bom mês para comprar ${esc(emLista(bom))}: o preço médio está entre os mais baixos em um ano.` : '', cedo.length ? `Não demore com ${esc(emLista(cedo))}: ${cedo.length > 1 ? 'os preços vêm' : 'o preço vem'} subindo.` : '', caras.length ? `Mês caro para ${esc(emLista(caras))}: procure uma oferta.` : '', espere.length ? `Dá para esperar: ${esc(emLista(espere))}.` : '', fora.length ? `Sem estoque: ${esc(emLista(fora))}.` : '', pouco.length ? `Pouco histórico para opinar: ${esc(emLista(pouco))}.` : ''].filter(Boolean).join(' ')}</p>`;
 }
 function desenharItens() {
   $('#itens').innerHTML = D.itens.map(i => {
-    const c = i.comprado ? null : conselhoDe(i), p = i.p, dif = i.preco - i.precoSalvo;
+    const b = i.comprado ? null : baseDoItem(i), c = i.comprado ? null : conselhoDe(i), p = i.p, dif = i.preco - i.precoSalvo;
     const cab = `<li class="item ${i.comprado ? 'ok' : ''}" data-slot="${i.slot}"><span class="i">${icone(i.tipo)}</span><div class="c"><div class="rot">${esc(nomeTipo(i))} ${c ? `<span class="selo ${c.nivel}">${c.selo}</span>` : '<span class="selo queda">Comprada</span>'}</div>
       <div class="nome"><a href="${DIARIO[i.tipo].pagina(i.id)}" title="${esc(p?.titulo || i.nome)}">${esc(i.nome)}</a></div>${c ? `<p class="frase">${esc(c.frase)}</p>` : ''}</div>`;
     if (i.comprado) return cab + `<div class="m"></div><div class="p"><b>${BRL(i.comprado.preco)}</b><small>pago em ${dataBR(parseData(i.comprado.em)).slice(0, 5)}</small><small>${i.estoque ? `hoje ${BRL(p.v)}` : ''}</small></div><div class="f"><button type="button" class="lk" data-a="voltar">Desfazer compra</button></div></li>`;
-    return cab + `<div class="m">${p?.pontos?.length > 1 ? `${spark(p.pontos, cor('--tinta-2'), 112, 34)}<small>${p.min === p.max ? 'sem mudança' : `${r0(p.min)} a ${r0(p.max)}`} em ${p.leituras} leituras</small>` : ''}</div>
+    return cab + `<div class="m">${b?.ano ? barrasDoAno(b.ano) : ''}</div>
       <div class="p"><b>${BRL(i.preco)}</b>${i.estoque ? '<small>à vista</small>' : '<small>último preço</small>'}${Math.abs(dif) >= 1 ? `<small class="${dif > 0 ? 'sobe' : 'desce'}">${dif > 0 ? '+' : '−'}${r0(Math.abs(dif))} desde que salvou</small>` : ''}</div>
       ${i.barato ? `<div class="troca"><span><b>${i.estoque ? `Parecida, ${r0(p.v - i.barato.v)} mais barata` : 'Parecida, com estoque'}:</b> <a href="${esc(i.barato.link)}" target="_blank" rel="noopener">${esc(nomeProduto(i.barato.titulo))}</a>, ${BRL(i.barato.v)}</span><button type="button" class="botao peq" data-a="trocar">Trocar por esta</button></div>` : ''}
-      <div class="f">${D.abrindo === i.slot ? `<form class="paguei"><label>Paguei R$ <input type="text" inputmode="decimal" value="${i.preco.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}" aria-label="Quanto pagou, em reais"></label><button class="botao cheio peq">Guardar</button><button type="button" class="lk" data-a="cancelar">Cancelar</button></form>`
-        : `${p?.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Ver na KaBuM</a>` : ''}<a href="${DIARIO[i.tipo].pagina(i.id)}">Histórico</a><button type="button" class="lk" data-a="comprei">Já comprei</button><button type="button" class="lk" data-a="tirar">Tirar</button>`}</div></li>`;
+      <div class="f">${D.abrindo === i.slot ? `<form class="paguei"><label>Paguei R$ <input type="text" inputmode="decimal" value="${i.preco.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}" aria-label="Quanto pagou, em reais"></label><label>em <input type="date" value="${isoHoje()}" max="${isoHoje()}" aria-label="Dia da compra"></label><button class="botao cheio peq">Guardar</button><button type="button" class="lk" data-a="cancelar">Cancelar</button></form>`
+        : `${p?.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Ver na KaBuM</a>` : ''}<a href="${DIARIO[i.tipo].pagina(i.id)}">Histórico</a>${b ? `<button type="button" class="lk" data-a="mes" aria-expanded="${D.mes === i.slot}">Mês a mês</button>` : ''}<button type="button" class="lk" data-a="comprei">Já comprei</button><button type="button" class="lk" data-a="tirar">Tirar</button>`}</div>${b && D.mes === i.slot ? painelMeses(i, b) : ''}</li>`;
   }).join('');
+}
+// Um ano em barrinhas: verde é mês mais barato que agora; a última, escura, é agora.
+function barrasDoAno(a) {
+  const v = [...a.meses.map(m => m.y), a.agora], topo = Math.max(...v);
+  return `<div class="anos" role="img" aria-label="${esc(frasePosicao(a) || `Só ${a.n} meses de histórico`)}">${v.map((y, k) => `<i class="${k === v.length - 1 ? 'agora' : y < a.agora * 0.97 ? 'menor' : ''}" style="height:${Math.round(y / topo * 100)}%"></i>`).join('')}</div><small>${a.nivel === 'pouco' ? `só ${a.n} meses` : a.nivel === 'estavel' ? 'quase igual o ano todo' : `${a.baratos} de ${a.n} meses mais baratos`}</small>`;
+}
+function painelMeses(i, b) {
+  const a = b.ano, peca = pecaDe(i), real = b.campo === 'media', linhas = [...a.meses.map(m => ({...m, nome: nomeMes(m.mes)})), {y: a.agora, nome: 'agora', agora: true}], topo = Math.max(...linhas.map(l => l.y)), emenda = D.hist[i.tipo].cats.some(c => c.u.emenda);
+  const daqui = v => { const x = Math.round((v / a.agora - 1) * 100); return Math.abs(x) < 1 ? 'igual' : `${x > 0 ? '+' : '−'}${Math.abs(x)}%`; };
+  const oque = b.origem === 'geral' ? `Não há histórico deste tipo exato, então isto é a variação de ${peca.plural.replace(/^(as|os) /, '')} em geral, sem valor em reais.` : `Preço médio de ${esc(b.nome)} no Brasil${b.origem === 'perto' ? ', o tipo mais próximo com histórico' : ''}. É a média de vários produtos, não o preço deste.`;
+  const f = D.lafora[i.tipo], p = i.p, sinal = v => v == null ? '' : `${v > 0 ? 'subiu' : 'caiu'} ${Math.abs(Math.round(v))}%`;
+  return `<div class="meses"><h3>Mês a mês</h3><p>${oque}${a.nivel === 'pouco' ? ` Só há ${a.n} meses, pouco para dizer se está caro.` : ''}</p>
+    <table><tr><th>Mês</th><th></th>${real ? '<th>Média</th>' : ''}<th>Contra agora</th></tr>${linhas.map(l => `<tr class="${l.agora ? 'agora' : l.y < a.agora * 0.97 ? 'menor' : ''}"><td>${l.nome}</td><td><span style="width:${Math.max(3, Math.round(l.y / topo * 100))}%"></span></td>${real ? `<td>${r0(l.y)}</td>` : ''}<td>${l.agora ? '' : daqui(l.y)}</td></tr>`).join('')}</table>
+    <p>${a.min ? `Mês mais barato: ${nomeMes(a.min.mes)}${real ? `, ${r0(a.min.y)}` : ''}. ` : ''}${p?.leituras ? `Este produto, na KaBuM: ${p.leituras === 1 ? `${BRL(p.min)}, na única leitura até agora (${dataBR(parseData(p.desde))})` : `${p.min === p.max ? `sempre ${BRL(p.min)}` : `de ${BRL(p.min)} (${dataBR(parseData(p.dMin))}) a ${BRL(p.max)}`}, em ${p.leituras} leituras desde ${dataBR(parseData(p.desde))}`}. ` : ''}${f?.v12 != null ? `Nos EUA, em dólar, a peça em geral ${sinal(f.v3)} em 3 meses e ${sinal(f.v12)} em um ano (até ${dataBR(parseData(f.ate))}). ` : ''}Agora = média das últimas 4 semanas, até ${dataBR(b.ate)}${emenda ? ', com os últimos dias pela variação dos preços da KaBuM' : ''}. Diferença de até 3% conta como preço igual. <a href="${hrefPeca(peca)}">Gráfico desde 2022</a></p></div>`;
 }
 // Guarda a mudança de uma peça (null tira da lista) e atualiza também o endereço usado pelo botão do montador.
 async function mudarItem(slot, novo) {
@@ -212,6 +265,7 @@ $('#itens').onclick = ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return;
   const slot = b.closest('.item').dataset.slot, i = D.itens.find(x => x.slot === slot), a = b.dataset.a;
   if (a === 'comprei' || a === 'cancelar') { D.abrindo = a === 'comprei' ? slot : null; desenharItens(); $('.paguei input')?.select(); }
+  else if (a === 'mes') { D.mes = D.mes === slot ? null : slot; desenharItens(); $(`.item[data-slot="${slot}"] [data-a=mes]`)?.focus({preventScroll: true}); }
   else if (a === 'voltar') mudarItem(slot, {comprado: null});
   else if (a === 'tirar') mudarItem(slot, null);
   else if (a === 'trocar') mudarItem(slot, {id: i.barato.id, nome: nomeProduto(i.barato.titulo), preco: i.barato.v, desde: isoHoje()});
@@ -219,8 +273,9 @@ $('#itens').onclick = ev => {
 $('#itens').onsubmit = ev => {
   ev.preventDefault();
   const inp = ev.target.querySelector('input'), v = +inp.value.replace(/[^\d,]/g, '').replace(',', '.');
+  const dia = ev.target.querySelector('[type=date]').value;
   if (!(v > 0)) { inp.focus(); return; }
-  mudarItem(ev.target.closest('.item').dataset.slot, {comprado: {preco: v, em: isoHoje()}});
+  mudarItem(ev.target.closest('.item').dataset.slot, {comprado: {preco: v, em: dia && dia <= isoHoje() ? dia : isoHoje()}});
 };
 // Lista para levar na conversa ou nas notas: só o que falta comprar.
 function listaDeCompras() {
@@ -232,6 +287,11 @@ $('#copiar-lista').onclick = async () => {
   const t = listaDeCompras();
   try { await navigator.clipboard.writeText(t); $('#lista-n').textContent = 'Lista copiada. Agora é só colar.'; }
   catch { $('#lista-n').innerHTML = `Copie daqui:<br><textarea readonly rows="8" style="width:100%">${esc(t)}</textarea>`; $('#lista-n textarea').select(); }
+};
+$('#copiar-pc').onclick = async () => {
+  const t = location.origin + location.pathname + '#pc=' + MeuPC.paraLink(D.pc);
+  try { await navigator.clipboard.writeText(t); $('#lista-n').textContent = 'Link copiado. Guarde num lugar seguro ou abra no outro aparelho.'; $('#lista-n').hidden = false; }
+  catch { prompt('Copie o link:', t); }
 };
 $('#apagar').onclick = () => { const b = $('#apagar'); if (b.dataset.certeza) { MeuPC.apagar(); carregar(); return; } b.dataset.certeza = 1; b.textContent = 'Toque de novo para apagar a lista'; setTimeout(() => { delete b.dataset.certeza; b.textContent = 'Parar de acompanhar'; }, 4000); };
 

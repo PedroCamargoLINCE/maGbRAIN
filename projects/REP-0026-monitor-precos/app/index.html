@@ -6,7 +6,7 @@
 <title>Monitor de preços: monte seu PC pagando menos</title>
 <meta name="description" content="Diga quanto quer gastar e veja o melhor PC que cabe no orçamento, com preços lidos todo dia. O site confere se as peças encaixam, diz se é boa hora de comprar e avisa quando o preço cai.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23e">
+<link rel="stylesheet" href="painel.css?v=2026-12-23f">
 <link rel="alternate" type="application/atom+xml" title="Quedas de preço do dia" href="ofertas.xml">
 <style>
 .abre{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 44px;align-items:center;padding:14px 0 6px}
@@ -70,9 +70,9 @@
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23e"></script>
-<script src="seguir.js?v=2026-12-23e"></script>
-<script src="meupc.js?v=2026-12-23e"></script>
+<script src="painel.js?v=2026-12-23f"></script>
+<script src="seguir.js?v=2026-12-23f"></script>
+<script src="meupc.js?v=2026-12-23f"></script>
 <script>barra('inicio');</script>
 <main>
 <div class="abre">
@@ -154,7 +154,7 @@ async function desenharMeu() {
   const itens = await lerMeuPC(pc), faltam = itens.filter(i => !i.comprado);
   const total = itens.reduce((t, i) => t + (i.comprado?.preco ?? i.preco), 0), antes = itens.reduce((t, i) => t + (i.comprado?.preco ?? i.precoSalvo), 0), dif = total - antes;
   const queda = faltam.filter(i => i.estoque && i.p.dp <= -QUEDA_MIN);
-  $('#meu').innerHTML = `<a class="meu" href="meu-pc.html"><div><h2>Seu PC</h2><p>${!faltam.length ? 'Você já comprou todas as peças.' : queda.length ? `Hoje vale comprar: ${esc(emLista(queda.map(i => nomeMin(i.tipo))))}.` : `${faltam.length === 1 ? 'Falta 1 peça' : `Faltam ${faltam.length} peças`}. Nenhuma em promoção hoje.`} Toque para ver o que fazer com cada uma.</p></div>
+  $('#meu').innerHTML = `<a class="meu" href="meu-pc.html"><div><h2>Seu PC</h2><p>${!faltam.length ? 'Você já comprou todas as peças.' : queda.length ? `Em promoção hoje: ${esc(emLista(queda.map(i => nomeMin(i.tipo))))}.` : `${faltam.length === 1 ? 'Falta 1 peça' : `Faltam ${faltam.length} peças`}. Nenhuma em promoção hoje.`} Toque para ver o que fazer com cada uma.</p></div>
     <div class="v">${BRL0(Math.round(total))}<small class="${Math.abs(dif) < 1 ? '' : dif > 0 ? 'sobe' : 'desce'}">${Math.abs(dif) < 1 ? 'mesmo preço de quando salvou' : `${BRL0(Math.round(Math.abs(dif)))} ${dif > 0 ? 'a mais' : 'a menos'} que ao salvar`}</small></div></a>`;
   $('#meu').hidden = false;
 }
@@ -165,9 +165,9 @@ let TIPOS = null;
 async function carregarHora() {
   const info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
   if (!info) { $('#sem-dados').hidden = false; return; }
-  const cats = await Promise.all(PECAS.map(p => pangolyTipo(p.pg, info.ate)));
-  TIPOS = PECAS.map((p, i) => ({...p, idx: indiceTipo(cats[i])})).filter(t => t.idx).map(t => ({...t, m: momento(t.idx, t)})).filter(t => t.m).sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
-  $('#hora-n').textContent = `Compara o preço médio das últimas 4 semanas (até ${dataBR(parseData(info.ate))}) com o de 3 e de 12 meses atrás, no Brasil. A linha mostra os últimos dois anos. Toque numa peça para ver os gráficos, os modelos e o preço de cada produto.`;
+  const hs = await Promise.all(PECAS.map(p => lerHistorico(p.id)));
+  TIPOS = PECAS.map((p, i) => ({...p, idx: hs[i]?.idx})).filter(t => t.idx).map(t => ({...t, m: momento(t.idx, t), ano: posicaoNoAno(t.idx.pontos, 'y')})).filter(t => t.m).sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
+  $('#hora-n').textContent = `Compara o preço médio das últimas 4 semanas com o dos 12 meses anteriores, no Brasil. A média vem do Pangoly até ${dataBR(parseData(info.ate))} e, depois disso, segue a variação dos preços lidos na KaBuM. A linha mostra os últimos dois anos. Toque numa peça para ver os gráficos, os modelos e o preço de cada produto.`;
   desenharHora();
 }
 function desenharHora() {
@@ -177,7 +177,7 @@ function desenharHora() {
   $('#hora-r').innerHTML = `${caras.length ? `Está caro: <b>${nomes(caras)}</b>. ` : 'Nenhuma peça está cara. '}${boas.length ? `Com bom preço: <b>${nomes(boas)}</b>. ` : ''}${normais ? `${normais === 1 ? 'A outra está' : 'As outras estão'} no preço normal.` : ''}`;
   const corte = +TIPOS[0].idx.pontos.at(-1).x - 730 * DIA;
   $('#hora-l').innerHTML = `<li class="cab" aria-hidden="true"><span></span><span>Peça</span><span></span><span>Dois anos</span><span>3 meses</span><span>1 ano</span></li>` + TIPOS.map(t => `<li><a href="${hrefPeca(t)}"><span class="i">${icone(t.id)}</span>
-    <span class="t"><b>${esc(t.nome)}</b><span>${esc(t.m.frase)}</span></span>
+    <span class="t"><b>${esc(t.nome)}</b><span>${esc(`${t.m.frase} ${frasePosicao(t.ano)}`)}</span></span>
     <span class="s"><span class="selo ${t.m.nivel}">${esc(t.m.selo)}</span></span>
     <span class="m">${spark(t.idx.pontos.filter(q => q.x >= corte), cor(t.m.nivel === 'alta' ? '--sobe' : t.m.nivel === 'queda' ? '--desce' : '--tinta-2'), 96, 30)}</span>
     <span class="n">${seta(t.idx.v3 == null ? null : Math.round(t.idx.v3))}</span><span class="n ano">${seta(Math.round(t.idx.v12))} <small>em 1 ano</small></span></a></li>`).join('');

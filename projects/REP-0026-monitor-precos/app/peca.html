@@ -6,12 +6,13 @@
 <title>Monitor de preços de peças</title>
 <meta name="description" content="Preço de cada peça de PC no Brasil: histórico desde 2022 por categoria e, para placa de vídeo, processador e SSD, o preço de hoje na loja, modelo por modelo.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23e">
+<link rel="stylesheet" href="painel.css?v=2026-12-23f">
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23e"></script>
-<script src="seguir.js?v=2026-12-23e"></script>
+<script src="painel.js?v=2026-12-23f"></script>
+<script src="seguir.js?v=2026-12-23f"></script>
+<script src="meupc.js?v=2026-12-23f"></script>
 <script>
 'use strict';
 // Uma página para todas as peças menos a memória (que tem a ram.html): ?c=gpu, cpu, ssd, hd, placa-mae, fonte, monitor, gabinete ou cooler.
@@ -153,12 +154,12 @@ async function carregar() {
   const [info, infoUS] = await Promise.all([pegar('dados/fontes/pangoly/categorias.json', 'json'), pegar('dados/fontes/pcpartpicker/categorias.json', 'json'), cfg ? carregarLoja() : null]);
   if (info?.categorias?.[peca.pg]?.length) {
     H.info = info;
-    H.cats = await pangolyTipo(peca.pg, info.ate);
-    H.idx = indiceTipo(H.cats);
+    const h = await lerHistorico(comp);
+    H.cats = h.cats; H.idx = h.idx;
     // Começa com as três categorias de histórico mais longo que ainda estão à venda e com preço mexendo.
     H.sel = [...H.cats].filter(o => o.atual && !o.paradoDesde).sort((a, b) => b.pontos.length - a.pontos.length || a.u.media - b.u.media).slice(0, 3).map(o => o.id);
     $('#desde').hidden = false; $('#resposta').hidden = false;
-    $('#desde-sub').textContent = `${H.cats.length} categorias de ${peca.nome.toLowerCase()}, de ${nomeMes(H.cats.map(o => o.pontos[0].semana).sort()[0])} a ${dataBR(parseData(info.ate))}.`;
+    $('#desde-sub').textContent = `${H.cats.length} categorias de ${peca.nome.toLowerCase()}, de ${nomeMes(H.cats.map(o => o.pontos[0].semana).sort()[0])} a ${dataBR(parseData(info.ate))}${H.cats.some(o => o.u.emenda) ? '. Depois disso, a média segue a variação dos preços lidos na KaBuM' : ''}.`;
     for (const b of document.querySelectorAll('[data-medida]')) b.onclick = () => {
       H.medida = b.dataset.medida;
       for (const o of document.querySelectorAll('[data-medida]')) o.setAttribute('aria-pressed', String(o === b));
@@ -243,7 +244,7 @@ function desenharCategorias() {
   $('#cats-sum').textContent = `Todas as ${H.cats.length} categorias`;
   $('#tabela-cats').innerHTML = `<tr><th>Categoria</th><th class="num">Preço médio</th><th class="spark-c">Desde ${H.cats.map(o => o.pontos[0].x.getUTCFullYear()).sort()[0]}</th><th class="num">em 3 meses</th><th class="num">em 12 meses</th><th class="num">vs jul–ago/2025</th></tr>` +
     linhas.map(o => `<tr class="clicavel ${H.sel.includes(o.id) ? 'ativo' : ''}" tabindex="0" data-id="${esc(o.id)}">
-      <td><div class="prod-t">${corCat(o.id) ? `<span style="color:var(${corCat(o.id)})">●</span> ` : ''}${esc(o.nome)}</div><div class="prod-m">${o.atual ? '' : `sumiu do Pangoly depois de ${dataBR(o.u.x)} · `}${o.paradoDesde ? `preço igual desde ${nomeMes(o.paradoDesde)}, provavelmente um só anúncio · ` : ''}mais barato: ${BRL(o.piso.media)} em ${nomeMes(o.piso.semana)}</div></td>
+      <td><div class="prod-t">${corCat(o.id) ? `<span style="color:var(${corCat(o.id)})">●</span> ` : ''}${esc(o.nome)}</div><div class="prod-m">${o.atual ? '' : `sumiu do Pangoly depois de ${dataBR(o.u.x)} · `}${o.paradoDesde ? `preço igual desde ${nomeMes(o.paradoDesde)}, provavelmente um só anúncio · ` : ''}mais barato: ${BRL(o.piso.media)} em ${nomeMes(o.piso.semana)}${frasePosicao(posicaoNoAno(o.pontos)) && !o.paradoDesde ? `<br>${esc(frasePosicao(posicaoNoAno(o.pontos)))}` : ''}</div></td>
       <td class="num forte">${BRL(o.u.media)}</td>
       <td class="spark-c">${spark(o.pontos.map(q => ({x: q.x, y: q.media})), cor(corCat(o.id) || '--tinta-2'))}</td>
       <td class="num">${seta(o.v3)}</td><td class="num">${seta(o.v12)}</td><td class="num">${seta(o.vBase)}</td></tr>`).join('');
