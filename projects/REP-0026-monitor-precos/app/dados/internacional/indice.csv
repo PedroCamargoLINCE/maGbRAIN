@@ -7,8 +7,8 @@ mes,origem,tipo,cenario,n,mediana_por_gb,mediana_usd_por_gb
 2026-11,EUA,DDR4,importado,42,93.75,8.593
 2026-11,EUA,DDR5,comprado nos EUA,139,105.01,16.749
 2026-11,EUA,DDR5,importado,139,186.99,16.749
-2026-12,China,DDR4,importado,11,64.33,7.099
-2026-12,China,DDR5,importado,88,196.16,18.567
+2026-12,China,DDR4,importado,11,64.26,7.099
+2026-12,China,DDR5,importado,87,196.16,18.514
 2026-12,EUA,DDR4,comprado nos EUA,30,50.64,8.046
 2026-12,EUA,DDR4,importado,30,90.18,8.046
 2026-12,EUA,DDR5,comprado nos EUA,102,106.34,16.875
