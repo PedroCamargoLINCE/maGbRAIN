@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-23-monitor-precos-eua",
+  "date": "2026-12-23",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços: preços atuais das lojas dos EUA pelos dados abertos do Pricify, comparados com o Brasil pelo código do fabricante, e página \"Comprar nos EUA\" com lista de compras e cota de bagagem.",
+  "types": [
+    "research",
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu a entrega no chat do projeto em 23/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Fonte, conta e limites",
+      "path": "projects/REP-0026-monitor-precos/INTERNACIONAL.md"
+    },
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-23-precos-eua.md"
+    }
+  ]
+}

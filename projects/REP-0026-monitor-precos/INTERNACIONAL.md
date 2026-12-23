@@ -8,6 +8,24 @@ Pedido do proponente (09/12/2026): "dados sobre peças chinesas [...] nos últim
 - `coleta/internacional.py`: câmbio do Banco Central, busca do AliExpress, histórico pelo Arquivo da Internet e o cálculo em reais.
 - `../../.github/workflows/monitor-precos-internacional.yml`: roda todo dia às 7h20 (câmbio + AliExpress) e, pelo botão "Run workflow", o histórico.
 
+## Preços dos EUA: Pricify (23/12/2026)
+Pedro esperou duas semanas pela chave da API da Best Buy e pediu outro caminho. O que foi avaliado:
+
+| Caminho | Resultado |
+|---|---|
+| **Dados abertos do [Pricify](https://pricify.ai)** ([repositório](https://github.com/pricify-ai/pc-hardware-prices)) | **Escolhido.** Licença CC BY 4.0, sem chave nem cadastro. Toda segunda saem os 100 produtos mais procurados de cada peça, com o menor preço entre Amazon, Newegg, Micro Center, B&H, Best Buy e outras, código do fabricante e estoque. |
+| Ler as páginas da Newegg, Micro Center, Best Buy ou Amazon | Descartado. O GitHub Actions já tinha recebido recusa de Newegg, Micro Center e Amazon, e o monitor não contorna bloqueio de robô. Um [resumo de terceiros](https://conductatlas.com/platform/best-buy/best-buy-terms-of-use/) dos termos da Best Buy lista proibição de navegação automatizada. |
+| Chaves da Best Buy de outras pessoas | Descartado: não são nossas para usar. |
+| Raspadores prontos (Apify, Oxylabs e parecidos) | Descartado: dependem de conta em serviço comercial. |
+| API oficial da Best Buy | Continua possível pelo PR 83, se a chave sair. Deixou de ser necessária. |
+
+- `coleta/eua.py precos` grava `app/dados/eua/produtos.csv` (cada produto com data, preço, loja e a comparação com o Brasil) e `resumo.json`; `historico` põe a memória de desktop de cada semana desde outubro de 2026 em `precos.csv`, e a página "Importar" passa a ter EUA.
+- Roda todo dia no mesmo workflow, porque o preço brasileiro muda todo dia; o americano muda uma vez por semana. Se o Pricify falhar, fica o último preço lido.
+- `br_tipo` diz com o que se compara: `igual` (o código do fabricante está no título da KaBuM e o modelo bate), `parecido` (mediana da própria KaBuM para o mesmo chip, processador ou capacidade) ou `media` (média do Pangoly para fonte, HD e placa-mãe). Quando o produto idêntico só existe com vendedor parceiro, mais caro que o parecido, vale o parecido.
+- A licença pede crédito com link, que está na página. O coletor para se a licença ou a moeda do arquivo mudar.
+
+Limites: preço de até uma semana e meia atrás; só os 100 mais procurados; o menor preço pode ser de loja física; a exatidão é a que o Pricify declara (96,8% de 158 preços conferidos em dezembro de 2026), sem conferência nossa nas lojas.
+
 ## Dados (`app/dados/internacional/`)
 | Arquivo | O que guarda |
 |---|---|
@@ -40,4 +58,4 @@ IOF no cartão: 6,38% até 2022, 5,38% em 2023, 4,38% em 2024, 3,38% em 2025 e 3
 - Antes de ago/2023 muita encomenda passava sem cobrança; a conta mostra o que a lei mandava pagar.
 - O AliExpress monta a página de produto no navegador e o Arquivo da Internet guarda poucas cópias dele: a série histórica da China tem buracos e cresce dia a dia daqui em diante com a busca ao vivo.
 - Anúncios do AliExpress com várias capacidades no título ficam de fora (o preço mostrado é o da variação mais barata).
-- Newegg e Micro Center: o Arquivo favorece produtos populares, e a amostra muda de mês a mês.
+- Newegg e Micro Center pelo Arquivo da Internet: nenhuma leitura aproveitada até 23/12/2026; o Arquivo favorece produtos populares, e a amostra muda de mês a mês.

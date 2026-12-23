@@ -14,7 +14,7 @@ const QUEDA_MIN = 5;      // % abaixo da mediana das leituras anteriores para co
 const JANELA = 7;         // quantas leituras anteriores entram na mediana
 const precoEfetivo = l => { const v = [l.pix, l.oferta].map(x => x === '' || x == null ? NaN : +x).filter(x => x > 0); return v.length ? Math.min(...v) : null; };
 const nomeProduto = t => { const s = String(t || '').replace(/^(Placa de V[ií]deo|Processador|Mem[oó]ria( RAM)?)\s+/i, '').split(',')[0].trim(); return s.length > 58 ? s.slice(0, 56).trim() + '…' : s; };
-const isoHoje = () => new Date().toISOString().slice(0, 10);
+const isoHoje = () => new Date().toLocaleDateString('sv-SE');   // aaaa-mm-dd no fuso de quem abre o site
 
 /* Reconstrói o preço de cada dia de leitura. O coletor só grava uma linha quando o preço ou o estoque muda,
    então, entre uma linha e outra, vale o último preço, até o último dia em que o produto apareceu (visto_ultimo).

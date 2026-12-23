@@ -53,13 +53,13 @@ class Orcamento(unittest.TestCase):
             self.assertLess(cpu[fraca], cpu[forte], (fraca, forte))
         self.assertIn('estimativa', self.html)
 
-    def test_usos_link_e_viagem(self):
+    def test_usos_link_e_lista_eua(self):
         for uso in ['escritorio', 'jogos1080', 'jogos1440', 'edicao']:
             self.assertRegex(self.html, rf'\b{uso}: \{{nome:')
         self.assertIn("q.set('orc'", self.html)
         self.assertIn("q.get('orc')", self.html)
-        self.assertIn("'monitor.viagem'", self.html)
-        self.assertIn('href="viagem.html"', self.html)
+        self.assertIn("'monitor-eua'", self.html)
+        self.assertIn('href="comprar-eua.html#lista"', self.html)
 
 
 if __name__ == '__main__':
