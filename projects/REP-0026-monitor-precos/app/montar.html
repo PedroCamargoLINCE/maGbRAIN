@@ -43,6 +43,7 @@
 .orc-res .ficha,#r-vale .ficha{font-size:.72rem;vertical-align:1px}
 .viagem-l{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-size:.86rem}
 .viagem-l a{font-weight:700}
+#notas-desempenho{scroll-margin-top:64px}
 .viagem-l .link-fora{margin-left:0}
 
 /* peças + resumo */
@@ -306,7 +307,10 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
     <details><summary>Peças compradas fora do Brasil</summary>
       <p>Em cada peça, "Comprar fora ou já tem?" deixa pôr o preço da loja em dólar. China: loja certificada no Remessa Conforme (como o AliExpress), que cobra em reais. EUA com entrega: loja que cobra em dólar no cartão (com IOF) e não é certificada. Nos dois, a conta é a mesma da página <a href="internacional.html">Importar</a>: imposto de importação pela regra em vigor, ICMS do estado por dentro e o dólar PTAX do último dia lido. EUA na mala: preço com sales tax de Orlando (ou sem, se a loja for de um estado que não cobra) e IOF; cada viajante traz até US$ 1.000 sem imposto, e o que passar paga 50%. EUA na mala sem imposto: o mesmo preço, sem imposto na volta e fora da cota, como quando alguém tira a peça da caixa e traz junto das próprias coisas (pela regra, peça de computador não é bem de uso pessoal; se a mala for fiscalizada, entra na cota). "Já tenho" tira a peça do total, mas ela continua contando para o encaixe e para a fonte. Nas memórias, os grupos "da China" são anúncios do AliExpress lidos pelo monitor, já com imposto. Frete, garantia e voltagem ficam por sua conta.</p></details>
     <details><summary>Como o montador escolhe as peças pelo orçamento</summary>
-      <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). O desempenho de cada peça vem de uma tabela aproximada, escrita com ajuda de IA e ainda não conferida com testes medidos (placa de vídeo comparada com a RTX 4060, processador com o Ryzen 5 5600 em jogos): serve para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte, gabinete e cooler ficam no mais barato que funciona; monitor e HD não entram na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
+      <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). As notas de placa de vídeo e processador vêm de testes publicados (veja abaixo). O peso de cada peça em cada uso, e o da memória e do SSD, é uma regra nossa: por isso os "% mais desempenho" são estimativa e servem para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte, gabinete e cooler ficam no mais barato que funciona; monitor e HD não entram na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
+    <details id="notas-desempenho"><summary>De onde vêm as notas de desempenho</summary>
+      <p>Placa de vídeo: jogos em 1440p no ultra, sem ray tracing, com a RTX 4060 valendo 100. Processador: jogos em 1080p, com o Ryzen 5 5600 valendo 100. Os sites testam com jogos e computadores diferentes; para juntar tudo numa régua só, usamos os modelos que aparecem em mais de um teste. A RX 580 vendida hoje pode ser uma versão com menos núcleos que a testada.</p>
+      <div class="rolagem" id="tab-notas" style="padding:0 18px 16px 38px"></div></details>
     <details><summary>Como sai o "quanto custava antes"</summary>
       <p>Cada peça acompanha a variação de preço da categoria dela no Pangoly, semana a semana desde 2022: um Ryzen 5 7600 segue a média dos Ryzen 7000, uma memória de 32 GB DDR5 segue a média das memórias de 32 GB DDR5, e assim por diante. O preço de hoje de cada peça é multiplicado pela razão entre a média da categoria na época e a média das últimas 4 semanas. Peças sem categoria no Pangoly ficam com o preço de hoje em todas as datas, e o gráfico só começa quando todas as peças escolhidas já existiam. É uma estimativa da tendência, não o preço que estava na etiqueta.</p></details>
   </div>
@@ -631,6 +635,7 @@ async function carregar() {
   let salvo = null;
   try { salvo = lerLink(localStorage.getItem('monitor-montar') || ''); } catch {}
   const inicio = doLink || salvo;
+  desenharNotas();
   D.usoSel = (doLink || salvo)?.orc?.uso || 'jogos1080';
   if (doLink && doLink.orc && !Object.keys(doLink.esc).length) {
     // Link só com o orçamento (#orc=5000&uso=jogos1080): monta na hora, com os preços do dia.
@@ -734,32 +739,67 @@ function aplicarPronto(id, calado) {
 
 // ------------------------------------------------------------------ montar pelo orçamento
 // Desempenho relativo, só para comparar uma peça com outra e decidir onde o dinheiro rende mais.
-// São números aproximados, escritos por IA de memória, sem medição nem fonte conferida peça a peça: revise antes de confiar.
-// Por isso a página chama tudo isso de "estimativa".
-// Placa de vídeo: jogos sem ray tracing, RTX 4060 = 100.
+// Cada nota vem do teste publicado listado em FONTES_DESEMP, passado para a mesma régua (os números lidos e a conta estão em
+// tests/test_monitor_orcamento.py e DECISIONS.md). Quem não aparece em FONTES_DESEMP é estimativa pelo modelo mais próximo, e a página diz.
+// Placa de vídeo: jogos em 1440p no ultra, sem ray tracing, RTX 4060 = 100.
 const DESEMP_GPU = {
-  'RX 580': 50, 'RX 6500 XT': 42, 'RX 6600': 82, 'RX 7600': 95, 'RX 7600 XT': 100, 'RX 7700 XT': 140, 'RX 7800 XT': 165,
-  'RX 7900 XT': 210, 'RX 7900 XTX': 250, 'RX 9060 XT': 135, 'RX 9070 GRE': 170, 'RX 9070': 195, 'RX 9070 XT': 215,
-  'RTX 3050': 55, 'RTX 3060': 80, 'RTX 3060 Ti': 100, 'RTX 3070': 112, 'RTX 3080': 150, 'RTX 4060': 100, 'RTX 4060 Ti': 118,
-  'RTX 4070': 150, 'RTX 4070 Super': 175, 'RTX 4070 Ti': 190, 'RTX 4080': 245, 'RTX 4090': 320, 'RTX 5050': 90, 'RTX 5060': 120,
-  'RTX 5060 Ti': 140, 'RTX 5070': 185, 'RTX 5070 Ti': 225, 'RTX 5080': 260, 'RTX 5090': 380, 'Arc A750': 90, 'Arc B580': 110,
+  'RTX 5090': 352, 'RTX 5080': 270, 'RTX 5070 Ti': 246, 'RTX 5070': 203, 'RTX 5060': 126, 'RTX 5050': 95, 'RTX 4090': 302, 'RTX 4080': 248,
+  'RTX 4070 Ti': 206, 'RTX 4070 Super': 192, 'RTX 4070': 164, 'RTX 4060 Ti': 124, 'RTX 4060': 100, 'RTX 3080': 173, 'RTX 3070': 123,
+  'RTX 3060 Ti': 107, 'RTX 3060': 88, 'RTX 3050': 63, 'RX 9070 XT': 245, 'RX 9070': 219, 'RX 9070 GRE': 182, 'RX 7900 XTX': 257, 'RX 7900 XT': 227,
+  'RX 7800 XT': 179, 'RX 7700 XT': 153, 'RX 7600': 96, 'Arc B580': 107, 'RTX 5060 Ti': 144, 'RX 9060 XT': 131, 'RX 580': 42, 'RX 6500 XT': 29,
+  'RX 6600': 73, 'RX 7600 XT': 108, 'Arc A750': 88,
 };
-// Processador em jogos, Ryzen 5 5600 = 100 (versões F e KF da Intel rendem igual às sem F).
+// Mesmo chip com desempenho diferente conforme a memória (GB). A RTX 3050 de 6 GB tem um chip mais fraco e ficou sem fonte.
+const DESEMP_GPU_VRAM = {'RTX 5060 Ti 16': 155, 'RTX 4060 Ti 16': 127, 'RX 9060 XT 16': 142, 'RTX 3050 6': 50};
+// Processador em jogos (1080p), Ryzen 5 5600 = 100 (versões F e KF da Intel rendem igual às sem F).
 const DESEMP_CPU = {
-  'Ryzen 3 3200G': 55, 'Ryzen 5 3600': 80, 'Ryzen 5 5500': 88, 'Ryzen 5 5600': 100, 'Ryzen 5 5600X': 103, 'Ryzen 5 5600XT': 104, 'Ryzen 5 5600G': 88,
-  'Ryzen 5 5600GT': 90, 'Ryzen 7 5700': 92, 'Ryzen 7 5700X': 106, 'Ryzen 7 5800X': 108, 'Ryzen 7 5800XT': 110, 'Ryzen 7 5800X3D': 130,
-  'Ryzen 9 5900X': 110, 'Ryzen 9 5950X': 111, 'Ryzen 5 8400F': 100, 'Ryzen 5 8500G': 88, 'Ryzen 5 8600G': 105, 'Ryzen 7 8700G': 110,
-  'Ryzen 5 7600': 125, 'Ryzen 5 7600X': 128, 'Ryzen 7 7700': 130, 'Ryzen 7 7700X': 132, 'Ryzen 9 7900X': 133, 'Ryzen 9 7950X': 135,
-  'Ryzen 5 7600X3D': 145, 'Ryzen 7 7700X3D': 150, 'Ryzen 7 7800X3D': 155, 'Ryzen 9 7950X3D': 155,
-  'Ryzen 5 9600X': 135, 'Ryzen 7 9700X': 138, 'Ryzen 9 9900X': 140, 'Ryzen 9 9950X': 142, 'Ryzen 7 9800X3D': 170, 'Ryzen 9 9900X3D': 162, 'Ryzen 9 9950X3D': 172,
-  'Core i3-12100': 85, 'Core i5-12400': 98, 'Core i5-12600K': 112, 'Core i7-12700': 118, 'Core i7-12700K': 122, 'Core i9-12900': 124, 'Core i9-12900K': 128,
-  'Core i3-13100': 88, 'Core i5-13400': 106, 'Core i5-13600K': 130, 'Core i7-13700': 134, 'Core i7-13700K': 138, 'Core i9-13900K': 145,
-  'Core i3-14100': 90, 'Core i5-14400': 108, 'Core i5-14600K': 132, 'Core i7-14700': 136, 'Core i7-14700K': 140, 'Core i9-14900': 142, 'Core i9-14900K': 147,
-  'Core Ultra 5 225': 104, 'Core Ultra 5 245K': 124, 'Core Ultra 5 250K': 127, 'Core Ultra 7 265K': 138, 'Core Ultra 9 285': 138, 'Core Ultra 9 285K': 144,
+  'Ryzen 7 9850X3D': 189, 'Ryzen 7 9800X3D': 183, 'Ryzen 9 9950X3D': 181, 'Ryzen 9 9900X3D': 164, 'Ryzen 7 7800X3D': 162, 'Ryzen 9 7950X3D': 159,
+  'Ryzen 5 7600X3D': 152, 'Ryzen 9 9950X': 145, 'Ryzen 9 9900X': 140, 'Ryzen 5 9600X': 137, 'Ryzen 9 7950X': 134, 'Ryzen 9 7900X': 131,
+  'Ryzen 7 7700X': 133, 'Ryzen 5 7600X': 127, 'Core i9-14900K': 148, 'Core i7-14700K': 144, 'Core i5-14600K': 138, 'Core i5-14400': 110,
+  'Core i7-12700K': 124, 'Core i5-12600K': 115, 'Core Ultra 9 285K': 136, 'Core Ultra 7 270K': 146, 'Core Ultra 7 265K': 133,
+  'Core Ultra 5 250K': 139, 'Core Ultra 5 245K': 127, 'Core Ultra 5 225': 118, 'Ryzen 5 7600': 122, 'Ryzen 9 5950X': 110, 'Ryzen 9 5900X': 110,
+  'Ryzen 7 5800X': 108, 'Ryzen 7 5700X': 106, 'Ryzen 5 5600X': 103, 'Core i5-12400': 102, 'Core i9-12900K': 127, 'Ryzen 5 3600': 80,
+  'Ryzen 5 5600': 100, 'Ryzen 5 5500': 85, 'Ryzen 5 5600G': 86, 'Core i3-12100': 90, 'Core i3-14100': 95, 'Ryzen 7 9700X': 136, 'Ryzen 7 7700': 131,
+  'Ryzen 7 5800X3D': 135, 'Ryzen 7 5800XT': 108, 'Ryzen 5 8400F': 102, 'Ryzen 7 7700X3D': 144, 'Ryzen 5 8500G': 104, 'Ryzen 3 3200G': 55,
+  'Ryzen 5 5600XT': 104, 'Ryzen 5 5600GT': 87, 'Ryzen 7 5700': 90, 'Ryzen 5 8600G': 105, 'Ryzen 7 8700G': 110, 'Core i7-12700': 121,
+  'Core i9-12900': 124, 'Core i3-13100': 93, 'Core i5-13400': 108, 'Core i5-13600K': 136, 'Core i7-13700': 138, 'Core i7-13700K': 142,
+  'Core i9-13900K': 146, 'Core i7-14700': 140, 'Core i9-14900': 144, 'Core Ultra 9 285': 133,
 };
+const FONTES_DESEMP = [
+  {nome: "Tom's Hardware, placas de vídeo (jun/2026)", url: 'https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html',
+    pecas: ['RTX 5090', 'RTX 5080', 'RTX 5070 Ti', 'RTX 5070', 'RTX 5060', 'RTX 5050', 'RTX 4090', 'RTX 4080', 'RTX 4070 Ti', 'RTX 4070 Super', 'RTX 4070', 'RTX 4060 Ti', 'RTX 4060', 'RTX 3080', 'RTX 3070', 'RTX 3060 Ti', 'RTX 3060', 'RTX 3050', 'RX 9070 XT', 'RX 9070', 'RX 9070 GRE', 'RX 7900 XTX', 'RX 7900 XT', 'RX 7800 XT', 'RX 7700 XT', 'RX 7600', 'Arc B580', 'RTX 5060 Ti', 'RX 9060 XT']},
+  {nome: "Tom's Hardware, placas de 2022 a 2024", url: 'https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html',
+    pecas: ['RX 580', 'RX 6500 XT', 'RX 6600', 'RX 7600 XT', 'Arc A750']},
+  {nome: "Tom's Hardware, processadores (2026)", url: 'https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html',
+    pecas: ['Ryzen 7 9850X3D', 'Ryzen 7 9800X3D', 'Ryzen 9 9950X3D', 'Ryzen 9 9900X3D', 'Ryzen 7 7800X3D', 'Ryzen 9 7950X3D', 'Ryzen 5 7600X3D', 'Ryzen 9 9950X', 'Ryzen 9 9900X', 'Ryzen 5 9600X', 'Ryzen 9 7950X', 'Ryzen 9 7900X', 'Ryzen 7 7700X', 'Ryzen 5 7600X', 'Core i9-14900K', 'Core i7-14700K', 'Core i5-14600K', 'Core i5-14400', 'Core i7-12700K', 'Core i5-12600K', 'Core Ultra 9 285K', 'Core Ultra 7 270K', 'Core Ultra 7 265K', 'Core Ultra 5 250K', 'Core Ultra 5 245K', 'Core Ultra 5 225']},
+  {nome: "Tom's Hardware, processadores anteriores", url: 'https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html',
+    pecas: ['Ryzen 5 7600', 'Ryzen 9 5950X', 'Ryzen 9 5900X', 'Ryzen 7 5800X', 'Ryzen 7 5700X', 'Ryzen 5 5600X', 'Core i5-12400', 'Core i9-12900K', 'Ryzen 5 3600']},
+  {nome: "Tom's Hardware, teste do Ryzen 5 5600 e 5500", url: 'https://www.tomshardware.com/reviews/amd-ryzen-5-5600-and-ryzen-5-5500-review/3',
+    pecas: ['Ryzen 5 5600', 'Ryzen 5 5500', 'Ryzen 5 5600G', 'Core i3-12100']},
+  {nome: "Tom's Hardware, teste do Ryzen 5 5500F", url: 'https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-5500f-review/2',
+    pecas: ['Core i3-14100']},
+  {nome: 'TechSpot, reteste do Zen 5', url: 'https://www.techspot.com/review/2906-amd-zen-5-performance-retest/',
+    pecas: ['Ryzen 7 9700X', 'Ryzen 7 7700']},
+  {nome: 'TechSpot, comparação de processadores para jogos', url: 'https://www.techspot.com/review/2859-top-gaming-cpu-recap',
+    pecas: ['Ryzen 7 5800X3D']},
+  {nome: 'TechSpot, AM4 revisitado', url: 'https://www.techspot.com/review/3079-amd-ryzen-am4-5600x-5700x-5800xt-revisit/',
+    pecas: ['Ryzen 7 5800XT']},
+  {nome: 'TechSpot, Ryzen 5 baratos', url: 'https://www.techspot.com/review/3041-budget-ryzen-5-cpu/',
+    pecas: ['Ryzen 5 8400F']},
+  {nome: 'The FPS Review, teste do Ryzen 7 7700X3D', url: 'https://www.thefpsreview.com/2026/09/29/amd-ryzen-7-7700x3d-cpu-review/7/',
+    pecas: ['Ryzen 7 7700X3D']},
+  {nome: 'TechPowerUp, teste do Ryzen 5 8500G', url: 'https://techpowerup.com/review/amd-ryzen-5-8500g/28.html',
+    pecas: ['Ryzen 5 8500G']},
+];
+const SEM_FONTE_VRAM = new Set(['RTX 3050 6']);
+const FONTE_DE = new Map(FONTES_DESEMP.flatMap(f => f.pecas.map(p => [p, f])));
+const semF = g => /^Core/.test(g) ? g.replace(/(\d)F$/, '$1').replace(/KF$/, 'K') : g;
+const desempGPU = o => DESEMP_GPU_VRAM[`${o.grupo} ${o.p.vram}`] || DESEMP_GPU[o.grupo] || 60;
+// Fonte da nota de um processador ou placa de vídeo; null = estimativa.
+const fonteDesemp = o => o.slot === 'gpu' && SEM_FONTE_VRAM.has(`${o.grupo} ${o.p.vram}`) ? null : FONTE_DE.get(o.slot === 'cpu' ? semF(o.curto) : o.grupo) || null;
 // Modelo fora da tabela: estima pela família e pela faixa (Ryzen 5/7/9, i3/i5/i7/i9...).
 function desempCPU(g) {
-  const base = /^Core/.test(g) ? g.replace(/(\d)F$/, '$1').replace(/KF$/, 'K') : g;
+  const base = semF(g);
   if (DESEMP_CPU[base]) return DESEMP_CPU[base];
   let m = /^Ryzen (\d) (\d)\d{3}/.exec(g);
   if (m) return ({3: 80, 5: 98, 7: 128, 8: 100, 9: 138}[m[2]] || 90) + (+m[1] - 5) * 2 + (/X3D/.test(g) ? 22 : 0);
@@ -771,7 +811,7 @@ function desempCPU(g) {
 }
 const USOS = {
   escritorio: {nome: 'Estudo e escritório', curto: 'estudo e escritório', ramMin: 8, ssdMin: 240, gpuMin: 0, semGpu: true, rende: 0.02},
-  jogos1080: {nome: 'Jogos em 1080p', curto: 'jogos em Full HD (1080p)', ramMin: 16, ssdMin: 480, gpuMin: 50},
+  jogos1080: {nome: 'Jogos em 1080p', curto: 'jogos em Full HD (1080p)', ramMin: 16, ssdMin: 480, gpuMin: 40},
   jogos1440: {nome: 'Jogos em 1440p', curto: 'jogos em 2K (1440p)', ramMin: 16, ssdMin: 1000, gpuMin: 95},
   edicao: {nome: 'Edição e IA', curto: 'edição de vídeo e IA', ramMin: 32, ssdMin: 1000, gpuMin: 80},
 };
@@ -784,7 +824,7 @@ function desempenho(esc, uso) {
   const cpu = opcDe(esc, 'cpu'), gpu = opcDe(esc, 'gpu'), ram = opcDe(esc, 'ram'), ssd = opcDe(esc, 'ssd');
   if (!cpu || !gpu || !ram || !ssd) return 0;
   const c = desempCPU(cpu.curto), multi = c * Math.pow((cpu.p.nuc || 6) / 6, 0.4);
-  const g = gpu.id === 'nenhuma' ? (/G/.test(cpu.curto.split(' ').at(-1)) ? 22 : 10) : (DESEMP_GPU[gpu.grupo] || 60);
+  const g = gpu.id === 'nenhuma' ? (/G/.test(cpu.curto.split(' ').at(-1)) ? 22 : 10) : desempGPU(gpu);
   const nvme = ssd.p.tipo === 'NVMe' ? 1 : 0.97;
   if (uso === 'escritorio')
     return Math.pow(teto(multi, 95, 0.05), 0.35) * degrau(ram.p.gb, [[0, 0.7], [8, 0.85], [16, 1], [32, 1.01]]) * degrau(ssd.p.gb, [[0, 0.9], [430, 0.97], [900, 1]]) * nvme;
@@ -803,14 +843,14 @@ function usoDe(esc) {
   if (D.orc) return D.orc.uso;
   const gpu = opcDe(esc, 'gpu');
   if (!gpu || gpu.id === 'nenhuma') return 'escritorio';
-  if (D.pronto === 'topo' || D.pronto === 'qhd' || (DESEMP_GPU[gpu.grupo] || 0) >= 180) return 'jogos1440';
+  if (D.pronto === 'topo' || D.pronto === 'qhd' || desempGPU(gpu) >= 180) return 'jogos1440';
   return 'jogos1080';
 }
 const custoPC = esc => SLOTS.reduce((t, s) => t + (opcDe(esc, s.id)?.preco || 0), 0);
 const vivo = v => v.filter(o => !o.parado).length ? v.filter(o => !o.parado) : v;
 const mbBarata = soq => maisBarato(vivo(D.opts.mb.filter(o => o.p.soq === soq)));
 const ramBarata = (ddr, gb) => maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb === gb));
-const gpuBarata = min => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && (DESEMP_GPU[o.grupo] || 60) >= min));
+const gpuBarata = min => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min));
 const fonteBarata = w => maisBarato(vivo(D.opts.psu.filter(o => o.p.w >= w)));
 // Cooler que deixa a conferência sem aviso: o da caixa se vier um e o processador não esquentar demais.
 function coolerPara(cpu) {
@@ -840,15 +880,15 @@ function mover(esc0, slot, id, enxuto) {
 function serve(esc, uso) {
   const U = USOS[uso], ram = opcDe(esc, 'ram'), ssd = opcDe(esc, 'ssd'), gpu = opcDe(esc, 'gpu');
   if (!ram || !ssd || !gpu || ram.china || ram.p.gb < U.ramMin || ssd.p.gb < U.ssdMin * 0.9) return false;
-  if (gpu.id === 'nenhuma' ? !U.semGpu : (DESEMP_GPU[gpu.grupo] || 60) < U.gpuMin) return false;
+  if (gpu.id === 'nenhuma' ? !U.semGpu : desempGPU(gpu) < U.gpuMin) return false;
   return !conferir(esc).some(c => c.nivel === 'erro' || c.nivel === 'aviso');
 }
 // Trocas possíveis a partir de um PC: processador, placa de vídeo, memória (capacidade) e SSD (o mais barato de cada grupo).
 function trocas(esc, uso, enxuto) {
   const cands = [];
-  const porGrupo = v => Object.values(v.reduce((m, o) => { if (!m[o.grupo] || o.preco < m[o.grupo].preco) m[o.grupo] = o; return m; }, {}));
+  const porGrupo = (v, chave = o => o.grupo) => Object.values(v.reduce((m, o) => { const k = chave(o); if (!m[k] || o.preco < m[k].preco) m[k] = o; return m; }, {}));
   for (const o of D.opts.cpu) cands.push(['cpu', o]);
-  for (const o of porGrupo(D.opts.gpu)) cands.push(['gpu', o]);
+  for (const o of porGrupo(D.opts.gpu, o => `${o.grupo} ${o.p.vram}`)) cands.push(['gpu', o]);
   for (const o of porGrupo(nacionais('ram'))) cands.push(['ram', o]);
   for (const o of porGrupo(D.opts.ssd)) cands.push(['ssd', o]);
   const base = desempenho(esc, uso), custo = custoPC(esc), out = [];
@@ -907,7 +947,16 @@ function montarPorOrcamento(valor, uso) {
   }
   return {esc, inicio, passos};
 }
-const nomeTroca = t => `${ARTIGO[t.slot] === 'a' ? 'a' : 'o'} ${SLOT[t.slot].min} ${t.de.curto} por ${t.para.curto}`;
+const nomeTroca = t => {
+  const vram = t.slot === 'gpu' && t.de.curto === t.para.curto;   // mesmo chip: a diferença é a memória
+  const n = o => o.curto + (vram ? ` ${o.p.vram} GB` : '');
+  return `${ARTIGO[t.slot] === 'a' ? 'a' : 'o'} ${SLOT[t.slot].min} ${n(t.de)} por ${n(t.para)}`;
+};
+// Peças cuja nota de desempenho não tem teste publicado: a página avisa pelo nome.
+function avisoSemFonte(...os) {
+  const v = [...new Set(os.filter(o => o && (o.slot === 'cpu' || o.slot === 'gpu') && o.id !== 'nenhuma' && !fonteDesemp(o)).map(o => o.curto))];
+  return v.length ? ` ${v.length === 1 ? 'A nota de desempenho de' : 'As notas de desempenho de'} ${v.join(' e ')} ${v.length === 1 ? 'é estimativa' : 'são estimativas'}, sem teste publicado.` : '';
+}
 const pctGanho = g => Math.max(1, Math.round(g * 100)) + '%';
 // Explicação do PC montado pelo orçamento (vale também depois que a pessoa troca alguma peça).
 function textoOrcamento() {
@@ -946,12 +995,20 @@ function aplicarOrcamento(valor, uso, calado) {
   desenhar();
   if (!calado) mostrarToast(`Montei o melhor PC que achei para ${USOS[uso].curto} com ${reais0(valor)}.`, () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); });
 }
+// Tabela "De onde vêm as notas": só as peças à venda hoje, da mais rápida para a mais lenta.
+function desenharNotas() {
+  const linhas = (os, nota, nome) => [...new Map(os.filter(o => o.id !== 'nenhuma').map(o => [nome(o), o]))].sort((a, b) => nota(b[1]) - nota(a[1]))
+    .map(([n, o]) => { const f = fonteDesemp(o); return `<tr><td>${esc(n)}</td><td class="num">${nota(o)}</td><td>${f ? `<a href="${f.url}" target="_blank" rel="noopener">${esc(f.nome)}</a>` : '<span class="ficha">estimativa</span>'}</td></tr>`; }).join('');
+  const cab = t => `<tr><th>${t}</th><th class="num">Nota</th><th>Fonte</th></tr>`;
+  $('#tab-notas').innerHTML = `<table>${cab('Placa de vídeo')}${linhas(D.opts.gpu, desempGPU, o => o.grupo + (o.p.vram ? ` ${o.p.vram} GB` : ''))}${cab('Processador')}${linhas(D.opts.cpu, o => desempCPU(o.curto), o => semF(o.curto))}</table>`;
+}
 function desenharOrcamento() {
   const res = $('#orc-res');
   for (const b of document.querySelectorAll('#orc-uso button')) b.setAttribute('aria-pressed', String(b.dataset.u === D.usoSel));
   if (!D.orc) { res.hidden = true; return; }
   res.hidden = false;
-  res.innerHTML = `<p>${textoOrcamento()} <span class="ficha">estimativa</span></p>`;
+  res.innerHTML = `<p>${textoOrcamento()}${avisoSemFonte(opc('cpu'), opc('gpu'))} <a href="#notas-desempenho" id="ver-notas">De onde vêm as notas</a> <span class="ficha">estimativa</span></p>`;
+  $('#ver-notas').onclick = ev => { ev.preventDefault(); const d = $('#notas-desempenho'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); };
 }
 // "Onde vale gastar mais": a troca até ~R$ 600 que mais rende e a economia que menos custa em desempenho, no PC da tela.
 function ondeVale() {
@@ -969,7 +1026,7 @@ function ondeVale() {
   return `<div class="r-sec" id="r-vale"><h3>Onde vale gastar mais <span class="ficha">estimativa</span></h3><ul class="checagens">${
     up ? linha('up', `Com <b>+${reais0(up.custo)}</b>, trocar ${nomeTroca(up)} dá ~${pctGanho(up.ganho)} mais desempenho.`) : ''}${
     down ? linha('down', `Para economizar: trocar ${nomeTroca(down)} poupa <b>${reais0(-down.custo)}</b> e ${down.ganho > -0.005 ? 'quase não muda o desempenho' : `perde ~${pctGanho(-down.ganho)}`}.`) : ''
-  }</ul><p class="nota" style="margin-top:8px">Pensando em ${USOS[uso].curto}${D.orc ? '' : ' (pelo que o PC parece ser)'}, com preços daqui.</p></div>`;
+  }</ul><p class="nota" style="margin-top:8px">Pensando em ${USOS[uso].curto}${D.orc ? '' : ' (pelo que o PC parece ser)'}, com preços daqui.${avisoSemFonte(...[up, down].flatMap(t => t ? [t.de, t.para] : []))}</p></div>`;
 }
 
 // ------------------------------------------------------------------ lista de compras dos EUA (a mesma de comprar-eua.html)
