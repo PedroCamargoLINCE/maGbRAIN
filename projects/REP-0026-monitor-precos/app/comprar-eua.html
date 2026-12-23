@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de preços de peças · Comprar nos EUA</title>
+<meta name="description" content="Quanto custam as peças de PC nas lojas dos EUA, em reais, comparadas com o Brasil, com lista de compras e cota de bagagem.">
+<link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="painel.css?v=2026-12-23">
+<style>
+.filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+.filtros label{font-size:.85rem;font-weight:600;color:var(--tinta-2);display:flex;gap:7px;align-items:center}
+.filtros .busca{flex:1 1 220px}
+.filtros input[type=number]{width:74px;font-size:.9rem;color:var(--tinta);background:var(--sup);border:1px solid var(--linha);border-radius:9px;padding:6px 9px}
+.filtros select{max-width:100%;min-width:0} .filtros label{min-width:0;max-width:100%}
+.rola-pilulas{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.mais-um{min-width:92px;padding:6px 12px;font-size:.84rem;white-space:nowrap}
+.mais-um[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+.eco{font-weight:700} .eco small{display:block;font-weight:500}
+.eco.desce{color:var(--desce)} .eco.sobe{color:var(--sobe)}
+.itens{list-style:none;margin:0;padding:0}
+.itens li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--grade)}
+.itens li:first-child{border-top:0}
+.itens .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.itens .v small{display:block;font-weight:500;color:var(--tinta-2)}
+.cota{margin:14px 0 4px}
+.cota .trilho-c{height:12px;border-radius:6px;background:var(--grade);overflow:hidden}
+.cota .trilho-c span{display:block;height:100%;background:var(--desce)}
+.cota.passou .trilho-c span{background:var(--sobe)}
+.cota p{margin:6px 0 0;font-size:.9rem}
+.contas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.contas dt{color:var(--tinta-2)} .contas dd{margin:0;text-align:right;font-weight:600}
+.contas .tot{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--tinta)}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pe-lista{position:sticky;bottom:12px;z-index:9;margin:16px auto 0;width:fit-content;max-width:100%;padding:10px 18px;border-radius:999px;background:var(--barra);color:var(--barra-tinta);font-weight:600;font-size:.92rem;text-decoration:none;display:block;box-shadow:0 6px 20px rgb(10 16 32/.28)}
+@media (max-width:640px){.filtros label:has(#tax){flex-wrap:wrap}.lista-m td.eco{text-align:right}.lista-m td.acao{grid-column:1/-1}.lista-m .mais-um{width:100%}.itens li{grid-template-columns:minmax(0,1fr) auto}.itens li .fechar{grid-column:2;grid-row:1}.itens li .v{grid-column:1/-1;text-align:left}.itens .v small{display:inline;margin-left:6px}}
+</style>
+</head>
+<body>
+<header class="barra" id="barra"></header>
+<script src="painel.js?v=2026-12-23"></script>
+<script>barra('eua');</script>
+<main>
+<div class="cabeca"><div>
+  <h1>Comprar nos EUA</h1>
+  <p class="quando" id="estado">Carregando os preços…</p>
+</div></div>
+<div class="vazio" id="sem-dados" hidden>Ainda não há preços dos EUA coletados.</div>
+
+<div id="conteudo" hidden>
+<section class="resposta" aria-label="Vale comprar nos EUA?" style="margin-top:0"><div class="veredito" id="veredito"></div></section>
+
+<section id="lista" aria-labelledby="t-lista">
+  <h2 id="t-lista">Sua lista de compras</h2>
+  <p class="sub">Junte as peças da tabela e veja se cabem na cota de bagagem. A lista fica guardada neste navegador.</p>
+  <div class="painel">
+    <div class="filtros">
+      <label>Imposto da loja (sales tax) <select id="tax">
+        <option value="0">0% (Oregon, Delaware, New Hampshire, Montana)</option>
+        <option value="6.5" selected>6,5% (Orlando)</option>
+        <option value="outro">Outro</option></select></label>
+      <label id="tax-l" hidden>Quanto <input type="number" id="tax-n" min="0" max="15" step="0.1" value="8"> %</label>
+      <label>Viajantes <input type="number" id="viaj" min="1" max="9" step="1" value="1"></label>
+    </div>
+    <div id="itens" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="precos" aria-labelledby="t-precos">
+  <h2 id="t-precos">Preços lá e aqui</h2>
+  <p class="sub">"Na mala" é o preço com sales tax e IOF do cartão, em reais, antes de qualquer imposto por passar da cota. Primeiro vêm os produtos idênticos aos vendidos aqui; os números com ≈ comparam com algo parecido.</p>
+  <div class="painel">
+    <div class="rola-pilulas" style="margin-bottom:12px"><div class="pilulas" role="group" aria-label="Peça" id="f-peca"></div></div>
+    <div class="filtros">
+      <label class="busca"><span class="sr">Buscar produto</span><input type="search" id="busca" placeholder="Buscar: RTX 5070, 990 PRO, DDR5…"></label>
+      <label>Loja <select id="f-loja"></select></label>
+      <label>Ordem <select id="ordem"><option value="pct">Maior economia em %</option><option value="brl">Maior economia em R$</option><option value="usd">Menor preço</option></select></label>
+      <label><input type="checkbox" id="so-igual"> Só o mesmo produto aqui</label>
+    </div>
+    <div class="rolagem" id="tabela"></div>
+  </div>
+</section>
+<a class="pe-lista" id="pe-lista" href="#lista" hidden></a>
+
+<section id="metodo" aria-labelledby="t-met">
+  <h2 id="t-met">Como ler estes números</h2>
+  <div class="sanfona">
+    <details open><summary>Confira o preço antes de sair para comprar</summary><p>O preço é o menor do último dia da semana publicada, entre as lojas que vendem o produto elas mesmas, novo. Ele sai uma vez por semana, então pode já ter mudado: o nome do produto abre a página do Pricify com o preço atual de cada loja. "Loja física" quer dizer que o menor preço era para retirar no balcão, e nem toda cidade tem a loja.</p></details>
+    <details><summary>As três comparações com o Brasil</summary><p><b>Mesmo produto</b>: o código do fabricante aparece no título de um produto à venda na KaBuM. <b>Parecido</b>: mediana dos produtos vendidos pela própria KaBuM com o mesmo chip, processador ou capacidade; a marca e a velocidade podem ser outras. <b>Média da categoria</b>: preço médio do Pangoly para fonte, HD e placa-mãe do mesmo tipo, do último arquivo baixado; é só uma ordem de grandeza, porque modelos caros e baratos entram na mesma média. Quando o mesmo produto só existe com vendedor parceiro, por mais que o parecido da KaBuM, a comparação usa o parecido.</p></details>
+    <details><summary>Cota de bagagem e imposto</summary><p id="t-cota"></p></details>
+    <details><summary>Garantia e voltagem</summary><p>A garantia de peça comprada fora costuma valer só no país da compra: confira no site do fabricante, principalmente em placa de vídeo. Fonte de computador quase sempre é bivolt, mas confirme "100-240V" na etiqueta; o cabo vem com o plugue americano.</p></details>
+    <details><summary>De onde vêm os preços</summary><p>Preços dos EUA: <a href="https://pricify.ai" target="_blank" rel="noopener">Pricify (pricify.ai)</a>, <a href="https://github.com/pricify-ai/pc-hardware-prices" target="_blank" rel="noopener">dados abertos semanais</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. O monitor filtrou os produtos em estoque, converteu para reais e juntou os preços do Brasil. São os 100 produtos mais procurados de cada tipo, não o catálogo inteiro. O monitor não lê as páginas das lojas americanas.</p></details>
+  </div>
+</section>
+</div>
+<footer>Parte do <a href="../">maGbRAIN</a>, ideia REP-0026. Preços são referência, não oferta: confira sempre na loja.</footer>
+</main>
+
+<script>
+'use strict';
+const D = {peca: 'todas', lim: 30, lista: [], tax: 6.5, viaj: 1};
+const COMPARA = {igual: 'mesmo produto', parecido: 'parecido', media: 'média da categoria'};
+const nomePeca = id => PECAS.find(p => p.id === id)?.nome || id;
+const custo = usd => usd * (1 + D.tax / 100) * D.ptax * (1 + D.iof);
+const lojaBR = s => (s || '').replace(' (in store)', ', loja física');
+const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const diaMes = d => dataBR(parseData(d)).slice(0, 5);
+const pct1 = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 2}) + '%';
+
+async function carregar() {
+  const [produtos, resumo, regras, cambio] = await Promise.all([pegar('dados/eua/produtos.csv'), pegar('dados/eua/resumo.json', 'json'),
+    pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv')]);
+  const dolar = (cambio || []).filter(l => +l.ptax_venda > 0).at(-1);
+  if (!produtos?.length || !resumo || !regras || !dolar) { $('#sem-dados').hidden = false; $('#estado').textContent = ''; return; }
+  D.ptax = +dolar.ptax_venda; D.iof = regras.iof.at(-1)[1]; D.cota = regras.cota_bagagem_usd; D.resumo = resumo;
+  D.itens = produtos.map(p => ({...p, usd: +p.usd, br: num(p.br_preco), texto: semAcento([p.nome, p.codigo, p.grupo, p.marca, nomePeca(p.peca)].join(' '))}));
+  D.por = new Map(D.itens.map(p => [p.id, p]));
+  try {
+    const s = JSON.parse(localStorage.getItem('monitor-eua') || '{}');
+    D.lista = (s.lista || []).filter(id => D.por.has(id)); D.sumiram = (s.lista || []).length - D.lista.length;
+    if (s.tax >= 0 && s.tax <= 15) D.tax = s.tax;
+    if (s.viaj >= 1 && s.viaj <= 9) D.viaj = s.viaj;
+  } catch {}
+  $('#tax').value = [0, 6.5].includes(D.tax) ? String(D.tax) : 'outro'; $('#tax-l').hidden = $('#tax').value !== 'outro'; $('#tax-n').value = $('#tax').value === 'outro' ? D.tax : 8; $('#viaj').value = D.viaj;
+  $('#estado').innerHTML = `${D.itens.length} peças em estoque nos EUA em <b>${dataBR(parseData(resumo.ate))}</b> · Brasil em <b>${dataBR(parseData(resumo.brasil_em))}</b> · dólar a <b>${BRL(D.ptax)}</b> (PTAX de ${dataBR(parseData(dolar.data))})`;
+  const pecas = PECAS.filter(p => D.itens.some(i => i.peca === p.id));
+  $('#f-peca').innerHTML = [{id: 'todas', nome: 'Todas'}, ...pecas].map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === D.peca}">${esc(p.nome)}</button>`).join('');
+  const lojas = [...new Set(D.itens.map(i => i.loja.replace(' (in store)', '')).filter(Boolean))].sort();
+  $('#f-loja').innerHTML = `<option value="">Todas</option><option value="online">Compra pela internet</option>${lojas.map(l => `<option>${esc(l)}</option>`).join('')}`;
+  $('#t-cota').innerHTML = `Quem volta de avião traz até <b>US$ ${D.cota.toLocaleString('pt-BR')}</b> em compras sem imposto; acima disso paga 50% sobre o que passar, e é preciso declarar. A cota é de cada pessoa e não dá para somar as de duas pessoas numa peça só: a conta reparte as peças entre os viajantes. A nota com sales tax vale como preço. A conta em reais usa o IOF de ${pct1(D.iof * 100)} do cartão e não inclui o spread do banco. Outras compras da viagem também ocupam a cota.`;
+  $('#conteudo').hidden = false;
+  desenhar();
+}
+function desenhar() { veredito(); desenharLista(); desenharTabela(); }
+const economia = p => p.br ? {brl: p.br - custo(p.usd), pct: (1 - custo(p.usd) / p.br) * 100} : null;
+
+function veredito() {
+  const v = D.itens.filter(p => p.br_tipo === 'igual').map(p => economia(p).pct).sort((a, b) => a - b);
+  if (!v.length) { $('#veredito').hidden = true; return; }
+  const bons = v.filter(x => x > 0).length, meio = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+  $('#veredito').className = 'veredito ' + (meio > 3 ? 'queda' : 'meio');
+  $('#veredito').innerHTML = `<span class="estado">${meio > 3 ? 'Compensa' : 'Quase igual'}</span><p>Dos ${v.length} produtos idênticos à venda aqui e lá, ${bons} saem mais baratos trazendo na mala. A economia típica é de ${Math.round(meio)}%.</p>`;
+}
+
+// Reparte as peças entre os viajantes: a mais cara primeiro, sempre para quem tem mais cota livre.
+function repartir(valores) {
+  const malas = Array(D.viaj).fill(0);
+  for (const v of [...valores].sort((a, b) => b - a)) malas[malas.indexOf(Math.min(...malas))] += v;
+  return malas.reduce((t, m) => t + Math.max(0, m - D.cota), 0);
+}
+function contas() {
+  const itens = D.lista.map(id => D.por.get(id)), comTax = itens.map(p => p.usd * (1 + D.tax / 100));
+  const usd = comTax.reduce((a, b) => a + b, 0), excesso = repartir(comTax), imposto = excesso * .5 * D.ptax;
+  const compra = usd * D.ptax * (1 + D.iof), com = itens.filter(p => p.br);
+  return {itens, usd, excesso, imposto, compra, total: compra + imposto, br: com.reduce((t, p) => t + p.br, 0), semBR: itens.length - com.length};
+}
+function desenharLista() {
+  const c = contas(), alvo = $('#itens'), pe = $('#pe-lista');
+  pe.hidden = !c.itens.length;
+  const aviso = D.sumiram ? `<p class="nota">${D.sumiram === 1 ? 'Uma peça da sua lista saiu' : `${D.sumiram} peças da sua lista saíram`} dos preços desta semana.</p>` : '';
+  if (!c.itens.length) { alvo.innerHTML = `<div class="vazio">Nenhuma peça ainda. Toque em "Pôr na lista" na tabela abaixo.</div>${aviso}`; return; }
+  const cota = D.cota * D.viaj;
+  pe.textContent = `${c.itens.length} ${c.itens.length === 1 ? 'peça' : 'peças'} · ${USD(c.usd, 2)} · ${BRL0(c.total)} no total`;
+  alvo.innerHTML = `<ul class="itens">${c.itens.map(p => `<li><div><div class="prod-t"><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.nome)}</a></div><div class="prod-m">${esc(lojaBR(p.loja))} · preço de ${diaMes(p.data)}</div></div>
+      <div class="v">${USD(p.usd, 2)}<small>${BRL(custo(p.usd))}</small></div>
+      <button type="button" class="fechar" data-tira="${esc(p.id)}" aria-label="Tirar ${esc(p.nome)} da lista">${icone('fechar')}</button></li>`).join('')}</ul>
+    <div class="cota ${c.excesso ? 'passou' : ''}"><div class="trilho-c"><span style="width:${Math.min(100, c.usd / cota * 100).toFixed(1)}%"></span></div>
+      <p>${USD(c.usd, 2)} de US$ ${cota.toLocaleString('pt-BR')} de cota${D.viaj > 1 ? ` (${D.viaj} viajantes)` : ''}. ${c.excesso ? `<b class="sobe">Passa ${USD(c.excesso, 2)}</b>, com 50% de imposto sobre isso.` : `<b class="desce">Cabe na cota.</b>`}</p></div>
+    <dl class="contas"><dt>Compra com sales tax e IOF</dt><dd>${BRL(c.compra)}</dd>
+      ${c.imposto ? `<dt>Imposto na volta</dt><dd>${BRL(c.imposto)}</dd>` : ''}
+      <dt class="tot">Total</dt><dd class="tot">${BRL(c.total)}</dd>
+      ${c.br && !c.semBR ? `<dt>As mesmas peças (ou parecidas) no Brasil</dt><dd>${BRL(c.br)}</dd><dt>${c.br >= c.total ? 'Você economiza' : 'Sai mais caro que aqui'}</dt><dd class="${c.br >= c.total ? 'desce' : 'sobe'}">${BRL(Math.abs(c.br - c.total))}</dd>`
+        : `<dt>Comparação com o Brasil</dt><dd>falta o preço daqui de ${c.semBR} ${c.semBR === 1 ? 'peça' : 'peças'}</dd>`}</dl>
+    ${aviso}<div class="acoes"><button type="button" class="botao" id="copiar">Copiar a lista</button><button type="button" class="botao" id="limpar">Esvaziar</button></div>`;
+  $('#copiar').onclick = copiar;
+  $('#limpar').onclick = () => { D.lista = []; D.sumiram = 0; mudou(); };
+  for (const b of alvo.querySelectorAll('[data-tira]')) b.onclick = () => alternar(b.dataset.tira);
+}
+async function copiar() {
+  const c = contas();
+  const texto = [`Peças para comprar nos EUA (preços de ${dataBR(parseData(D.resumo.ate))}, confira antes)`,
+    ...c.itens.map(p => `- ${p.nome}: ${USD(p.usd, 2)}, ${lojaBR(p.loja)}, em ${diaMes(p.data)}\n  código ${p.codigo}\n  ${p.link}`),
+    `Total com sales tax de ${pct1(D.tax)}: ${USD(c.usd, 2)} (${BRL(c.total)}${c.imposto ? ', com o imposto por passar da cota' : ''})`,
+    'Preços: Pricify (pricify.ai), CC BY 4.0'].join('\n');
+  let ok = true;
+  try { await navigator.clipboard.writeText(texto); } catch { ok = false; }
+  const b = $('#copiar'); b.textContent = ok ? 'Copiada' : 'Não deu para copiar';
+  setTimeout(() => { if (b.isConnected) b.textContent = 'Copiar a lista'; }, 2000);
+}
+
+function desenharTabela() {
+  const termos = semAcento($('#busca').value).split(/\s+/).filter(Boolean), loja = $('#f-loja').value, ordem = $('#ordem').value;
+  let l = D.itens.filter(p => (D.peca === 'todas' || p.peca === D.peca) && termos.every(t => p.texto.includes(t))
+    && (!loja || (loja === 'online' ? !p.loja.includes('(in store)') : p.loja.replace(' (in store)', '') === loja))
+    && (!$('#so-igual').checked || p.br_tipo === 'igual'));
+  // Comparação mais confiável primeiro: produto idêntico, depois parecido, média da categoria e sem comparação.
+  const peso = p => ({igual: 0, parecido: 1, media: 2})[p.br_tipo] ?? 3;
+  l.sort(ordem === 'usd' ? (a, b) => a.usd - b.usd : (a, b) => peso(a) - peso(b) || (a.br ? economia(b)[ordem] - economia(a)[ordem] : a.usd - b.usd));
+  const na = new Set(D.lista);
+  $('#tabela').innerHTML = l.length ? `<table class="lista-m"><tr><th>Produto</th><th class="num">Nos EUA</th><th class="num">Na mala</th><th class="num">No Brasil</th><th class="num">Economia</th><th><span class="sr">Lista</span></th></tr>${l.slice(0, D.lim).map(p => {
+    const e = economia(p), tipo = COMPARA[p.br_tipo];
+    return `<tr><td><div class="prod-t"><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.nome)}</a></div><div class="prod-m">${esc(lojaBR(p.loja))} · em ${esc(p.lojas)} ${p.lojas === '1' ? 'loja' : 'lojas'}${Math.abs(+p.var_semana_pct) >= 1 ? ` · ${seta(+p.var_semana_pct)} na semana` : ''}</div></td>
+      <td class="num">${USD(p.usd, 2)}<br><small>em ${diaMes(p.data)}</small></td><td class="num forte">${BRL0(custo(p.usd))}</td>
+      <td class="num">${p.br ? `${p.br_link ? `<a href="${esc(p.br_link)}" target="_blank" rel="noopener" title="${esc(p.br_titulo)}">${BRL0(p.br)}</a>` : BRL0(p.br)}<br><small>${tipo}${p.br_marketplace === '1' ? ', vendedor parceiro' : ''}</small>` : '<small>sem comparação</small>'}</td>
+      <td class="num eco ${e ? (e.brl >= 0 ? 'desce' : 'sobe') : ''}">${e ? `${p.br_tipo === 'igual' ? '' : '≈ '}${e.brl >= 0 ? '' : '−'}${BRL0(Math.abs(e.brl))}<small>${Math.abs(Math.round(e.pct))}% mais ${e.brl >= 0 ? 'barato' : 'caro'}</small>` : '—'}</td>
+      <td class="acao"><button type="button" class="botao mais-um" data-id="${esc(p.id)}" aria-pressed="${na.has(p.id)}" aria-label="${na.has(p.id) ? 'Tirar da lista' : 'Pôr na lista'}: ${esc(p.nome)}">${na.has(p.id) ? 'Na lista' : 'Pôr na lista'}</button></td></tr>`;
+  }).join('')}</table>${l.length > D.lim ? `<p style="margin:14px 0 0"><button type="button" class="botao" id="mais">Mostrar mais (${l.length - D.lim} restantes)</button></p>` : ''}` : '<div class="vazio">Nada com esses filtros. Os preços cobrem os 100 produtos mais procurados de cada tipo.</div>';
+  for (const b of document.querySelectorAll('.mais-um')) b.onclick = () => { alternar(b.dataset.id); document.querySelector(`.mais-um[data-id="${CSS.escape(b.dataset.id)}"]`)?.focus({preventScroll: true}); };
+  const m = $('#mais'); if (m) m.onclick = () => { D.lim += 50; desenharTabela(); };
+}
+function alternar(id) {
+  D.lista = D.lista.includes(id) ? D.lista.filter(x => x !== id) : [...D.lista, id];
+  // A lista fica acima da tabela: ao crescer, a tabela não pode fugir de baixo do dedo.
+  const antes = $('#precos').getBoundingClientRect().top; mudou();
+  if (antes < 0) scrollBy({top: $('#precos').getBoundingClientRect().top - antes, behavior: 'instant'});
+}
+function mudou() { try { localStorage.setItem('monitor-eua', JSON.stringify({lista: D.lista, tax: D.tax, viaj: D.viaj})); } catch {} desenhar(); }
+
+$('#f-peca').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; D.peca = b.dataset.p; D.lim = 30; for (const x of document.querySelectorAll('#f-peca button')) x.setAttribute('aria-pressed', String(x === b)); desenharTabela(); };
+for (const id of ['#busca', '#f-loja', '#ordem', '#so-igual']) $(id).addEventListener('input', () => { D.lim = 30; desenharTabela(); });
+const lerTax = () => { const o = $('#tax').value; $('#tax-l').hidden = o !== 'outro'; D.tax = Math.min(15, Math.max(0, +(o === 'outro' ? $('#tax-n').value : o) || 0)); mudou(); };
+$('#tax').onchange = lerTax; $('#tax-n').oninput = lerTax;
+$('#viaj').oninput = () => { D.viaj = Math.min(9, Math.max(1, Math.round(+$('#viaj').value) || 1)); mudou(); };
+carregar();
+</script>
+</body>
+</html>
