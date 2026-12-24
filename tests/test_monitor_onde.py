@@ -35,6 +35,16 @@ class OndeComprar(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         return json.loads(r.stdout)
 
+    def test_loja_de_dentro_da_china(self):
+        r = self.js("""const o = opc('cpu'), mes = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 7);
+            const ref = d => ({mes: mes(d), cny_brl: D.imp.ptax / 7, link: '', itens: [{peca: 'cpu', grupo: o.curto, cny: 700}, {peca: 'cpu', grupo: 'outro', cny: 1}]});
+            localStorage.setItem('monitor-imposto', 'com');
+            D.china = lojaChina(ref(30)); const f = precoLa('cpu', 'china', D.esc), c = contaDe(f), eua = contaDe({modo: 'eua', usd: 100});
+            const m = cenario('mistura').fora.cpu, fora = cenario('china').fora.cpu;
+            return {usd: f.usd, interno: f.interno, igualEUA: Math.abs(c.brl - eua.brl), mistura: !!m?.interno, china: !!fora?.interno, velha: lojaChina(ref(200)), nada: lojaChina(null)};""")
+        self.assertEqual((r['usd'], r['interno'], r['mistura'], r['china'], r['velha'], r['nada']), (100, True, False, True, None, None))
+        self.assertLess(r['igualEUA'], 0.01)   # mesma regra de loja fora do Remessa Conforme
+
     def test_leitura_velha_da_china_nao_entra(self):
         r = self.js("""const l = dias => [{origem: 'China', data: new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10), tipo: 'DDR4', gb: '16',
                 importado_brl: '400', preco_usd: '50', ptax: '5', titulo: 'Kingbank DDR4 16GB', id: '1'}];
@@ -46,8 +56,9 @@ class OndeComprar(unittest.TestCase):
             r = self.js(f"""localStorage.setItem('monitor-imposto', '{imposto}');
                 const t = Object.fromEntries(ONDES.map(o => [o.id, cenario(o.id)]));
                 return {{t: Object.fromEntries(Object.entries(t).map(([k, c]) => [k, c.total])), tela: ONDES.map(o => {{ D.onde = o.id; aplicarOnde(); return Math.abs(totalAgora() - t[o.id].total); }}),
-                    pecas: SLOTS.filter(s => opc(s.id)?.preco > 0).length, conta: ['mala', 'eua', 'china'].map(k => t[k].la.length + t[k].falta.length)}};""")
-            for lugar in ['br', 'mala', 'china']:
+                    pecas: SLOTS.filter(s => opc(s.id)?.preco > 0).length, conta: ['mala', 'eua', 'china'].map(k => t[k].la.length + t[k].falta.length), lojaChina: t.china.la.some(k => t.china.fora[k].interno)}};""")
+            # Loja de dentro da China fica fora da mistura (falta frete e agente), então ali o total pode ser menor.
+            for lugar in ['br', 'mala'] + ([] if r['lojaChina'] else ['china']):
                 self.assertLessEqual(r['t']['mistura'], r['t'][lugar] + 0.01, (imposto, lugar))
             self.assertLess(max(r['tela']), 0.01)
             self.assertEqual(r['conta'], [r['pecas']] * 3)   # toda peça aparece: ou com preço lá, ou como falta

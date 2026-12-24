@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-24-monitor-precos-loja-na-china",
+  "date": "2026-12-24",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços: preço de loja na China para processador, placa de vídeo, memória e SSD, de uma pesquisa mensal aberta.",
+  "types": [
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu uma fonte chinesa aberta no chat do projeto em 24/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-24-loja-na-china.md"
+    },
+    {
+      "label": "Coletor",
+      "path": "projects/REP-0026-monitor-precos/coleta/china.py"
+    }
+  ]
+}

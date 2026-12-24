@@ -30,6 +30,9 @@ jobs:
       - name: Preços dos EUA (dados abertos do Pricify)
         continue-on-error: true   # sem o Pricify, fica o último preço lido e o resto da coleta segue
         run: python projects/REP-0026-monitor-precos/coleta/eua.py
+      - name: Preço de loja na China (pesquisa mensal aberta) e yuan
+        continue-on-error: true   # sem a pesquisa ou o yuan, fica a última leitura
+        run: python projects/REP-0026-monitor-precos/coleta/china.py
       - name: Coletar
         run: |
           PARTES="${{ github.event.inputs.partes }}"; MIN="${{ github.event.inputs.minutos }}"
@@ -41,6 +44,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/REP-0026-monitor-precos/app/dados/internacional projects/REP-0026-monitor-precos/app/dados/eua
+          if [ -d projects/REP-0026-monitor-precos/app/dados/china ]; then git add projects/REP-0026-monitor-precos/app/dados/china; fi
           if git diff --cached --quiet; then echo "Nada novo"; exit 0; fi
           git commit -m "REP-0026: preços da China e dos EUA de $(TZ=America/Sao_Paulo date +%F)"
           git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -1,0 +1,260 @@
+{
+ "mes": "2026-10",
+ "fonte": "x1shang / frocloud-DIYPCmarket",
+ "link": "https://github.com/x1shang/frocloud-DIYPCmarket",
+ "licenca": "CC BY 4.0",
+ "copia": "https://raw.githubusercontent.com/royluobox/tubatools-pc-price-data/main/site/data/frocloud-monthly.json",
+ "cny_brl": null,
+ "cny_data": null,
+ "itens": [
+  {
+   "peca": "cpu",
+   "grupo": "Core i5-14600K",
+   "cny": 1299.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core i7-13700K",
+   "cny": 1856.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core i7-14700K",
+   "cny": 2100.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core i9-13900K",
+   "cny": 1816.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core i9-14900K",
+   "cny": 2430.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 5 7500",
+   "cny": 609.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 5 9500",
+   "cny": 839.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 5 9600X",
+   "cny": 1008.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 7 7800X3D",
+   "cny": 1690.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 7 9700X",
+   "cny": 1340.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 7 9800X3D",
+   "cny": 2439.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 7 9850X3D",
+   "cny": 2740.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 9 9900X",
+   "cny": 2179.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 9 9900X3D",
+   "cny": 3549.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 9 9950X",
+   "cny": 2730.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 9 9950X3D",
+   "cny": 3889.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Ryzen 9 9950X3D2",
+   "cny": 5736.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core Ultra 5 225",
+   "cny": 617.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core Ultra 5 230",
+   "cny": 623.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core Ultra 5 245K",
+   "cny": 978.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core Ultra 5 250K",
+   "cny": 1199.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core Ultra 7 265K",
+   "cny": 1609.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core Ultra 7 270K",
+   "cny": 1935.0
+  },
+  {
+   "peca": "cpu",
+   "grupo": "Core Ultra 9 285K",
+   "cny": 3145.0
+  },
+  {
+   "peca": "ram",
+   "grupo": "DDR4 32 GB",
+   "cny": 1000.0
+  },
+  {
+   "peca": "ram",
+   "grupo": "DDR4 16 GB",
+   "cny": 470.08
+  },
+  {
+   "peca": "ram",
+   "grupo": "DDR5 32 GB",
+   "cny": 2458.88
+  },
+  {
+   "peca": "ram",
+   "grupo": "DDR5 48 GB",
+   "cny": 3599.04
+  },
+  {
+   "peca": "ram",
+   "grupo": "DDR5 64 GB",
+   "cny": 4499.2
+  },
+  {
+   "peca": "ram",
+   "grupo": "DDR5 96 GB",
+   "cny": 8397.12
+  },
+  {
+   "peca": "ssd",
+   "grupo": "NVMe 1 TB",
+   "cny": 840.0
+  },
+  {
+   "peca": "ssd",
+   "grupo": "NVMe 2 TB",
+   "cny": 1460.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "Arc B580",
+   "cny": 2700.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5050",
+   "cny": 2600.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5060",
+   "cny": 3300.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5060 Ti",
+   "vram": 16,
+   "cny": 5400.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5060 Ti",
+   "vram": 8,
+   "cny": 3700.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5070",
+   "cny": 7100.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5070 Ti",
+   "cny": 9500.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5080",
+   "cny": 13000.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5090",
+   "cny": 47500.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5090",
+   "cny": 41800.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RTX 5090",
+   "cny": 26500.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RX 7650 GRE",
+   "cny": 2400.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RX 9060 XT",
+   "vram": 16,
+   "cny": 3600.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RX 9060 XT",
+   "vram": 8,
+   "cny": 2800.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RX 9070",
+   "cny": 5400.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RX 9070 GRE",
+   "cny": 4200.0
+  },
+  {
+   "peca": "gpu",
+   "grupo": "RX 9070 XT",
+   "cny": 6100.0
+  }
+ ]
+}

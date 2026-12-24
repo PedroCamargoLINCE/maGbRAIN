@@ -368,7 +368,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
     <details><summary>Peças compradas fora do Brasil</summary>
       <p>Em cada peça, "Comprar fora ou já tem?" deixa pôr o preço da loja em dólar. China: loja certificada no Remessa Conforme (como o AliExpress), que cobra em reais. EUA com entrega: loja que cobra em dólar no cartão (com IOF) e não é certificada. Nos dois, a conta é a mesma da página <a href="internacional.html">Importar</a>: imposto de importação pela regra em vigor, ICMS do estado por dentro e o dólar PTAX do último dia lido. EUA na mala: preço com o imposto da loja (sales tax) do destino escolhido, ou sem, se a loja não cobrar, e IOF; cada viajante traz até US$ 1.000 sem imposto, e o que passar paga 50%. EUA na mala sem imposto: o mesmo preço, sem imposto na volta e fora da cota, como quando alguém tira a peça da caixa e traz junto das próprias coisas (pela regra, peça de computador não é bem de uso pessoal; se a mala for fiscalizada, entra na cota). "Já tenho" tira a peça do total, mas ela continua contando para o encaixe e para a fonte. Nas memórias, os grupos "da China" são anúncios do AliExpress lidos pelo monitor, já com imposto. Frete, garantia e voltagem ficam por sua conta.</p></details>
     <details id="como-onde"><summary>Como saem os totais do Brasil, dos EUA, da China e da mistura</summary>
-      <p>O PC é o mesmo nos cinco totais. Em cada lugar, a página procura o mesmo produto; se não achar, usa o parecido mais barato: mesmo modelo de processador, mesmo chip e memória de vídeo, mesma capacidade ou mesma potência e selo. Peça sem preço num lugar entra com o preço do Brasil, e o cartão diz quantas são. EUA na mala: sales tax do destino, IOF do cartão e 50% sobre o que passar da cota de US$ 1.000 por viajante; gabinete, cooler e monitor não vão na mala. EUA com entrega: 60% de imposto de importação, ICMS e IOF, só com lojas que vendem pela internet; o frete não está na conta, porque depende da loja. China: por enquanto só há leitura de memória RAM. Para outra peça, abra "Comprar fora ou já tem?" e ponha o preço do anúncio. A mistura testa todas as combinações entre Brasil, China e mala, com a cota já na conta, e fica com a mais barata. A entrega dos EUA não entra nela, por causa do frete.</p>
+      <p>O PC é o mesmo nos cinco totais. Em cada lugar, a página procura o mesmo produto; se não achar, usa o parecido mais barato: mesmo modelo de processador, mesmo chip e memória de vídeo, mesma capacidade ou mesma potência e selo. Peça sem preço num lugar entra com o preço do Brasil, e o cartão diz quantas são. EUA na mala: sales tax do destino, IOF do cartão e 50% sobre o que passar da cota de US$ 1.000 por viajante; gabinete, cooler e monitor não vão na mala. EUA com entrega: 60% de imposto de importação, ICMS e IOF, só com lojas que vendem pela internet; o frete não está na conta, porque depende da loja. China: memória do AliExpress, quando há leitura recente; nas outras, o menor preço de peça nova nas lojas de lá, de uma pesquisa mensal feita por x1shang (<a href="https://github.com/x1shang/frocloud-DIYPCmarket" target="_blank" rel="noopener">frocloud-DIYPCmarket</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), convertido do yuan pelo Banco Central. Essas lojas não entregam aqui: seria preciso um agente de compras, com taxa e frete fora da conta, e o imposto é o de loja fora do Remessa Conforme. Se achou a peça no AliExpress, abra "Comprar fora ou já tem?" e ponha o preço do anúncio. A mistura testa todas as combinações entre Brasil, AliExpress e mala, com a cota já na conta, e fica com a mais barata. A entrega dos EUA e as lojas de dentro da China não entram nela, por causa do frete.</p>
       <p>"Sem imposto" tira só os impostos cobrados no Brasil: importação, ICMS e o que passa da cota. Sales tax e IOF continuam, porque são cobrados na compra. É o preço para comparar as lojas; pela regra, a encomenda paga imposto na entrega, e o que passa da cota precisa ser declarado.</p></details>
     <details><summary>Como a troca de marca escolhe a peça</summary>
       <p>Ao tocar em outra marca, o montador procura a peça mais barata daquela marca que deixa o PC com pelo menos 90% do desempenho de agora, no uso escolhido. Se nenhuma chega lá, fica com a mais forte que encaixa. Trocar o processador de marca troca também a placa-mãe e, se precisar, a memória e o cooler: essas trocas já estão no total mostrado.</p></details>
@@ -607,6 +607,11 @@ function opcoesChina(custos) {
       p: {gb, ddr: l.tipo}, hist: {pg: 'ram', cat: `${gb}gb-${l.tipo.toLowerCase()}`}};
   });
 }
+// Preço de loja lá dentro da China (coleta/china.py): pesquisa mensal, sem loja nem link. Serve de referência por três meses.
+function lojaChina(r) {
+  if (!r?.itens?.length || !(r.cny_brl > 0) || (Date.now() - parseData(r.mes + '-28')) / 864e5 > 95) return null;
+  return {...r, itens: r.itens.map(i => ({...i, usd: Math.round(i.cny * r.cny_brl / D.imp.ptax * 100) / 100}))};
+}
 const temChina = () => D.opts.ram.some(o => o.china);
 const nacionais = slot => D.opts[slot].filter(o => !o.china);
 
@@ -727,8 +732,8 @@ async function carregar() {
   D.compras = lerCompras();
   const manter = slot => D.compras[slot]?.id;
   const info = await pegar('dados/fontes/pangoly/categorias.json', 'json');
-  const [regras, cambio, custos, eua, cpu, gpu, ssd, ram, mb, psu, cs, cooler, monitor, hd, ...pgs] = await Promise.all([
-    pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv'), pegar('dados/internacional/custos.csv'), pegar('dados/eua/produtos.csv'),
+  const [regras, cambio, custos, eua, china, cpu, gpu, ssd, ram, mb, psu, cs, cooler, monitor, hd, ...pgs] = await Promise.all([
+    pegar('dados/internacional/regras.json', 'json'), pegar('dados/internacional/cambio.csv'), pegar('dados/internacional/custos.csv'), pegar('dados/eua/produtos.csv'), pegar('dados/china/referencia.json', 'json'),
     kabum('dados/componentes/cpu/', manter('cpu')), kabum('dados/componentes/gpu/', manter('gpu')), kabum('dados/componentes/ssd/', manter('ssd')), kabum('dados/', manter('ram')),
     ...['placa-mae', 'fonte', 'gabinete', 'cooler', 'monitor', 'hd'].map(t => kabum(`dados/componentes/${t}/`, manter(Object.keys(TIPO_DO_SLOT).find(s => TIPO_DO_SLOT[s] === t)))),
     ...['motherboard', 'psu', 'case', 'cpu-cooler', 'monitor', 'hdd', 'cpu', 'vga', 'ssd', 'ram'].map(pg => info ? pangolyTipo(pg, info.ate) : [])]);
@@ -750,6 +755,7 @@ async function carregar() {
   if (regras && ptax) {
     D.imp = {regra: regras.regras.at(-1), iof: regras.iof.at(-1)[1], cota: regras.cota_bagagem_usd, ptax: +ptax.ptax_venda, dia: ptax.data};
     D.opts.ram.push(...opcoesChina(custos || []));
+    D.china = lojaChina(china);
   }
   D.opts.gpu.unshift({id: 'nenhuma', slot: 'gpu', nome: 'Sem placa de vídeo', curto: 'vídeo do processador', preco: 0, fonte: null, grupo: 'Sem placa', det: ['Usa o vídeo integrado do processador: serve para estudo, trabalho e jogos leves'], p: {watts: 0}});
   for (const s of TODOS) {
@@ -1325,7 +1331,7 @@ function contaDe(f) {
   if (!(f.usd > 0)) return null;
   if (f.modo === 'mala') return {brl: usdMala(f) * D.imp.ptax * (1 + D.imp.iof), usdMala: usdMala(f)};
   if (f.modo === 'livre') return {brl: usdMala(f) * D.imp.ptax * (1 + D.imp.iof)};
-  const c = importado(f.usd, f.modo === 'china', f.modo === 'eua');
+  const c = importado(f.usd, f.modo === 'china' && !f.interno, f.modo === 'eua' || f.interno);
   return {brl: semImposto() ? c.produto : c.total, c};
 }
 // Preço da peça no total: o de fora, quando há conta; senão o daqui.
@@ -1371,10 +1377,12 @@ function textoConta(slot) {
 }
 // Preço de hoje nos EUA (dados/eua, ver coleta/eua.py) para a peça escolhida: o mesmo produto ou, sem ele, o mais barato
 // com o mesmo chip, processador ou capacidade.
+// Nome do grupo comparável de uma peça, igual ao que as coletas de fora gravam.
+const grupoFora = (slot, o) => ({cpu: o.curto, gpu: o.curto, ssd: o.grupo, ram: `${o.p.ddr} ${o.p.gb} GB`, mb: o.curto, psu: o.curto, hd: o.grupo})[slot];
 function sugestaoEUA(slot, e = D.esc, linhas = D.eua) {
   const o = opcDe(e, slot);
   if (!o || !(o.fonte === 'kabum' || o.china)) return null;
-  const grupo = {cpu: o.curto, gpu: o.curto, ssd: o.grupo, ram: `${o.p.ddr} ${o.p.gb} GB`, mb: o.curto, psu: o.curto, hd: o.grupo}[slot];
+  const grupo = grupoFora(slot, o);
   const cs = opcDe(e, 'case'), r = acharNosEUA(linhas, {peca: TIPO_DO_SLOT[slot], link: o.link, grupo, vram: slot === 'gpu' ? o.p.vram : null, ddr: slot === 'mb' ? o.p.ddr : null, formaMax: slot === 'mb' && cs ? ORDEM_FORMA[cs.p.forma] : null});
   return r && {p: r.e, igual: r.igual, texto: r.igual ? 'mesmo produto' : 'parecido mais barato'};
 }
@@ -1460,7 +1468,9 @@ function precoLa(slot, lugar, e) {
   if (!o || SO_AQUI.includes(slot)) return null;
   if (lugar === 'china') {
     const c = slot === 'ram' ? (o.china ? o : maisBarato(D.opts.ram.filter(x => x.china && x.p.ddr === o.p.ddr && x.p.gb === o.p.gb))) : null;
-    return c && {modo: 'china', usd: c.usd, auto: true, link: c.link, loja: 'AliExpress', nome: c.nome, dia: c.dia};
+    if (c) return {modo: 'china', usd: c.usd, auto: true, link: c.link, loja: 'AliExpress', nome: c.nome, dia: c.dia};
+    const i = D.china?.itens.find(x => x.peca === TIPO_DO_SLOT[slot] && x.grupo === grupoFora(slot, o) && (!x.vram || !o.p.vram || x.vram === o.p.vram));
+    return i ? {modo: 'china', interno: true, usd: i.usd, cny: i.cny, auto: true} : null;
   }
   const d = lerDestino(), chave = lugar + d.id;
   if (D.euaChave?.[lugar] !== chave) { (D.euaChave ||= {})[lugar] = chave; (D.euaDe ||= {})[lugar] = D.eua.filter(x => lugar === 'eua' ? !/in store/.test(x.loja) : !longeDoDestino(x.loja, d)); }
@@ -1476,7 +1486,7 @@ function cenario(onde, e = D.esc) {
   if (D.imp && onde !== 'br') {
     if (onde !== 'mistura') for (const k of livres) { const f = precoLa(k, onde, e); if (f) fora[k] = f; }
     else {
-      for (const k of livres) { const f = precoLa(k, 'china', e); if (f && contaDe(f).brl < opcDe(e, k).preco) fora[k] = f; }
+      for (const k of livres) { const f = precoLa(k, 'china', e); if (f && !f.interno && contaDe(f).brl < opcDe(e, k).preco) fora[k] = f; }
       const cand = livres.map(k => ({k, f: precoLa(k, 'mala', e)})).filter(x => x.f).map(x => ({...x, usd: usdMala(x.f), economia: custo(x.k) - contaDe(x.f).brl}));
       const m = melhorMala(cand, {cota: semImposto() ? Infinity : D.imp.cota, viajantes: viajantes(), ptax: D.imp.ptax, ja: naMala()});
       for (const i of m.ids) fora[cand[i].k] = cand[i].f;
@@ -1491,7 +1501,7 @@ function aplicarOnde() {
   if (D.onde !== 'br') D.fora = cenario(D.onde).fora;
 }
 const totalAgora = () => TODOS.reduce((t, s) => t + precoDe(s.id), 0) + (mala()?.imposto || 0);
-const linkFora = f => f.auto && f.link ? `<a href="${esc(f.link)}" target="_blank" rel="noopener" title="${esc(f.nome)}">${esc(f.loja)} ${IC.externo}</a>${f.igual === false ? '<span>parecido, não idêntico</span>' : f.igual ? '<span>mesmo produto</span>' : ''}` : '';
+const linkFora = f => f.interno ? `<span>¥ ${f.cny.toLocaleString('pt-BR', {maximumFractionDigits: 0})} em loja da China, ${mesExtenso(D.china.mes)}</span>` : f.auto && f.link ? `<a href="${esc(f.link)}" target="_blank" rel="noopener" title="${esc(f.nome)}">${esc(f.loja)} ${IC.externo}</a>${f.igual === false ? '<span>parecido, não idêntico</span>' : f.igual ? '<span>mesmo produto</span>' : ''}` : '';
 // Peça que ficou com o preço do Brasil porque o lugar escolhido não tem.
 function avisoOnde(slot) {
   if (!['mala', 'eua', 'china'].includes(D.onde) || D.fora[slot] || D.compras[slot] || !(opc(slot)?.preco > 0)) return '';
@@ -1507,7 +1517,7 @@ function desenharEscolhas() {
     const dif = c.total - aqui, n = c.la.length;
     const sub = o.id === 'br' ? 'preço à vista na KaBuM' : o.id === 'mistura' ? (Math.abs(dif) < 1 ? 'igual a comprar tudo aqui' : `${reais0(-dif)} a menos que tudo no Brasil`)
       : `${n} de ${pecas} ${pecas === 1 ? 'peça' : 'peças'} com preço lá`;
-    return `<button type="button" class="onde${o.id === 'mistura' ? ' larga' : ''}" data-onde="${o.id}" aria-pressed="${o.id === D.onde}"><b>${o.nome}</b><span class="v">${reais0(c.total)}</span><small class="${c.falta.length ? 'falta' : ''}">${sub}</small>${c.falta.length ? '<small>o resto com preço do Brasil</small>' : ''}${o.id === 'eua' && n ? '<small>sem o frete</small>' : ''}</button>`;
+    return `<button type="button" class="onde${o.id === 'mistura' ? ' larga' : ''}" data-onde="${o.id}" aria-pressed="${o.id === D.onde}"><b>${o.nome}</b><span class="v">${reais0(c.total)}</span><small class="${c.falta.length ? 'falta' : ''}">${sub}</small>${c.falta.length ? '<small>o resto com preço do Brasil</small>' : ''}${(o.id === 'eua' || o.id === 'china') && n ? `<small>sem o frete${c.la.some(k => c.fora[k].interno) ? ' nem o agente' : ''}</small>` : ''}</button>`;
   }).join('');
   for (const b of $('#ondes').querySelectorAll('button')) b.onclick = () => { D.onde = b.dataset.onde; D.aberto = null; desenhar(); document.querySelector(`[data-onde="${D.onde}"]`).focus({preventScroll: true}); };
   $('#onde-n').innerHTML = textoOnde(sel.o, sel.c, aqui);
@@ -1522,11 +1532,12 @@ function textoOnde(o, c, aqui) {
   if (o.id === 'mistura') {
     const m = grupo('mala'), ch = grupo('china'), fica = TODOS.map(s => s.id).filter(k => opc(k)?.preco > 0 && !D.compras[k] && !c.fora[k]);
     t = !c.la.length ? 'Comprar tudo no Brasil já é o mais barato.' : [m.length && `<b>Traga dos EUA</b>: ${nomes(m)}`, ch.length && `<b>Peça da China</b>: ${nomes(ch)}`, fica.length && `<b>Compre aqui</b>: ${nomes(fica)}`].filter(Boolean).join('. ') + '.';
-    t += ' ' + (temChina() ? 'A China só tem preço de memória; nas outras peças a comparação é entre Brasil e EUA.' : 'Sem preço recente da China, a comparação é entre Brasil e EUA.');
+    t += ' ' + (temChina() ? 'Da China, só entra memória do AliExpress: comprar em loja de lá exige agente e frete.' : D.china ? 'A China fica fora: comprar em loja de lá exige agente e frete.' : 'Sem preço recente da China, a comparação é entre Brasil e EUA.');
   } else {
     const semPreco = c.falta.filter(k => o.id === 'china' || !SO_AQUI.includes(k)), grandes = c.falta.filter(k => !semPreco.includes(k));
-    t = c.la.length ? `${ONDE[o.id].frase.replace(/^c/, 'C')}, o PC sai <b class="${dif < 0 ? 'desce' : 'sobe'}">${reais0(Math.abs(dif))} mais ${dif < 0 ? 'barato' : 'caro'}</b> que tudo no Brasil.` : `Nenhuma peça deste PC tem preço ${o.sem}: o total é o do Brasil.`;
+    t = c.la.length ? `${ONDE[o.id].frase.replace(/^c/, 'C')}, o PC sai <b class="${dif < 0 ? 'desce' : 'sobe'}">${reais0(Math.abs(dif))} mais ${dif < 0 ? 'barato' : 'caro'}</b> que tudo no Brasil${o.id === 'eua' || c.la.some(k => c.fora[k].interno) ? ', sem contar o frete' : ''}.` : `Nenhuma peça deste PC tem preço ${o.sem}: o total é o do Brasil.`;
     if (semPreco.length && c.la.length) t += ` Sem preço ${o.sem}: ${nomes(semPreco)}. ${semPreco.length === 1 ? 'Entrou' : 'Entraram'} com o preço do Brasil.`;
+    if (c.la.some(k => c.fora[k].interno)) t += ` ${nomes(c.la.filter(k => c.fora[k].interno)).replace(/^./, x => x.toUpperCase())}: preço de loja lá dentro, na <a href="${esc(D.china.link)}" target="_blank" rel="noopener">pesquisa de ${mesExtenso(D.china.mes)}</a>. Para trazer é preciso um agente de compras, e a taxa dele e o frete não estão na conta.`;
     if (grandes.length) t += ` ${nomes(grandes).replace(/^./, x => x.toUpperCase())} ${grandes.length === 1 ? 'fica' : 'ficam'} no Brasil, por causa do tamanho.`;
   }
   if (c.imposto >= 1) t += semImposto() ? ` <b>Sem imposto</b>: pela regra, seriam mais ${reais0(c.imposto)}.` : ` <b>Com imposto</b>: ${reais0(c.imposto)} já no total.`;
@@ -1598,7 +1609,7 @@ function desenharCombos() {
   }
   const min = Math.min(...linhas.flatMap(l => l.v)), atual = l => TODOS.every(s => l.e[s.id] === D.esc[s.id]);
   $('#combos-t').innerHTML = `<table><tr><th>Processador + placa de vídeo</th>${ONDES.map(o => `<th class="num">${{mala: 'EUA, mala', eua: 'EUA, entrega', mistura: 'Mistura'}[o.id] || o.nome}</th>`).join('')}</tr>${linhas.map((l, i) => `<tr><th scope="row">${l.c}${l.g ? ' + ' + l.g : ''}<small>${esc(opcDe(l.e, 'cpu').curto)}${l.g ? ' + ' + esc(opcDe(l.e, 'gpu').curto) : ''}</small>${atual(l) ? '<small>o PC da tela</small>' : `<small>${difDesemp(l.e)}</small>`}</th>${l.v.map((v, k) => `<td class="num${v <= min + 1 ? ' menor' : ''}"><button type="button" data-i="${i}" data-k="${ONDES[k].id}" aria-pressed="${atual(l) && ONDES[k].id === D.onde}" aria-label="${reais0(v)}"><span class="rs">R$ </span>${reais0(v).slice(3)}</button></td>`).join('')}</tr>`).join('')}</table>`;
-  $('#combos-n').textContent = `Total do PC inteiro em reais, ${semImposto() ? 'sem' : 'com'} o imposto brasileiro. Toque num valor para ver aquele PC. Peça sem preço num lugar entra com o do Brasil: ${temChina() ? 'na China só há preço de memória' : 'da China não há leitura recente'}.`;
+  $('#combos-n').textContent = `Total do PC inteiro em reais, ${semImposto() ? 'sem' : 'com'} o imposto brasileiro. Toque num valor para ver aquele PC. Peça sem preço num lugar entra com o do Brasil: ${D.china ? 'na China há preço de processador, placa de vídeo, memória e SSD' : temChina() ? 'na China só há preço de memória' : 'da China não há leitura recente'}.`;
   for (const b of $('#combos-t').querySelectorAll('button')) b.onclick = () => aplicarPC(linhas[b.dataset.i].e, b.dataset.k, null);
 }
 
