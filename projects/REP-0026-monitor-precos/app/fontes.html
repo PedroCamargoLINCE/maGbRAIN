@@ -108,14 +108,14 @@ async function carregar() {
     ['Comex Stat', 'Quanto o Brasil pagou por pente, chip e placa-mãe importados, desde 2019', ['As fontes batem?', '#batem'], mesFonte('comex'), true, 'comex'],
     ['Zoom', 'Menor preço diário de 19 memórias DDR4 nos últimos 12 meses', ['As fontes batem?', '#batem'], mesFonte('zoom'), true, 'zoom'],
     ['PCPartPicker', 'Preço médio nos EUA, 18 meses: memória, processador, placa de vídeo, SSD, HD, fonte e monitor', ['"Brasil e Estados Unidos" de cada peça', 'peca.html?c=gpu#eua'], mesFonte('pcpartpicker'), false, 'pcpartpicker'],
-    ['AliExpress', 'Preço de memória na China, em dólar', ['Importar', 'internacional.html'], ult((intl || []).filter(l => l.loja === 'AliExpress')), true, 'importacao'],
+    ['AliExpress', 'Preço de memória na China, em dólar', ['Importar', 'internacional.html'], ult((intl || []).filter(l => l.loja === 'AliExpress')), null, 'importacao'],
     ['Pricify (CC BY 4.0)', 'Menor preço da semana nas lojas dos EUA, de todas as peças menos cooler e monitor', ['Comprar nos EUA', 'comprar-eua.html'], eua?.ate, true, 'pricify'],
     ['Banco Central (PTAX)', 'Dólar de cada dia, para converter os preços de fora', ['Importar', 'internacional.html'], ult(cambio), true, 'importacao'],
   ];
   const quando = d => !d ? '—' : d.length === 7 ? nomeMes(d) : dataBR(parseData(d));
   $('#t-fontes').innerHTML = '<tr><th>Fonte</th><th>O que mede</th><th>Onde aparece</th><th>Última leitura</th><th>Atualização</th></tr>' +
     tabela.map(([nome, mede, [onde, href], d, auto, ancora]) => `<tr><td><a class="prod-t" href="#${ancora}">${esc(nome)}</a></td><td>${esc(mede)}</td><td><a href="${href}">${esc(onde)}</a></td>
-      <td class="num"><b>${quando(d)}</b></td><td><span class="fresco ${auto ? '' : 'velho'}">${auto ? 'sozinha' : 'alguém baixa o arquivo'}</span></td></tr>`).join('');
+      <td class="num"><b>${quando(d)}</b></td><td><span class="fresco ${auto ? '' : 'velho'}">${auto ? 'sozinha' : auto === null ? 'parada, espera a API oficial' : 'alguém baixa o arquivo'}</span></td></tr>`).join('');
   for (const b of document.querySelectorAll('[data-fonte-tipo]')) b.onclick = () => {
     fonteTipo = b.dataset.fonteTipo;
     for (const o of document.querySelectorAll('[data-fonte-tipo]')) o.setAttribute('aria-pressed', String(o === b));

@@ -1,0 +1,20 @@
+name: Monitor de preços (conferir a API do AliExpress)
+# REP-0026: só à mão, pelo botão "Run workflow", depois de criar os segredos ALIEXPRESS_APP_KEY e ALIEXPRESS_APP_SECRET.
+# Não grava nada no repositório: mostra se a chave funciona e quantos anúncios servem de comparação.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python projects/REP-0026-monitor-precos/coleta/aliexpress_api.py conferir pecas
+        env:
+          ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
+          ALIEXPRESS_APP_SECRET: ${{ secrets.ALIEXPRESS_APP_SECRET }}

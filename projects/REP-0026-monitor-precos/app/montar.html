@@ -587,8 +587,10 @@ function opcoesRAM(itens) {
   });
 }
 // ---- memória da China (AliExpress): a leitura da página "Importar", com imposto de importação e ICMS já somados
+const VALE_CHINA = 14;   // dias que uma leitura da China vale no montador
 function opcoesChina(custos) {
   const dia = custos.filter(l => l.origem === 'China').map(l => l.data).sort().at(-1);
+  if (!dia || (Date.now() - parseData(dia)) / 864e5 > VALE_CHINA) return [];   // preço velho não entra na conta de hoje
   let linhas = custos.filter(l => l.origem === 'China' && l.data === dia && /^DDR[45]$/.test(l.tipo) && +l.gb > 0 && +l.importado_brl > 0)
     // Anúncio com várias capacidades no título ("16gb/32gb", "48 64 96GB") mostra o preço da menor: fica de fora.
     .filter(l => !/\d+\s*gb\s*\/\s*\d+\s*gb|\b\d{2}\s+\d{2}\s+\d{2,3}\s*gb/i.test(l.titulo));
@@ -605,6 +607,7 @@ function opcoesChina(custos) {
       p: {gb, ddr: l.tipo}, hist: {pg: 'ram', cat: `${gb}gb-${l.tipo.toLowerCase()}`}};
   });
 }
+const temChina = () => D.opts.ram.some(o => o.china);
 const nacionais = slot => D.opts[slot].filter(o => !o.china);
 
 // ---- placa-mãe, fonte, gabinete, cooler, monitor e HD: produto por produto, como as outras.
@@ -1519,7 +1522,7 @@ function textoOnde(o, c, aqui) {
   if (o.id === 'mistura') {
     const m = grupo('mala'), ch = grupo('china'), fica = TODOS.map(s => s.id).filter(k => opc(k)?.preco > 0 && !D.compras[k] && !c.fora[k]);
     t = !c.la.length ? 'Comprar tudo no Brasil já é o mais barato.' : [m.length && `<b>Traga dos EUA</b>: ${nomes(m)}`, ch.length && `<b>Peça da China</b>: ${nomes(ch)}`, fica.length && `<b>Compre aqui</b>: ${nomes(fica)}`].filter(Boolean).join('. ') + '.';
-    t += ' A China só tem preço de memória; nas outras peças a comparação é entre Brasil e EUA.';
+    t += ' ' + (temChina() ? 'A China só tem preço de memória; nas outras peças a comparação é entre Brasil e EUA.' : 'Sem preço recente da China, a comparação é entre Brasil e EUA.');
   } else {
     const semPreco = c.falta.filter(k => o.id === 'china' || !SO_AQUI.includes(k)), grandes = c.falta.filter(k => !semPreco.includes(k));
     t = c.la.length ? `${ONDE[o.id].frase.replace(/^c/, 'C')}, o PC sai <b class="${dif < 0 ? 'desce' : 'sobe'}">${reais0(Math.abs(dif))} mais ${dif < 0 ? 'barato' : 'caro'}</b> que tudo no Brasil.` : `Nenhuma peça deste PC tem preço ${o.sem}: o total é o do Brasil.`;
@@ -1595,7 +1598,7 @@ function desenharCombos() {
   }
   const min = Math.min(...linhas.flatMap(l => l.v)), atual = l => TODOS.every(s => l.e[s.id] === D.esc[s.id]);
   $('#combos-t').innerHTML = `<table><tr><th>Processador + placa de vídeo</th>${ONDES.map(o => `<th class="num">${{mala: 'EUA, mala', eua: 'EUA, entrega', mistura: 'Mistura'}[o.id] || o.nome}</th>`).join('')}</tr>${linhas.map((l, i) => `<tr><th scope="row">${l.c}${l.g ? ' + ' + l.g : ''}<small>${esc(opcDe(l.e, 'cpu').curto)}${l.g ? ' + ' + esc(opcDe(l.e, 'gpu').curto) : ''}</small>${atual(l) ? '<small>o PC da tela</small>' : `<small>${difDesemp(l.e)}</small>`}</th>${l.v.map((v, k) => `<td class="num${v <= min + 1 ? ' menor' : ''}"><button type="button" data-i="${i}" data-k="${ONDES[k].id}" aria-pressed="${atual(l) && ONDES[k].id === D.onde}" aria-label="${reais0(v)}"><span class="rs">R$ </span>${reais0(v).slice(3)}</button></td>`).join('')}</tr>`).join('')}</table>`;
-  $('#combos-n').textContent = `Total do PC inteiro em reais, ${semImposto() ? 'sem' : 'com'} o imposto brasileiro. Toque num valor para ver aquele PC. Peça sem preço num lugar entra com o do Brasil: na China só há preço de memória.`;
+  $('#combos-n').textContent = `Total do PC inteiro em reais, ${semImposto() ? 'sem' : 'com'} o imposto brasileiro. Toque num valor para ver aquele PC. Peça sem preço num lugar entra com o do Brasil: ${temChina() ? 'na China só há preço de memória' : 'da China não há leitura recente'}.`;
   for (const b of $('#combos-t').querySelectorAll('button')) b.onclick = () => aplicarPC(linhas[b.dataset.i].e, b.dataset.k, null);
 }
 
@@ -1906,7 +1909,7 @@ const naLoja = slot => D.opts[slot].some(o => o.fonte === 'kabum') ? `Preço à 
 const SUB = {
   cpu: () => 'Separados pelo encaixe (soquete): a placa-mãe precisa ser do mesmo.',
   mb: () => 'Separadas pelo encaixe do processador. A letra diz o porte: A e H são simples, B é intermediária, X e Z são completas.',
-  ram: () => `DDR4 e DDR5 não se misturam: quem decide é a placa-mãe. Dois pentes (kit) rendem mais que um.${D.opts.ram.some(o => o.china) ? ` Os grupos "da China" são anúncios do AliExpress, ${semImposto() ? 'sem o imposto brasileiro' : 'já com imposto de importação e ICMS'}.` : ''}`,
+  ram: () => `DDR4 e DDR5 não se misturam: quem decide é a placa-mãe. Dois pentes (kit) rendem mais que um.${temChina() ? ` Os grupos "da China" são anúncios do AliExpress, ${semImposto() ? 'sem o imposto brasileiro' : 'já com imposto de importação e ICMS'}.` : ''}`,
   gpu: () => 'Agrupadas pelo chip. Placas com o mesmo chip rendem quase igual; muda o tamanho, o barulho e o visual.',
   ssd: () => 'NVMe encaixa direto na placa-mãe e é bem mais rápido que SATA.',
   psu: () => { const c = consumo(D.esc); return `${c ? `Para as peças escolhidas, <b>${c.rec} W ou mais</b>. ` : ''}O selo 80 Plus (Bronze, Gold, Platinum) diz o quanto ela desperdiça em calor.`; },
