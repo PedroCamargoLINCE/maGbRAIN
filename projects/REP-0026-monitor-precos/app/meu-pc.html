@@ -6,7 +6,7 @@
 <title>Monitor de preços: meu PC</title>
 <meta name="description" content="Acompanhe o preço do PC que você está montando: total dia a dia, o que comprar agora, o que esperar, o que trazer dos EUA e aviso por e-mail.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23f">
+<link rel="stylesheet" href="painel.css?v=2026-12-24a">
 <style>
 .topo-pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:stretch}
 .total-pc{display:flex;flex-direction:column}
@@ -70,9 +70,9 @@ td .selo{font-size:.74rem}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23f"></script>
-<script src="seguir.js?v=2026-12-23f"></script>
-<script src="meupc.js?v=2026-12-23f"></script>
+<script src="painel.js?v=2026-12-24a"></script>
+<script src="seguir.js?v=2026-12-24a"></script>
+<script src="meupc.js?v=2026-12-24a"></script>
 <script>barra('meupc');</script>
 <main>
 <div class="cabeca"><div><h1>Meu PC</h1><p class="quando" id="estado"></p></div></div>
@@ -126,7 +126,7 @@ td .selo{font-size:.74rem}
   <h2 id="t-eua">Alguém vai aos EUA?</h2>
   <p class="sub">O que mais compensa trazer na mala, entre as peças que faltam, sem deixar o imposto comer a economia.</p>
   <div class="painel">
-    <div class="opc"><label>Viajantes <input type="number" id="viaj" min="1" max="9" value="1"></label><label class="destino">Para onde vai <select id="destino"></select></label><label id="tax-l" hidden>Imposto da loja (sales tax) <input type="number" id="tax" min="0" max="15" step="any"> %</label></div>
+    <div class="opc"><label>Viajantes <input type="number" id="viaj" min="1" max="9" value="1"></label><label class="destino">Para onde vai <select id="destino"></select></label><label id="tax-l" hidden>Imposto da loja (sales tax) <input type="number" id="tax" min="0" max="15" step="any"> %</label><div id="imposto"></div></div>
     <p class="eua-r" id="eua-r"></p>
     <div class="rolagem" id="eua-t"></div>
     <div class="acoes" id="eua-a"></div>
@@ -319,8 +319,8 @@ function desenharEUA() {
   }).filter(Boolean);
   $('#eua').hidden = !v.length;
   if (!v.length) return;
-  const m = melhorMala(v, {cota: E.cota, viajantes, ptax: E.ptax}), sim = new Set(m.ids);
-  $('#eua-r').innerHTML = m.ids.length ? `Traga ${esc(emLista(m.ids.map(k => min(v[k].i))))}: economia de <b class="desce">${r0(m.economia)}</b>${m.imposto ? `, já pagando ${r0(m.imposto)} de imposto por passar da cota` : ', dentro da cota'}.` : 'Com os preços de hoje, não compensa trazer nenhuma das peças que faltam.';
+  const m = melhorMala(v, {cota: semImposto() ? Infinity : E.cota, viajantes, ptax: E.ptax}), devido = excessoDaCota(m.ids.map(k => v[k].usd), E.cota, viajantes) * 0.5 * E.ptax, sim = new Set(m.ids);
+  $('#eua-r').innerHTML = m.ids.length ? `Traga ${esc(emLista(m.ids.map(k => min(v[k].i))))}: economia de <b class="desce">${r0(m.economia)}</b>${m.imposto ? `, já pagando ${r0(m.imposto)} de imposto por passar da cota` : devido ? `, sem contar ${r0(devido)} de imposto por passar da cota` : ', dentro da cota'}.` : 'Com os preços de hoje, não compensa trazer nenhuma das peças que faltam.';
   $('#eua-t').innerHTML = `<table><tr><th>Peça</th><th>Nos EUA</th><th class="num">Na mala</th><th class="num">Aqui</th><th class="num">Diferença</th><th></th></tr>${v.map((x, k) => `<tr><td>${esc(nomeTipo(x.i))}</td><td><div class="prod-t"><a href="${esc(x.e.link)}" target="_blank" rel="noopener">${esc(x.e.nome)}</a></div><div class="prod-m">${x.igual ? 'mesmo produto' : '≈ parecido, o mais barato do tipo'} · ${esc(x.e.loja.replace(' (in store)', ', loja física'))}${longeDoDestino(x.e.loja, destino) ? ' <b class="sobe">(não há perto do seu destino)</b>' : ''}</div></td>
     <td class="num" data-l="Na mala">${r0(x.brl)}<br><small>${USD(x.usd, 2)}</small></td><td class="num" data-l="Aqui">${r0(x.i.preco)}</td><td class="num" data-l="Diferença"><b class="${x.economia > 0 ? 'desce' : 'sobe'}">${x.economia > 0 ? '−' : '+'}${r0(Math.abs(x.economia))}</b></td><td>${sim.has(k) ? '<span class="selo queda">Traga</span>' : x.economia > 0 ? '<span class="selo">Não cabe bem</span>' : '<span class="selo">Compre aqui</span>'}</td></tr>`).join('')}</table>`;
   $('#eua-a').innerHTML = m.ids.length ? '<button type="button" class="botao cheio" id="eua-lista">Pôr na lista de compras</button><a class="botao" href="comprar-eua.html#lista">Abrir a lista dos EUA</a>' : '<a class="botao" href="comprar-eua.html">Ver outros preços dos EUA</a>';
@@ -329,6 +329,7 @@ function desenharEUA() {
   if (b) b.onclick = () => { const s = lerLS('monitor-eua', {}), ids = m.ids.map(k => v[k].e.id); gravarLS('monitor-eua', {...s, viaj: viajantes, lista: [...(s.lista || []).filter(id => !ids.includes(id)), ...ids]}); b.textContent = 'Pronto, está na lista'; b.disabled = true; };
 }
 $('#viaj').oninput = desenharEUA;
+ligarImposto($('#imposto'), desenharEUA);
 ligarDestino($('#destino'), $('#tax-l'), $('#tax'), () => desenharEUA());
 aoTrocarTema = () => { if (D.pc && D.itens.length) desenhar(); };
 addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(() => { if (D.itens.length) desenharTotal(); }, 150); });

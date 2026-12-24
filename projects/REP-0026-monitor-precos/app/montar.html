@@ -6,7 +6,7 @@
 <title>Monte seu PC · Monitor de preços de peças</title>
 <meta name="description" content="Escolha processador, placa de vídeo, memória e o resto e veja quanto o PC sai hoje no Brasil, se as peças encaixam e quanto ele custava antes da alta da memória.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23f">
+<link rel="stylesheet" href="painel.css?v=2026-12-24a">
 <style>
 /* ---------------------------------------------------------------- montador: só nesta página */
 .m-cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:20px}
@@ -55,6 +55,30 @@
 .viagem-l a{font-weight:700}
 #notas-desempenho{scroll-margin-top:64px}
 .viagem-l .link-fora{margin-left:0}
+
+/* marca e lugar de compra */
+.escolhas{margin:22px 0 0;padding:18px 20px;border-radius:18px;border:1px solid var(--linha);background:var(--sup)}
+.escolhas[hidden]{display:none}
+.esc-topo2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:12px}
+.esc-topo2 h2,.marcas h3{margin:0;font-size:1.15rem} .marcas h3{font-size:.95rem}
+.ondes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.onde,.marca-b{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:11px 13px;border-radius:13px;border:1px solid var(--linha);background:var(--papel);cursor:pointer;min-width:0}
+.onde:hover,.marca-b:hover{border-color:var(--tinta-2)}
+.onde[aria-pressed="true"],.marca-b[aria-pressed="true"]{border-color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta);background:var(--realce)}
+.onde b,.marca-b b{font-size:.9rem;line-height:1.25}
+.onde .v{font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.onde small,.marca-b small{font-size:.78rem;color:var(--tinta-2);line-height:1.35}
+.onde small.falta{color:var(--sobe);font-weight:600}
+.onde-n{margin:12px 0 0;font-size:.88rem;line-height:1.5;max-width:90ch}
+.onde-c{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:.86rem;font-weight:600;color:var(--tinta-2)}
+.onde-c label{display:flex;align-items:center;gap:8px;max-width:100%} .onde-c select{min-width:0;max-width:100%} .onde-c input{width:64px;padding:7px 9px;border:1px solid var(--linha);border-radius:10px;background:var(--sup);color:var(--tinta);font:inherit}
+.marcas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-top:18px;padding-top:16px;border-top:1px solid var(--grade)}
+.marcas>div>div{display:flex;gap:8px;margin-top:8px} .marca-b{flex:1 1 0}
+.combos{margin-top:16px} .combos table{font-variant-numeric:tabular-nums} .combos td,.combos th{padding:7px 8px}
+.combos td button{border:0;background:none;padding:4px 6px;font:inherit;font-weight:600;color:var(--tinta);cursor:pointer;border-radius:8px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;white-space:nowrap}
+.combos td button:hover{background:var(--grade)} .combos td button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);text-decoration:none}
+.combos td.menor button{color:var(--desce);font-weight:800} .combos td.menor button[aria-pressed="true"]{color:var(--papel)}
+.combos th[scope=row] small{display:block;font-weight:500;color:var(--tinta-2)}
 
 /* peças + resumo */
 .montagem{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start;margin-top:26px}
@@ -199,6 +223,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 
 @media (max-width:1020px){
   .prontos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ondes{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pronto.zero{grid-column:1/-1;flex-direction:row;gap:10px;padding:11px}
   .pronto.zero .p-ico{margin:0}
 }
@@ -223,6 +248,7 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
   .fora{margin:0 12px 12px 12px;padding:12px}
   .fora-campos label{flex-wrap:wrap}
   .orc{padding:12px}
+  .escolhas{padding:14px 12px} .ondes{grid-template-columns:repeat(2,minmax(0,1fr))} .onde.larga{grid-column:1/-1} .marcas{grid-template-columns:minmax(0,1fr)} .combos td,.combos th{padding:6px 3px;font-size:.78rem} .combos td button{padding:4px 2px} .combos .rs{display:none} .combos th.num{font-size:.72rem;white-space:normal;vertical-align:bottom}
   .orc-f .orc-r small{display:block;margin:4px 0 0}
   .orc-f .botao{margin-left:0;flex:1 1 100%} .orc.feito{padding:16px} .orc-res .acoes .botao{flex:1 1 100%}
   .link-fora{margin-left:0}
@@ -242,9 +268,9 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23f"></script>
-<script src="seguir.js?v=2026-12-23f"></script>
-<script src="meupc.js?v=2026-12-23f"></script>
+<script src="painel.js?v=2026-12-24a"></script>
+<script src="seguir.js?v=2026-12-24a"></script>
+<script src="meupc.js?v=2026-12-24a"></script>
 <script>barra('montar');</script>
 <main>
 <div class="m-cab">
@@ -264,6 +290,8 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
       <h2 id="t-orc" class="orc-r" style="margin:0">Quanto você quer gastar? <small>A página monta o melhor PC que cabe, com o que está à venda hoje.</small></h2>
       <label class="dolar">Até <span><i>R$</i><input type="text" id="orc-valor" inputmode="numeric" placeholder="5.000" autocomplete="off" aria-label="Quanto quer gastar, em reais"></span></label>
       <div class="pilulas orc-uso" role="group" aria-label="Para quê" id="orc-uso"></div>
+      <label class="dolar">Processador <select id="pref-cpu"><option value="">Tanto faz</option><option>AMD</option><option>Intel</option></select></label>
+      <label class="dolar">Placa de vídeo <select id="pref-gpu"><option value="">Tanto faz</option><option>NVIDIA</option><option>AMD</option></select></label>
       <label class="com-tela"><input type="checkbox" id="orc-tela"> Preciso de um monitor, dentro desse valor</label>
       <p class="nota" id="orc-pago" style="flex:1 1 100%;margin:0" hidden></p>
       <button type="submit" class="botao cheio">Montar o melhor PC</button>
@@ -274,6 +302,19 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
     <h2 id="t-prontos" class="prontos-t">Ou comece por um PC pronto e troque o que quiser</h2>
     <div class="prontos" id="prontos"></div>
   </div>
+</section>
+
+<section class="escolhas" id="escolhas" aria-labelledby="t-onde" hidden>
+  <div class="esc-topo2"><h2 id="t-onde">Onde comprar</h2><div id="imposto"></div></div>
+  <div class="ondes" id="ondes" role="group" aria-labelledby="t-onde"></div>
+  <p class="onde-n" id="onde-n" aria-live="polite"></p>
+  <div class="onde-c" id="onde-c">
+    <label>Destino nos EUA <select id="onde-dest"></select></label>
+    <label id="onde-taxl" hidden>Sales tax % <input type="number" id="onde-tax" min="0" max="15" step="any"></label>
+    <label>Viajantes <input type="number" id="onde-viaj" min="1" max="9" step="1"></label>
+  </div>
+  <div class="marcas" id="marcas"></div>
+  <details class="mais combos" id="combos"><summary>Comparar todas as marcas em todos os lugares</summary><div class="rolagem" id="combos-t"></div><p class="nota" id="combos-n"></p></details>
 </section>
 
 <div class="montagem">
@@ -326,6 +367,11 @@ dialog.escolha::backdrop{background:rgb(10 16 32/.55)}
       <p>O consumo estimado soma o pico do processador (o limite de potência do fabricante), a potência da placa de vídeo e 60 W para placa-mãe, memória, SSD e ventoinhas. A fonte recomendada tem 40% de folga sobre isso, arredondada para cima, com no mínimo 400 W. É uma conta de segurança, parecida com a recomendação dos fabricantes das placas de vídeo; o PC não consome isso o tempo todo.</p></details>
     <details><summary>Peças compradas fora do Brasil</summary>
       <p>Em cada peça, "Comprar fora ou já tem?" deixa pôr o preço da loja em dólar. China: loja certificada no Remessa Conforme (como o AliExpress), que cobra em reais. EUA com entrega: loja que cobra em dólar no cartão (com IOF) e não é certificada. Nos dois, a conta é a mesma da página <a href="internacional.html">Importar</a>: imposto de importação pela regra em vigor, ICMS do estado por dentro e o dólar PTAX do último dia lido. EUA na mala: preço com o imposto da loja (sales tax) do destino escolhido, ou sem, se a loja não cobrar, e IOF; cada viajante traz até US$ 1.000 sem imposto, e o que passar paga 50%. EUA na mala sem imposto: o mesmo preço, sem imposto na volta e fora da cota, como quando alguém tira a peça da caixa e traz junto das próprias coisas (pela regra, peça de computador não é bem de uso pessoal; se a mala for fiscalizada, entra na cota). "Já tenho" tira a peça do total, mas ela continua contando para o encaixe e para a fonte. Nas memórias, os grupos "da China" são anúncios do AliExpress lidos pelo monitor, já com imposto. Frete, garantia e voltagem ficam por sua conta.</p></details>
+    <details id="como-onde"><summary>Como saem os totais do Brasil, dos EUA, da China e da mistura</summary>
+      <p>O PC é o mesmo nos cinco totais. Em cada lugar, a página procura o mesmo produto; se não achar, usa o parecido mais barato: mesmo modelo de processador, mesmo chip e memória de vídeo, mesma capacidade ou mesma potência e selo. Peça sem preço num lugar entra com o preço do Brasil, e o cartão diz quantas são. EUA na mala: sales tax do destino, IOF do cartão e 50% sobre o que passar da cota de US$ 1.000 por viajante; gabinete, cooler e monitor não vão na mala. EUA com entrega: 60% de imposto de importação, ICMS e IOF, só com lojas que vendem pela internet; o frete não está na conta, porque depende da loja. China: por enquanto só há leitura de memória RAM. Para outra peça, abra "Comprar fora ou já tem?" e ponha o preço do anúncio. A mistura testa todas as combinações entre Brasil, China e mala, com a cota já na conta, e fica com a mais barata. A entrega dos EUA não entra nela, por causa do frete.</p>
+      <p>"Sem imposto" tira só os impostos cobrados no Brasil: importação, ICMS e o que passa da cota. Sales tax e IOF continuam, porque são cobrados na compra. É o preço para comparar as lojas; pela regra, a encomenda paga imposto na entrega, e o que passa da cota precisa ser declarado.</p></details>
+    <details><summary>Como a troca de marca escolhe a peça</summary>
+      <p>Ao tocar em outra marca, o montador procura a peça mais barata daquela marca que deixa o PC com pelo menos 90% do desempenho de agora, no uso escolhido. Se nenhuma chega lá, fica com a mais forte que encaixa. Trocar o processador de marca troca também a placa-mãe e, se precisar, a memória e o cooler: essas trocas já estão no total mostrado.</p></details>
     <details><summary>Como o montador escolhe as peças pelo orçamento</summary>
       <p>Começa pelo PC mais barato que encaixa e serve para o uso escolhido (por exemplo, para jogos: placa de vídeo, 16 GB de memória e SSD de 480 GB ou mais). Depois, enquanto o dinheiro der, faz a troca que mais aumenta o desempenho por real gasto: processador, placa de vídeo, memória ou SSD, com placa-mãe, memória, fonte e cooler trocados junto quando precisa. Para quando nada mais cabe ou quando a troca rende menos de 0,5% a mais por R$ 1.000 (2% no estudo e escritório, em que um PC simples já dá conta). As notas de placa de vídeo e processador vêm de testes publicados (veja abaixo). O peso de cada peça em cada uso, e o da memória e do SSD, é uma regra nossa: por isso os "% mais desempenho" são estimativa e servem para comparar uma peça com outra, não para prever quadros por segundo. Placa-mãe, fonte (com 80 Plus), gabinete (com duas ventoinhas, se houver placa de vídeo) e cooler ficam no mais barato que funciona. Se você marcar que precisa de monitor, o mais barato que serve para o uso sai do valor antes: Full HD para estudo, Full HD de 100 Hz ou mais para jogos em Full HD, 2K de 120 Hz ou mais para jogos em 2K, e 2K ou 4K para edição. HD não entra na conta. "Onde vale gastar mais", no resumo, usa as mesmas contas no PC que está na tela.</p></details>
     <details id="notas-desempenho"><summary>De onde vêm as notas de desempenho</summary>
@@ -442,7 +488,9 @@ const IC = {
 };
 const svgP = (paths, w = 18) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
-const D = {opts: {}, por: {}, pg: {}, esc: {}, compras: {}, pronto: null, fora: {}, icms20: false, aberto: null};
+const D = {opts: {}, por: {}, pg: {}, esc: {}, compras: {}, pronto: null, fora: {}, onde: 'br', pref: {}, icms20: false, aberto: null};
+// Peças da marca pedida no formulário do orçamento (D.pref), ou todas.
+const daMarca = slot => D.pref[slot] ? D.opts[slot].filter(o => o.marca === D.pref[slot]) : D.opts[slot];
 const sem = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const reais = v => BRL(v);
 const reais0 = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
@@ -551,7 +599,7 @@ function opcoesChina(custos) {
   return linhas.map(l => {
     const gb = +l.gb, usd = +l.preco_usd, primeira = l.titulo.trim().split(/\s+/)[0];
     const marca = /^[A-Z][A-Za-z-]{2,}$/.test(primeira) && !/^(DDR\d|Desktop|Memoria|Memory|Ram|New|High|Highly|Eco|Garden|Outdoor|Black|Gaming|Suitable|For|USA|RGB|Flare|Micron)$/i.test(primeira) ? primeira : 'Memória';
-    return {id: 'ali' + l.id, slot: 'ram', china: true, nome: `${marca} ${l.tipo} ${gb} GB (AliExpress)`, curto: `${gb} GB ${l.tipo} da China`, preco: +l.importado_brl,
+    return {id: 'ali' + l.id, slot: 'ram', china: true, nome: `${marca} ${l.tipo} ${gb} GB (AliExpress)`, curto: `${gb} GB ${l.tipo} da China`, preco: semImposto() ? usd * l.ptax : +l.importado_brl, comImp: +l.importado_brl, semImp: usd * l.ptax,
       fonte: 'ali', link: l.copia, titulo: l.titulo, dia: l.data, usd, ii: +l.ii_brl, icms: +l.icms_brl,
       grupo: `${l.tipo} · ${gb} GB · da China`, marca: l.tipo, det: [`${gb} GB`, l.tipo, 'da China', `US$ ${usd.toLocaleString('pt-BR', {minimumFractionDigits: 2})} + imposto`],
       p: {gb, ddr: l.tipo}, hist: {pg: 'ram', cat: `${gb}gb-${l.tipo.toLowerCase()}`}};
@@ -719,13 +767,14 @@ async function carregar() {
   D.usoSel = (doLink || salvo)?.orc?.uso || 'jogos1080';
   if (doLink && doLink.orc && !Object.keys(doLink.esc).length) {
     // Link só com o orçamento (#orc=5000&uso=jogos1080): monta na hora, com os preços do dia.
+    D.pref = doLink.pref; D.onde = doLink.onde;
     porNoFormulario(doLink.orc);
     $('#conteudo').hidden = false;
     aplicarOrcamento(doLink.orc.valor, doLink.orc.uso, true, doLink.orc.tela);
     return;
   }
   if (inicio && Object.keys(inicio.esc).length) {
-    D.esc = inicio.esc; D.pronto = inicio.pronto; D.fora = inicio.fora || {}; D.icms20 = inicio.icms20;
+    D.esc = inicio.esc; D.pronto = inicio.pronto; D.fora = inicio.fora || {}; D.icms20 = inicio.icms20; D.onde = inicio.onde; D.pref = inicio.pref;
     if (inicio.orc) { 
       D.orc = inicio.orc; porNoFormulario(inicio.orc);
       // Acima do valor: refaz a conta para saber se este ainda é o PC mais barato que serve.
@@ -759,15 +808,20 @@ function lerLink(s) {
   }
   const valor = Math.round(+q.get('orc')), uso = q.get('uso');
   const orc = valor > 0 && USOS[uso] ? {valor, uso, ...(q.get('tela') === '1' && {tela: true})} : null;
-  return {esc, pronto: q.get('pronto'), faltou, fora, icms20: q.get('icms') === '20', orc};
+  const pref = {}, onde = ONDES.some(o => o.id === q.get('onde')) ? q.get('onde') : 'br';
+  for (const [slot, k] of [['cpu', 'mcpu'], ['gpu', 'mgpu']]) if (FILTROS[slot].includes(q.get(k))) pref[slot] = q.get(k);
+  return {esc, pronto: q.get('pronto'), faltou, fora, icms20: q.get('icms') === '20', orc, onde, pref};
 }
 function salvar() {
   const q = new URLSearchParams();
   if (D.pronto) q.set('pronto', D.pronto);
   for (const t of TODOS) if (D.esc[t.id]) q.set(t.id, D.esc[t.id]);
-  const fora = Object.entries(D.fora).filter(([k, f]) => D.esc[k] && f.modo !== 'br').map(([k, f]) => [k, f.modo, f.usd || '', f.semTax ? 1 : ''].join('~').replace(/~+$/, ''));
+  const fora = Object.entries(D.fora).filter(([k, f]) => D.esc[k] && !f.auto && (f.modo !== 'br' || D.onde !== 'br')).map(([k, f]) => [k, f.modo, f.usd || '', f.semTax ? 1 : ''].join('~').replace(/~+$/, ''));
   if (fora.length) q.set('fora', fora.join('_'));
   if (D.icms20) q.set('icms', '20');
+  if (D.onde !== 'br') q.set('onde', D.onde);
+  if (D.pref.cpu) q.set('mcpu', D.pref.cpu);
+  if (D.pref.gpu) q.set('mgpu', D.pref.gpu);
   if (D.orc && !D.orc.semPc) { q.set('orc', D.orc.valor); q.set('uso', D.orc.uso); if (D.orc.tela) q.set('tela', '1'); }
   const s = q.toString();
   history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
@@ -814,7 +868,7 @@ function placaPara(cpu, {gb = 16, so = null, nivel = null, chip = null} = {}) {
   });
 }
 const ramBarata = (ddr, gb) => travada('ram') ? (ddr.includes(travada('ram').p.ddr) ? travada('ram') : null) : lembrar(`ram|${ddr}|${gb}`, () => maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb === gb)));
-const gpuBarata = min => travada('gpu') || lembrar(`gpu|${min}`, () => maisBarato(D.opts.gpu.filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min)));
+const gpuBarata = min => travada('gpu') || lembrar(`gpu|${min}|${D.pref.gpu || ''}`, () => maisBarato(daMarca('gpu').filter(o => o.id !== 'nenhuma' && desempGPU(o) >= min)));
 // Fonte: a mais barata com a potência recomendada e selo 80 Plus (sem selo, só se a pessoa escolher).
 function fontePara(w, selos) {
   if (travada('psu')) return travada('psu');
@@ -1036,8 +1090,8 @@ function serve(esc, uso) {
 function trocas(esc, uso, enxuto) {
   const cands = [];
   const porGrupo = (v, chave = o => o.grupo) => Object.values(v.reduce((m, o) => { const k = chave(o); if (!m[k] || o.preco < m[k].preco) m[k] = o; return m; }, {}));
-  for (const o of D.opts.cpu) cands.push(['cpu', o]);
-  for (const o of porGrupo(D.opts.gpu, o => `${o.grupo} ${o.p.vram}`)) cands.push(['gpu', o]);
+  for (const o of daMarca('cpu')) cands.push(['cpu', o]);
+  for (const o of porGrupo(daMarca('gpu'), o => `${o.grupo} ${o.p.vram}`)) cands.push(['gpu', o]);
   for (const o of porGrupo(nacionais('ram'))) cands.push(['ram', o]);
   for (const o of porGrupo(D.opts.ssd)) cands.push(['ssd', o]);
   const base = desempenho(esc, uso), custo = custoPC(esc), out = [];
@@ -1064,11 +1118,11 @@ function montarPorOrcamento(valor, uso) {
 }
 function montarNoValor(valor, uso) {
   let melhor = null;
-  for (const cpu of D.opts.cpu) {
+  for (const cpu of daMarca('cpu')) {
     const U = USOS[uso], esc = {cpu: cpu.id};
     const ddr = SOQUETES[cpu.p.soq].ddr;
     esc.ram = travada('ram')?.id || maisBarato(nacionais('ram').filter(o => ddr.includes(o.p.ddr) && o.p.gb >= U.ramMin))?.id;
-    esc.gpu = travada('gpu') ? travada('gpu').id : U.semGpu && cpu.p.video ? 'nenhuma' : gpuBarata(U.gpuMin)?.id;
+    esc.gpu = travada('gpu') ? travada('gpu').id : U.semGpu && cpu.p.video && !D.pref.gpu ? 'nenhuma' : gpuBarata(U.gpuMin)?.id;
     esc.ssd = travada('ssd')?.id || maisBarato(D.opts.ssd.filter(o => o.p.gb >= U.ssdMin * 0.9))?.id;
     const pc = esc.ram && esc.gpu && esc.ssd ? mover(esc, 'cpu', cpu.id, true) : null;
     if (pc && serve(pc, uso) && (!melhor || custoPC(pc) < custoPC(melhor))) melhor = pc;
@@ -1117,11 +1171,11 @@ const pctGanho = g => Math.max(1, Math.round(g * 100)) + '%';
 // O PC montado pelo orçamento em duas partes: a resposta (curta) e o porquê (vale também depois que a pessoa troca alguma peça).
 function textoOrcamento() {
   const O = D.orc, U = USOS[O.uso];
-  if (O.semPc) return {resposta: `Com as peças à venda hoje, não consegui montar um PC para ${U.curto}${nCompras() ? ' em volta do que você já comprou' : ''}.`, porque: ''};
-  const tela = O.tela ? opc('monitor') : null, total = custoPC(D.esc) + (tela?.preco || 0), sobra = O.valor - total;
+  if (O.semPc) return {resposta: `Com as peças à venda hoje, não consegui montar um PC para ${U.curto}${D.pref.cpu ? ` com processador ${D.pref.cpu}` : ''}${D.pref.gpu ? `${D.pref.cpu ? ' e' : ' com'} placa de vídeo ${D.pref.gpu}` : ''}${nCompras() ? ' em volta do que você já comprou' : ''}.`, porque: ''};
+  const tela = O.tela ? opc('monitor') : null, total = D.onde === 'br' ? custoPC(D.esc) + (tela?.preco || 0) : totalAgora(), sobra = O.valor - total;
   const pesos = SLOTS.map(s => ({s, v: D.compras[s.id] ? 0 : opc(s.id)?.preco || 0})).sort((a, b) => b.v - a.v);
   const maior = pesos[0];
-  const resposta = `Sai <b>${reais0(total)}</b>${tela ? ' com o monitor' : ''}` + (sobra >= 0 ? `. ${Math.round(sobra) === 1 ? 'Sobra' : 'Sobram'} <b>${reais0(sobra)}</b> dos ${reais0(O.valor)}.`
+  const resposta = `Sai <b>${reais0(total)}</b>${tela ? ' com o monitor' : ''}${D.onde === 'br' ? '' : `, ${ONDE[D.onde].frase}, ${semImposto() ? 'sem' : 'com'} imposto`}` + (sobra >= 0 ? `. ${Math.round(sobra) === 1 ? 'Sobra' : 'Sobram'} <b>${reais0(sobra)}</b> dos ${reais0(O.valor)}.`
     : `, <b class="sobe">${reais0(-sobra)} acima</b> dos ${reais0(O.valor)}${O.minimo && total - (tela?.preco || 0) <= O.minimo + 1 ? '. É o mais barato que encaixa e serve para isso hoje' : ''}.`);
   let t = nCompras() ? ` ${reais0(pagoAteAgora())} já foram pagos (${lista(Object.keys(D.compras).map(k => SLOT[k].min))}); o resto do dinheiro foi para o que falta.` : '';
   if (tela) t += ` O monitor de ${esc(tela.curto.replace(/ \(.*\)$/, ''))} leva ${reais0(tela.preco)}; o resto foi para o PC.`;
@@ -1141,7 +1195,7 @@ function textoOrcamento() {
   }
   return {resposta, porque: t.trim()};
 }
-function porNoFormulario(orc) { $('#orc-valor').value = orc.valor.toLocaleString('pt-BR'); $('#orc-tela').checked = !!orc.tela; D.usoSel = orc.uso; }
+function porNoFormulario(orc) { $('#orc-valor').value = orc.valor.toLocaleString('pt-BR'); $('#orc-tela').checked = !!orc.tela; D.usoSel = orc.uso; $('#pref-cpu').value = D.pref.cpu || ''; $('#pref-gpu').value = D.pref.gpu || ''; }
 function aplicarOrcamento(valor, uso, calado, comTela) {
   const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, orcAntes = D.orc;
   const tela = comTela ? travada('monitor') || telaPara(uso) : null, paraPC = valor - (tela?.preco || 0);
@@ -1251,18 +1305,25 @@ function importado(usd, certificada, cobraUsd) {
   const produto = usd * ptax * (1 + (cobraUsd ? D.imp.iof : 0));
   return {produto, ii: ii * ptax, icms: icmsBrl, icmsAliq: icms, aliq, total: produto + ii * ptax + icmsBrl};
 }
+// Preço em dólar com que a encomenda empata com um preço em reais daqui.
+function empate(brl, certificada, cobraUsd) {
+  const custa = usd => { const c = importado(usd, certificada, cobraUsd); return semImposto() ? c.produto : c.total; };
+  let a = 0, b = brl / D.imp.ptax;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (custa(m) > brl) b = m; else a = m; }
+  return Math.floor(a);
+}
 // Valor em dólar de uma peça trazida na mala (com sales tax), que conta para a cota de bagagem.
 const taxDaMala = f => { const d = lerDestino(); return f.semTax || !d.tax ? '' : ` + sales tax de ${taxaTxt(d.tax)} (${d.id === 'outro' ? 'o seu destino' : d.nome})`; };
 const usdMala = f => f.usd * (1 + (f.semTax ? 0 : lerDestino().tax / 100));
-function contaFora(slot) {
-  const f = D.fora[slot];
+const contaFora = slot => contaDe(D.fora[slot]);
+function contaDe(f) {
   if (!f || f.modo === 'br' || !D.imp) return null;
   if (f.modo === 'tenho') return {brl: 0};
   if (!(f.usd > 0)) return null;
   if (f.modo === 'mala') return {brl: usdMala(f) * D.imp.ptax * (1 + D.imp.iof), usdMala: usdMala(f)};
   if (f.modo === 'livre') return {brl: usdMala(f) * D.imp.ptax * (1 + D.imp.iof)};
   const c = importado(f.usd, f.modo === 'china', f.modo === 'eua');
-  return {brl: c.total, c};
+  return {brl: semImposto() ? c.produto : c.total, c};
 }
 // Preço da peça no total: o de fora, quando há conta; senão o daqui.
 function precoDe(slot) {
@@ -1276,39 +1337,43 @@ function mala() {
   if (!D.imp) return null;
   const itens = Object.keys(D.fora).filter(k => D.esc[k] && contaFora(k)?.usdMala);
   if (!itens.length) return null;
-  const usd = itens.reduce((t, k) => t + contaFora(k).usdMala, 0), excesso = Math.max(0, usd - D.imp.cota);
-  return {itens, usd, excesso, imposto: excesso * 0.5 * D.imp.ptax};
+  const v = itens.map(k => contaFora(k).usdMala), n = viajantes(), excesso = excessoDaCota(v, D.imp.cota, n), devido = excesso * 0.5 * D.imp.ptax;
+  return {itens, usd: v.reduce((a, b) => a + b, 0), excesso, devido, imposto: semImposto() ? 0 : devido, cota: D.imp.cota * n, n};
 }
+const viajantes = () => { const n = lerEUA().viaj; return n >= 1 && n <= 9 ? n : 1; };
 function textoConta(slot) {
   const f = D.fora[slot] || {modo: 'br'}, o = opc(slot), c = contaFora(slot);
   const valAqui = o && o.preco > 0 && !o.china ? (o.fonte === 'kabum' ? reais(o.preco) : reais0(o.preco)) : '';
   const aqui = valAqui ? `${o.fonte === 'kabum' ? 'Na KaBuM' : 'No Brasil, em média,'} sai ${valAqui}` : '';
   if (f.modo === 'br') return `Vale o preço daqui${valAqui ? ` (${valAqui})` : ''}. Escolha China ou EUA para pôr o preço em dólar e ver a conta com imposto, ou "Já tenho" para tirar do total.`;
   if (f.modo === 'tenho') return 'Fica fora do total, mas continua contando para o encaixe e para a fonte.';
-  if (!c) return `Ponha o preço da loja em dólar. Enquanto isso, o total usa o preço daqui.`;
+  if (!c) {
+    const encomenda = f.modo === 'china' || f.modo === 'eua';
+    return `Ponha o preço da loja em dólar. Enquanto isso, o total usa o preço daqui.${encomenda && valAqui ? ` Para empatar com os ${valAqui} daqui, ${semImposto() ? 'sem' : 'já com'} o imposto, precisa custar até <b>${emDolar(empate(o.preco, f.modo === 'china', f.modo === 'eua'))}</b> na loja, com o frete.` : ''}${f.modo === 'china' ? ` <a href="https://pt.aliexpress.com/w/wholesale-${encodeURIComponent(o.curto.replace(/[()]/g, '').replace(/\s+/g, '-'))}.html" target="_blank" rel="noopener">Procurar no AliExpress ${IC.externo}</a>` : ''}`;
+  }
   const dolar = `dólar a ${reais(D.imp.ptax)} (PTAX de ${dataBR(parseData(D.imp.dia))})`;
   let t;
   if (f.modo === 'livre') {
     t = `${emDolar(f.usd)}${taxDaMala(f)} no cartão, com IOF de ${pctTxt(D.imp.iof)}, ${dolar}: <b>${reais(c.brl)}</b>. Sem imposto na volta e fora da conta da cota de ${emDolar(D.imp.cota)}: a peça vem fora da caixa, junto com as coisas de quem viaja. Pela regra da Receita, peça de computador não é bem de uso pessoal; se a fiscalização parar a mala, ela entra na cota e o que passar paga 50%.`;
   } else if (f.modo === 'mala') {
     const m = mala();
-    t = `${emDolar(f.usd)}${taxDaMala(f)} no cartão, com IOF de ${pctTxt(D.imp.iof)}, ${dolar}: <b>${reais(c.brl)}</b>. Na volta, cada viajante traz até ${emDolar(D.imp.cota)} sem imposto; as peças na mala somam ${emDolar(m.usd)}${m.excesso ? `, ${emDolar(m.excesso)} acima da cota: 50% de imposto sobre isso, ${reais0(m.imposto)}, já no total` : ', dentro da cota'}.`;
+    t = `${emDolar(f.usd)}${taxDaMala(f)} no cartão, com IOF de ${pctTxt(D.imp.iof)}, ${dolar}: <b>${reais(c.brl)}</b>. Na volta, cada viajante traz até ${emDolar(D.imp.cota)} sem imposto; as peças na mala somam ${emDolar(m.usd)}${m.excesso ? `, ${emDolar(m.excesso)} acima da cota: 50% de imposto sobre isso, ${reais0(m.devido)}, ${semImposto() ? 'fora do total' : 'já no total'}` : ', dentro da cota'}.`;
   } else {
     const k = c.c, r = D.imp.regra;
     const ii = f.modo === 'china' ? (f.usd <= 50 ? `${pctTxt(r.ate50)} até US$ 50` : `${pctTxt(r.acima50)} acima de US$ 50${r.deducao_usd ? `, menos US$ ${r.deducao_usd}` : ''}`) : `${pctTxt(r.nao_certificada)}, loja fora do Remessa Conforme`;
-    t = `${emDolar(f.usd)} ${f.modo === 'eua' ? `no cartão, com IOF de ${pctTxt(D.imp.iof)}` : 'cobrados em reais'}, ${dolar}: ${reais(k.produto)} + imposto de importação ${reais(k.ii)} (${ii}) + ICMS ${reais(k.icms)} (${pctTxt(k.icmsAliq)}) = <b>${reais(c.brl)}</b>.`;
+    t = `${emDolar(f.usd)} ${f.modo === 'eua' ? `no cartão, com IOF de ${pctTxt(D.imp.iof)}` : 'cobrados em reais'}, ${dolar}: ${reais(k.produto)} + imposto de importação ${reais(k.ii)} (${ii}) + ICMS ${reais(k.icms)} (${pctTxt(k.icmsAliq)}) = <b>${reais(k.total)}</b>.${semImposto() ? ` Sem o imposto, como está no total agora: <b>${reais(k.produto)}</b>.` : ''} Frete não incluído.`;
   }
   if (aqui) { const d = c.brl - o.preco; t += ` ${aqui}: ${Math.abs(d) < 1 ? 'dá o mesmo' : d < 0 ? `comprar fora fica <b class="desce">${reais0(-d)} mais barato</b>` : `comprar fora fica <b class="sobe">${reais0(d)} mais caro</b>`}.`; }
   return t;
 }
 // Preço de hoje nos EUA (dados/eua, ver coleta/eua.py) para a peça escolhida: o mesmo produto ou, sem ele, o mais barato
 // com o mesmo chip, processador ou capacidade.
-function sugestaoEUA(slot) {
-  const o = opc(slot);
-  if (!o || o.fonte !== 'kabum') return null;
+function sugestaoEUA(slot, e = D.esc, linhas = D.eua) {
+  const o = opcDe(e, slot);
+  if (!o || !(o.fonte === 'kabum' || o.china)) return null;
   const grupo = {cpu: o.curto, gpu: o.curto, ssd: o.grupo, ram: `${o.p.ddr} ${o.p.gb} GB`, mb: o.curto, psu: o.curto, hd: o.grupo}[slot];
-  const r = acharNosEUA(D.eua, {peca: TIPO_DO_SLOT[slot], link: o.link, grupo, vram: slot === 'gpu' ? o.p.vram : null, ddr: slot === 'mb' ? o.p.ddr : null, formaMax: slot === 'mb' && opc('case') ? ORDEM_FORMA[opc('case').p.forma] : null});
-  return r && {p: r.e, texto: r.igual ? 'mesmo produto' : 'parecido mais barato'};
+  const cs = opcDe(e, 'case'), r = acharNosEUA(linhas, {peca: TIPO_DO_SLOT[slot], link: o.link, grupo, vram: slot === 'gpu' ? o.p.vram : null, ddr: slot === 'mb' ? o.p.ddr : null, formaMax: slot === 'mb' && cs ? ORDEM_FORMA[cs.p.forma] : null});
+  return r && {p: r.e, igual: r.igual, texto: r.igual ? 'mesmo produto' : 'parecido mais barato'};
 }
 function botaoEUA(slot, f) {
   const s = f.modo === 'china' ? null : sugestaoEUA(slot);
@@ -1319,7 +1384,7 @@ function painelFora(slot) {
   const modos = so ? ['tenho'] : Object.keys(MODOS);
   return `<div class="fora" data-fora="${slot}">
     <div class="fora-t">Onde ${ARTIGO[slot] === 'a' ? 'esta' : 'este'} ${esc(SLOT[slot].min)} vai ser comprad${ARTIGO[slot]}?</div>
-    <div class="pilulas fora-modo" role="group" aria-label="Onde comprar">${(so ? ['br', 'tenho'] : modos).map(m => `<button type="button" data-m="${m}" aria-pressed="${f.modo === m}">${so && m === 'br' ? 'Na China (preço já com imposto)' : MODOS[m].nome}</button>`).join('')}</div>
+    <div class="pilulas fora-modo" role="group" aria-label="Onde comprar">${(so ? ['br', 'tenho'] : modos).map(m => `<button type="button" data-m="${m}" aria-pressed="${f.modo === m}">${so && m === 'br' ? 'Na China' : MODOS[m].nome}</button>`).join('')}</div>
     ${['china', 'eua', 'mala', 'livre'].includes(f.modo) ? `<div class="fora-campos">
       <label class="dolar">Preço na loja <span><i>US$</i><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="${f.usd || ''}" aria-label="Preço na loja em dólar"></span></label>
       ${f.modo === 'mala' || f.modo === 'livre' ? `<label>Destino <select data-destino>${opcoesDestino(lerDestino().id)}</select></label>
@@ -1333,25 +1398,27 @@ function painelFora(slot) {
     <button type="button" class="botao leve fora-ok">Pronto</button>
   </div>`;
 }
+const aMao = slot => { const f = D.fora[slot]; D.fora[slot] = {modo: f.modo, usd: f.usd, semTax: f.semTax}; };   // deixa de seguir o cartão "Onde comprar"
 function ligarFora() {
   const el = document.querySelector('.fora');
   if (!el) return;
   const slot = el.dataset.fora;
   for (const b of el.querySelectorAll('.fora-modo button')) b.onclick = () => {
     const ant = D.fora[slot] || {};
-    D.fora[slot] = {...ant, modo: b.dataset.m};
-    if (b.dataset.m === 'br') delete D.fora[slot];
+    // Escolha feita à mão vale mais que a do cartão "Onde comprar"; por isso "No Brasil" também fica guardado quando o cartão é outro.
+    D.fora[slot] = {modo: b.dataset.m, usd: ant.usd, semTax: ant.semTax};
+    if (b.dataset.m === 'br' && D.onde === 'br') delete D.fora[slot];
     desenhar();
     document.querySelector(`.fora .fora-modo button[data-m="${b.dataset.m}"]`)?.focus({preventScroll: true});
     const inp = document.querySelector('.fora input[type=number]');
     if (inp && !inp.value && matchMedia('(pointer:fine)').matches) inp.focus({preventScroll: true});
   };
   const inp = el.querySelector('input[type=number]');
-  if (inp) inp.oninput = () => { D.fora[slot].usd = parseFloat(inp.value.replace(',', '.')) || null; atualizarPrecos(); };
+  if (inp) inp.oninput = () => { aMao(slot); D.fora[slot].usd = parseFloat(inp.value.replace(',', '.')) || null; atualizarPrecos(); };
   const us = el.querySelector('[data-eua]');
-  if (us) us.onclick = () => { D.fora[slot].usd = +us.dataset.eua; inp.value = us.dataset.eua; atualizarPrecos(); };
+  if (us) us.onclick = () => { aMao(slot); D.fora[slot].usd = +us.dataset.eua; inp.value = us.dataset.eua; atualizarPrecos(); };
   const st = el.querySelector('[data-semtax]');
-  if (st) st.onchange = () => { D.fora[slot].semTax = st.checked; atualizarPrecos(); };
+  if (st) st.onchange = () => { aMao(slot); D.fora[slot].semTax = st.checked; atualizarPrecos(); };
   const de = el.querySelector('[data-destino]');
   if (de) ligarDestino(de, el.querySelector('[data-taxl]'), el.querySelector('[data-tax]'), () => atualizarPrecos());
   const ic = el.querySelector('[data-icms]');
@@ -1363,15 +1430,173 @@ function ligarFora() {
 // Atualiza os números sem redesenhar a lista (o campo de dólar não perde o foco enquanto se digita).
 function atualizarPrecos() {
   const el = document.querySelector('.fora');
-  if (el) {
-    const slot = el.dataset.fora;
-    el.querySelector('.fora-conta').innerHTML = textoConta(slot);
-    const pr = document.querySelector(`.slot-b[data-slot="${slot}"] .slot-pr`);
-    if (pr) pr.innerHTML = preco(opc(slot), slot);
-  }
+  aplicarOnde();
+  if (el) el.querySelector('.fora-conta').innerHTML = textoConta(el.dataset.fora);
+  for (const s of TODOS) { const pr = document.querySelector(`.slot-b[data-slot="${s.id}"] .slot-pr`); if (pr && opc(s.id)) pr.innerHTML = preco(opc(s.id), s.id); }
+  desenharEscolhas();
   desenharResumo(conferir(D.esc));
   clearTimeout(window._t); window._t = setTimeout(desenharTempo, 250);
   salvar();
+}
+
+// ------------------------------------------------------------------ onde comprar: o mesmo PC em cada lugar
+// D.onde guarda o cartão escolhido. Ele preenche D.fora com entradas `auto`, refeitas a cada desenho; o que a pessoa escolheu
+// à mão numa peça (sem `auto`) vale mais e entra igual em todos os totais.
+const ONDES = [
+  {id: 'br', nome: 'Brasil', frase: 'comprando no Brasil'}, {id: 'mala', nome: 'EUA, na mala', frase: 'comprando nos EUA e trazendo na mala', sem: 'nos EUA'},
+  {id: 'eua', nome: 'EUA, com entrega', frase: 'comprando nos EUA com entrega', sem: 'nas lojas dos EUA que vendem pela internet'}, {id: 'china', nome: 'China', frase: 'comprando na China o que há lá', sem: 'na China'},
+  {id: 'mistura', nome: 'Mistura mais barata', frase: 'na mistura mais barata'},
+];
+const ONDE = Object.fromEntries(ONDES.map(o => [o.id, o]));
+const SO_AQUI = ['case', 'cooler', 'monitor'];   // grandes ou frágeis demais para a mala, e com frete que muda a conta
+const nFora = () => Object.values(D.fora).filter(f => f.modo !== 'br').length;
+const lojaLimpa = s => s.replace(' (in store)', ', loja física');
+// Preço de uma peça num lugar ('mala' | 'eua' | 'china'), como entrada de D.fora, ou null se não há leitura dela lá.
+function precoLa(slot, lugar, e) {
+  const o = opcDe(e, slot);
+  if (!o || SO_AQUI.includes(slot)) return null;
+  if (lugar === 'china') {
+    const c = slot === 'ram' ? (o.china ? o : maisBarato(D.opts.ram.filter(x => x.china && x.p.ddr === o.p.ddr && x.p.gb === o.p.gb))) : null;
+    return c && {modo: 'china', usd: c.usd, auto: true, link: c.link, loja: 'AliExpress', nome: c.nome, dia: c.dia};
+  }
+  const d = lerDestino(), chave = lugar + d.id;
+  if (D.euaChave?.[lugar] !== chave) { (D.euaChave ||= {})[lugar] = chave; (D.euaDe ||= {})[lugar] = D.eua.filter(x => lugar === 'eua' ? !/in store/.test(x.loja) : !longeDoDestino(x.loja, d)); }
+  const s = sugestaoEUA(slot, e, D.euaDe[lugar]);
+  return s && {modo: lugar, usd: +s.p.usd, auto: true, link: s.p.link, loja: lojaLimpa(s.p.loja), nome: s.p.nome, igual: s.igual, dia: s.p.data};
+}
+// O PC `e` comprado num lugar: {fora, total, la: [slots com preço lá], falta: [slots sem], imposto da bagagem, semDevido: imposto que ficou fora do total}.
+function cenario(onde, e = D.esc) {
+  const mao = Object.fromEntries(Object.entries(D.fora).filter(([k, f]) => !f.auto && e[k] && e[k] === D.esc[k]));
+  const pecas = TODOS.map(s => s.id).filter(k => (opcDe(e, k)?.preco || 0) > 0), livres = pecas.filter(k => !D.compras[k] && !mao[k]);
+  const fora = {...mao}, custo = k => contaDe(fora[k])?.brl ?? opcDe(e, k).preco;
+  const naMala = () => pecas.map(k => contaDe(fora[k])?.usdMala).filter(Boolean);
+  if (D.imp && onde !== 'br') {
+    if (onde !== 'mistura') for (const k of livres) { const f = precoLa(k, onde, e); if (f) fora[k] = f; }
+    else {
+      for (const k of livres) { const f = precoLa(k, 'china', e); if (f && contaDe(f).brl < opcDe(e, k).preco) fora[k] = f; }
+      const cand = livres.map(k => ({k, f: precoLa(k, 'mala', e)})).filter(x => x.f).map(x => ({...x, usd: usdMala(x.f), economia: custo(x.k) - contaDe(x.f).brl}));
+      const m = melhorMala(cand, {cota: semImposto() ? Infinity : D.imp.cota, viajantes: viajantes(), ptax: D.imp.ptax, ja: naMala()});
+      for (const i of m.ids) fora[cand[i].k] = cand[i].f;
+    }
+  }
+  const devido = D.imp ? excessoDaCota(naMala(), D.imp.cota, viajantes()) * 0.5 * D.imp.ptax : 0;
+  const la = livres.filter(k => fora[k]), naEntrega = pecas.reduce((t, k) => { const c = contaDe(fora[k])?.c; return t + (c ? c.ii + c.icms : 0); }, 0);
+  return {fora, la, falta: onde === 'br' || onde === 'mistura' ? [] : livres.filter(k => !fora[k]), total: pecas.reduce((t, k) => t + custo(k), 0) + (semImposto() ? 0 : devido), imposto: devido + naEntrega};
+}
+function aplicarOnde() {
+  D.fora = Object.fromEntries(Object.entries(D.fora).filter(([, f]) => !f.auto));
+  if (D.onde !== 'br') D.fora = cenario(D.onde).fora;
+}
+const totalAgora = () => TODOS.reduce((t, s) => t + precoDe(s.id), 0) + (mala()?.imposto || 0);
+const linkFora = f => f.auto && f.link ? `<a href="${esc(f.link)}" target="_blank" rel="noopener" title="${esc(f.nome)}">${esc(f.loja)} ${IC.externo}</a>${f.igual === false ? '<span>parecido, não idêntico</span>' : f.igual ? '<span>mesmo produto</span>' : ''}` : '';
+// Peça que ficou com o preço do Brasil porque o lugar escolhido não tem.
+function avisoOnde(slot) {
+  if (!['mala', 'eua', 'china'].includes(D.onde) || D.fora[slot] || D.compras[slot] || !(opc(slot)?.preco > 0)) return '';
+  return `<span>${SO_AQUI.includes(slot) && D.onde !== 'china' ? 'Fica no Brasil: grande demais para trazer' : `Sem preço lido ${ONDE[D.onde].sem}: vale o do Brasil`}</span>`;
+}
+function desenharEscolhas() {
+  const tem = TODOS.some(s => opc(s.id)?.preco > 0 && !D.compras[s.id]);
+  $('#escolhas').hidden = !D.imp || !tem;
+  if ($('#escolhas').hidden) return;
+  const cs = ONDES.map(o => ({o, c: cenario(o.id)})), sel = cs.find(x => x.o.id === D.onde), aqui = cs[0].c.total;
+  const pecas = TODOS.filter(s => opc(s.id)?.preco > 0 && !D.compras[s.id]).length;
+  $('#ondes').innerHTML = cs.map(({o, c}) => {
+    const dif = c.total - aqui, n = c.la.length;
+    const sub = o.id === 'br' ? 'preço à vista na KaBuM' : o.id === 'mistura' ? (Math.abs(dif) < 1 ? 'igual a comprar tudo aqui' : `${reais0(-dif)} a menos que tudo no Brasil`)
+      : `${n} de ${pecas} ${pecas === 1 ? 'peça' : 'peças'} com preço lá`;
+    return `<button type="button" class="onde${o.id === 'mistura' ? ' larga' : ''}" data-onde="${o.id}" aria-pressed="${o.id === D.onde}"><b>${o.nome}</b><span class="v">${reais0(c.total)}</span><small class="${c.falta.length ? 'falta' : ''}">${sub}</small>${c.falta.length ? '<small>o resto com preço do Brasil</small>' : ''}${o.id === 'eua' && n ? '<small>sem o frete</small>' : ''}</button>`;
+  }).join('');
+  for (const b of $('#ondes').querySelectorAll('button')) b.onclick = () => { D.onde = b.dataset.onde; D.aberto = null; desenhar(); document.querySelector(`[data-onde="${D.onde}"]`).focus({preventScroll: true}); };
+  $('#onde-n').innerHTML = textoOnde(sel.o, sel.c, aqui);
+  $('#onde-c').hidden = !['mala', 'mistura'].includes(D.onde);
+  desenharMarcas();
+  desenharCombos();
+}
+function textoOnde(o, c, aqui) {
+  const nomes = v => lista(v.map(k => SLOT[k].min)), grupo = m => c.la.filter(k => c.fora[k].modo === m), dif = c.total - aqui;
+  if (o.id === 'br') return 'Toque num cartão para ver o PC inteiro com os preços daquele lugar.';
+  let t;
+  if (o.id === 'mistura') {
+    const m = grupo('mala'), ch = grupo('china'), fica = TODOS.map(s => s.id).filter(k => opc(k)?.preco > 0 && !D.compras[k] && !c.fora[k]);
+    t = !c.la.length ? 'Comprar tudo no Brasil já é o mais barato.' : [m.length && `<b>Traga dos EUA</b>: ${nomes(m)}`, ch.length && `<b>Peça da China</b>: ${nomes(ch)}`, fica.length && `<b>Compre aqui</b>: ${nomes(fica)}`].filter(Boolean).join('. ') + '.';
+    t += ' A China só tem preço de memória; nas outras peças a comparação é entre Brasil e EUA.';
+  } else {
+    const semPreco = c.falta.filter(k => o.id === 'china' || !SO_AQUI.includes(k)), grandes = c.falta.filter(k => !semPreco.includes(k));
+    t = c.la.length ? `${ONDE[o.id].frase.replace(/^c/, 'C')}, o PC sai <b class="${dif < 0 ? 'desce' : 'sobe'}">${reais0(Math.abs(dif))} mais ${dif < 0 ? 'barato' : 'caro'}</b> que tudo no Brasil.` : `Nenhuma peça deste PC tem preço ${o.sem}: o total é o do Brasil.`;
+    if (semPreco.length && c.la.length) t += ` Sem preço ${o.sem}: ${nomes(semPreco)}. ${semPreco.length === 1 ? 'Entrou' : 'Entraram'} com o preço do Brasil.`;
+    if (grandes.length) t += ` ${nomes(grandes).replace(/^./, x => x.toUpperCase())} ${grandes.length === 1 ? 'fica' : 'ficam'} no Brasil, por causa do tamanho.`;
+  }
+  if (c.imposto >= 1) t += semImposto() ? ` <b>Sem imposto</b>: pela regra, seriam mais ${reais0(c.imposto)}.` : ` <b>Com imposto</b>: ${reais0(c.imposto)} já no total.`;
+  else if (c.la.length) t += ' Dentro da cota, sem imposto a pagar.';
+  const mao = Object.keys(D.fora).filter(k => D.fora[k] && !D.fora[k].auto && opc(k));
+  if (mao.length) t += ` ${nomes(mao).replace(/^./, x => x.toUpperCase())}: vale o que você escolheu na própria peça, em todos os totais.`;
+  return `${t} <a href="#como-onde" onclick="document.getElementById('como-onde').open=true">Como a conta é feita</a>`;
+}
+
+// ------------------------------------------------------------------ trocar de marca
+// O PC com a peça da outra marca: a mais barata que mantém 90% do desempenho no uso; sem nenhuma, a mais forte que encaixa.
+function comMarca(e, slot, marca) {
+  const atual = opcDe(e, slot);
+  if (!atual || D.compras[slot] || !SLOTS.every(s => e[s.id])) return null;
+  if (atual.marca === marca) return e;
+  const uso = usoDe(e), base = desempenho(e, uso), semPlaca = slot === 'gpu' && atual.id === 'nenhuma';
+  const v = Object.values(D.opts[slot].filter(o => o.marca === marca).reduce((m, o) => { const k = `${o.grupo}|${o.curto}|${o.p.vram || ''}`; if (!m[k] || o.preco < m[k].preco) m[k] = o; return m; }, {}))
+    .map(o => mover(e, slot, o.id, false)).filter(n => n && !conferir(n).some(c => c.nivel === 'erro')).map(n => ({n, d: desempenho(n, uso), custo: custoPC(n), ruim: conferir(n).some(c => c.nivel === 'aviso')}));
+  if (!v.length) return null;
+  const limpos = v.some(x => !x.ruim) ? v.filter(x => !x.ruim) : v, bons = semPlaca ? limpos : limpos.filter(x => x.d >= base * 0.9);
+  const r = bons.length ? bons.reduce((a, b) => b.custo < a.custo ? b : a) : limpos.reduce((a, b) => b.d > a.d ? b : a);
+  return {...e, ...r.n};
+}
+const marcasDe = slot => FILTROS[slot].filter(m => D.opts[slot].some(o => o.marca === m));
+const difDesemp = (n, e = D.esc) => { const u = usoDe(e), p = Math.round((desempenho(n, u) / desempenho(e, u) - 1) * 100); return Math.abs(p) < 3 ? 'desempenho parecido' : `~${Math.abs(p)}% ${p > 0 ? 'mais' : 'menos'} desempenho`; };
+function desenharMarcas() {
+  const completo = SLOTS.every(s => D.esc[s.id]), agora = cenario(D.onde).total;
+  $('#marcas').hidden = !completo;
+  if (!completo) return;
+  $('#marcas').innerHTML = ['cpu', 'gpu'].map(slot => {
+    const o = opc(slot);
+    if (D.compras[slot]) return `<div><h3>${SLOT[slot].nome}</h3><p class="nota">Você já comprou ${ARTIGO[slot] === 'a' ? 'esta' : 'este'}: ${esc(o.nome)}.</p></div>`;
+    return `<div><h3>${SLOT[slot].nome}</h3><div role="group" aria-label="Marca: ${SLOT[slot].min}">${marcasDe(slot).map(m => {
+      const e = comMarca(volta(slot, m) || D.esc, slot, m), eh = o.marca === m;
+      if (!e) return `<button type="button" class="marca-b" disabled><b>${m}</b><small>nada que encaixe</small></button>`;
+      const dif = cenario(D.onde, e).total - agora;
+      return `<button type="button" class="marca-b" data-slot="${slot}" data-marca="${m}" aria-pressed="${eh}"><b>${m}</b><small>${esc(opcDe(e, slot).curto)}</small>${eh ? '' : `<small><b class="${dif < 0 ? 'desce' : 'sobe'}">${Math.abs(dif) < 1 ? 'mesmo preço' : `${dif < 0 ? '−' : '+'}${reais0(Math.abs(dif))}`}</b> no PC, ${difDesemp(e)}</small>`}</button>`;
+    }).join('')}</div></div>`;
+  }).join('');
+  for (const b of $('#marcas').querySelectorAll('[data-marca]')) b.onclick = () => trocarMarca(b.dataset.slot, b.dataset.marca);
+}
+// Voltar para a marca de antes, sem ter mexido em mais nada, devolve exatamente o PC de antes.
+const volta = (slot, m) => D.volta && D.volta.slot === slot && D.volta.marca === m && D.volta.para === JSON.stringify(D.esc) ? D.volta.de : null;
+function trocarMarca(slot, m) {
+  if (opc(slot).marca === m) return;
+  const novo = comMarca(volta(slot, m) || D.esc, slot, m);
+  if (novo) aplicarPC(novo, D.onde, slot);
+}
+function aplicarPC(novo, onde, slot) {
+  const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, ondeAntes = D.onde, prefAntes = D.pref, mudou = SLOTS.filter(s => novo[s.id] !== antes[s.id]);
+  if (mudou.length) { D.pronto = null; D.volta = slot ? {slot, marca: opcDe(antes, slot).marca, de: antes, para: JSON.stringify(novo)} : null; }
+  for (const s of mudou) if (D.fora[s.id]?.modo !== 'tenho') delete D.fora[s.id];
+  D.esc = {...novo}; D.onde = onde; D.aberto = null;
+  D.pref = Object.fromEntries(Object.entries(D.pref).map(([k, v]) => [k, opc(k)?.marca || v]));   // o orçamento acompanha a marca escolhida aqui
+  desenhar();
+  if (slot) document.querySelector(`.marca-b[data-slot="${slot}"][aria-pressed="true"]`)?.focus({preventScroll: true});
+  if (mudou.length) mostrarToast(`Troquei ${lista(mudou.map(s => `${s.min} para ${opc(s.id).curto}`))}.`, () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.onde = ondeAntes; D.pref = prefAntes; desenhar(); });
+}
+// A tabela com todas as marcas em todos os lugares. Só é feita com o quadro aberto.
+function desenharCombos() {
+  const completo = SLOTS.every(s => D.esc[s.id]);
+  $('#combos').hidden = !completo;
+  if (!completo || !$('#combos').open) return;
+  const semPlaca = opc('gpu').id === 'nenhuma', ms = slot => D.compras[slot] || (slot === 'gpu' && semPlaca) ? [opc(slot).marca] : marcasDe(slot);
+  const linhas = [];
+  for (const c of ms('cpu')) for (const g of ms('gpu')) {
+    const a = opc('cpu').marca === c ? D.esc : comMarca(D.esc, 'cpu', c), e = a && (opcDe(a, 'gpu').marca === g ? a : comMarca(a, 'gpu', g));
+    if (e) linhas.push({c, g, e, v: ONDES.map(o => cenario(o.id, e).total)});
+  }
+  const min = Math.min(...linhas.flatMap(l => l.v)), atual = l => TODOS.every(s => l.e[s.id] === D.esc[s.id]);
+  $('#combos-t').innerHTML = `<table><tr><th>Processador + placa de vídeo</th>${ONDES.map(o => `<th class="num">${{mala: 'EUA, mala', eua: 'EUA, entrega', mistura: 'Mistura'}[o.id] || o.nome}</th>`).join('')}</tr>${linhas.map((l, i) => `<tr><th scope="row">${l.c}${l.g ? ' + ' + l.g : ''}<small>${esc(opcDe(l.e, 'cpu').curto)}${l.g ? ' + ' + esc(opcDe(l.e, 'gpu').curto) : ''}</small>${atual(l) ? '<small>o PC da tela</small>' : `<small>${difDesemp(l.e)}</small>`}</th>${l.v.map((v, k) => `<td class="num${v <= min + 1 ? ' menor' : ''}"><button type="button" data-i="${i}" data-k="${ONDES[k].id}" aria-pressed="${atual(l) && ONDES[k].id === D.onde}" aria-label="${reais0(v)}"><span class="rs">R$ </span>${reais0(v).slice(3)}</button></td>`).join('')}</tr>`).join('')}</table>`;
+  $('#combos-n').textContent = `Total do PC inteiro em reais, ${semImposto() ? 'sem' : 'com'} o imposto brasileiro. Toque num valor para ver aquele PC. Peça sem preço num lugar entra com o do Brasil: na China só há preço de memória.`;
+  for (const b of $('#combos-t').querySelectorAll('button')) b.onclick = () => aplicarPC(linhas[b.dataset.i].e, b.dataset.k, null);
 }
 
 // ------------------------------------------------------------------ encaixe
@@ -1473,7 +1698,7 @@ function conferir(esc) {
     else out.push({nivel: 'ok', texto: `O cooler dá conta do ${cpu.curto}.`});
   }
   const m = esc === D.esc ? mala() : null;
-  if (m) out.push(m.excesso ? {nivel: 'aviso', texto: `As peças na mala somam ${emDolar(m.usd)}: ${emDolar(m.excesso)} acima da cota de ${emDolar(D.imp.cota)}. São ${reais0(m.imposto)} de imposto (50% do que passa), já no total. Dividindo com outro viajante, cada um tem a própria cota.`}
+  if (m) out.push(m.excesso ? {nivel: 'aviso', texto: `As peças na mala somam ${emDolar(m.usd)}: ${emDolar(m.excesso)} acima da cota de ${emDolar(D.imp.cota)} por viajante. São ${reais0(m.devido)} de imposto (50% do que passa), ${semImposto() ? 'fora do total porque você escolheu ver sem imposto' : 'já no total'}. Com outro viajante, cada um tem a própria cota.`}
     : {nivel: 'ok', texto: `As peças na mala somam ${emDolar(m.usd)}, dentro da cota de ${emDolar(D.imp.cota)} por viajante: sem imposto na volta.`});
   if (cs && mb && !cabeNoGabinete(cs, mb)) out.push({nivel: 'erro', slot: 'case', texto: `A placa-mãe é ${mb.p.forma} e não cabe num gabinete ${cs.p.forma}.`});
   else if (cs && mb && mb.p.forma) out.push({nivel: 'ok', texto: `A placa-mãe (${mb.p.forma}) cabe no gabinete.`});
@@ -1486,20 +1711,23 @@ function conferir(esc) {
 function preco(o, slot) {
   if (!o) return '';
   const f = slot && D.fora[slot], c = slot && contaFora(slot);
-  if (c) return f.modo === 'tenho' ? 'R$ 0<small>já tenho</small>' : `${reais(c.brl)}<small>${MODOS[f.modo].rot}</small>`;
+  if (c) return f.modo === 'tenho' ? 'R$ 0<small>já tenho</small>' : `${reais(c.brl)}<small>${rotFora(f)}</small>`;
   if (o.fonte === 'pago') return `${reais(o.preco)}<small>já pago</small>`;
   if (o.preco === 0) return 'R$ 0<small>já incluso</small>';
-  if (o.fonte === 'ali') return `${reais(o.preco)}<small>com imposto</small>`;
+  if (o.fonte === 'ali') return `${reais(o.preco)}<small>${semImposto() ? 'sem' : 'com'} imposto</small>`;
   return o.fonte === 'kabum' ? `${reais(o.preco)}<small>à vista</small>` : `${reais0(o.preco)}<small>preço médio</small>`;
 }
+// Diz junto do preço se ele está com ou sem o imposto brasileiro.
+const rotFora = f => f.modo === 'china' || f.modo === 'eua' ? `${f.modo === 'china' ? 'da China' : 'dos EUA'}, ${semImposto() ? 'sem' : 'com'} imposto` : MODOS[f.modo].rot;
 function linkLoja(o) {
   if (o.fonte === 'pago') return `<span class="tag-fora">Comprada em ${dataBR(parseData(o.em))}</span><a href="meu-pc.html">Ver em Meu PC</a>`;
   if (o.fonte === 'kabum') return `<a href="${esc(o.link)}" target="_blank" rel="noopener">Ver na KaBuM ${IC.externo}</a>`;
-  if (o.fonte === 'ali') return `<span>${emDolar(o.usd)} + imposto ${reais0(o.ii)} + ICMS ${reais0(o.icms)}, lido em ${dataBR(parseData(o.dia))}</span><a href="${esc(o.link)}" target="_blank" rel="noopener">Ver no AliExpress ${IC.externo}</a>`;
+  if (o.fonte === 'ali') return `<span>${emDolar(o.usd)}${semImposto() ? `, sem ${reais0(o.ii + o.icms)} de imposto` : ` + imposto ${reais0(o.ii)} + ICMS ${reais0(o.icms)}`}, lido em ${dataBR(parseData(o.dia))}</span><a href="${esc(o.link)}" target="_blank" rel="noopener">Ver no AliExpress ${IC.externo}</a>`;
   if (o.fonte === 'pangoly') return `<span>${o.faixa ? `De ${reais0(o.faixa[0])} a ${reais0(o.faixa[1])}` : 'Poucos anúncios'}${o.parado ? ` · ${o.parado}` : ''}</span><a href="https://www.kabum.com.br/busca/${encodeURIComponent(o.busca.replace(/\s+/g, '-'))}" target="_blank" rel="noopener">Procurar na KaBuM ${IC.externo}</a>`;
   return '';
 }
 function desenhar() {
+  aplicarOnde();
   const conf = conferir(D.esc);
   const porSlot = {};
   for (const c of conf) if (c.slot && c.nivel !== 'ok' && c.nivel !== 'info' && !porSlot[c.slot]) porSlot[c.slot] = c;
@@ -1514,7 +1742,7 @@ function desenhar() {
         <span class="slot-txt"><span class="slot-rot">${esc(s.curto || s.nome)} <span class="papel">${EXPLICA[TIPO_DO_SLOT[s.id]].papel}</span></span><span class="slot-nome">${esc(o ? o.nome : s.extra ? 'Nenhum' : 'Escolher ' + s.min)}</span>${det ? `<span class="slot-det">${esc(det)}</span>` : ''}</span>
         <span class="slot-pr">${o ? preco(o, s.id) : `<span class="escolher">${s.extra ? 'Adicionar' : 'Escolher'}</span>`}</span>${IC.chev}
       </button>
-      ${o && (o.fonte || podeFora(s.id)) ? `<div class="slot-pe">${D.fora[s.id] && D.fora[s.id].modo !== 'br' ? `<span class="tag-fora">${esc(MODOS[D.fora[s.id].modo].nome)}${D.fora[s.id].usd && D.fora[s.id].modo !== 'tenho' ? ' · ' + emDolar(D.fora[s.id].usd) : ''}</span>` : o.fonte ? linkLoja(o) : ''}${podeFora(s.id) ? `<button type="button" class="link-fora" data-fora-abrir="${s.id}" aria-expanded="${D.aberto === s.id}">${D.fora[s.id] ? 'Mudar onde comprar' : o.china ? 'Já tenho?' : 'Comprar fora ou já tem?'}</button>` : ''}</div>` : ''}
+      ${o && (o.fonte || podeFora(s.id)) ? `<div class="slot-pe">${D.fora[s.id] && D.fora[s.id].modo !== 'br' ? `<span class="tag-fora">${esc(MODOS[D.fora[s.id].modo].nome)}${D.fora[s.id].usd && D.fora[s.id].modo !== 'tenho' ? ' · ' + emDolar(D.fora[s.id].usd) : ''}</span>${linkFora(D.fora[s.id])}` : o.fonte ? linkLoja(o) : ''}${avisoOnde(s.id)}${podeFora(s.id) ? `<button type="button" class="link-fora" data-fora-abrir="${s.id}" aria-expanded="${D.aberto === s.id}">${D.fora[s.id] ? 'Mudar onde comprar' : o.china ? 'Já tenho?' : 'Comprar fora ou já tem?'}</button>` : ''}</div>` : ''}
       ${o && D.aberto === s.id ? painelFora(s.id) : ''}
       ${alerta ? `<p class="alerta ${alerta.nivel}">${IC.alerta}<span>${comTermos(esc(alerta.texto))}</span></p>` : ''}
     </li>`;
@@ -1529,6 +1757,7 @@ function desenhar() {
     if (el) { el.querySelector('.fora-modo button[aria-pressed="true"]')?.focus({preventScroll: true}); el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
   };
   ligarFora();
+  desenharEscolhas();
   desenharProntos();
   desenharOrcamento(conf);
   desenharResumo(conf);
@@ -1547,7 +1776,7 @@ function desenharProntos() {
 }
 function zerar() {
   const antes = {...D.esc}, prontoAntes = D.pronto, foraAntes = {...D.fora}, orcAntes = D.orc;
-  D.esc = comCompras({}); D.pronto = null; D.fora = {}; D.aberto = null; D.orc = null; desenhar();
+  D.esc = comCompras({}); D.pronto = null; D.fora = {}; D.onde = 'br'; D.aberto = null; D.orc = null; desenhar();
   document.querySelector('.slot-b')?.focus({preventScroll: true});
   $('#slots').scrollIntoView({behavior: 'smooth', block: 'start'});
   mostrarToast(nCompras() ? 'Ficaram só as peças que você já comprou.' : 'PC zerado. Comece pelo processador.', () => { D.esc = antes; D.pronto = prontoAntes; D.fora = foraAntes; D.orc = orcAntes; desenhar(); });
@@ -1558,6 +1787,7 @@ function desenharResumo(conf) {
   if (m && m.imposto > 0) partes.push({s: {nome: 'Imposto da bagagem', cor: '--neutro'}, o: {}, v: m.imposto, f: 'mala'});
   const tenho = TODOS.filter(s => contaFora(s.id) && D.fora[s.id].modo === 'tenho').length;
   const total = partes.reduce((t, x) => t + x.v, 0);
+  $('#t-resumo').textContent = `Total do PC${D.onde === 'br' && !nFora() ? '' : `, ${semImposto() ? 'sem' : 'com'} imposto`}`;
   $('#total').textContent = total ? reais0(total) : 'R$ 0';
   $('#bt-v').textContent = total ? reais0(total) : 'R$ 0';
   const pecas = partes.filter(x => x.o.slot), nF = pecas.filter(x => x.f || x.o.china).length;
@@ -1661,7 +1891,7 @@ function desenharTempo() {
   corpo.innerHTML = `<div class="custos" style="--n:${tiles.length}">${tiles.join('')}</div>
     <div class="painel"><div id="graf-tempo"></div>
       ${contrib.length ? `<h3 style="margin:18px 0 0;font-size:1rem">O que mudou ${antes ? 'desde antes da alta' : 'em um ano'}, peça por peça</h3><ul class="pesos">${contrib.slice(0, 6).map(c => `<li><span>${esc(nomeP(c.o))}</span><span class="tr"><span style="left:0;width:${Math.abs(c.d) / maxAbs * 100}%;background:var(${c.d >= 0 ? '--sobe' : '--desce'})"></span></span><span class="vv ${c.d >= 0 ? 'sobe' : 'desce'}">${c.d >= 0 ? '+' : '−'}${reais0(Math.abs(c.d))}</span></li>`).join('')}</ul>` : ''}
-      <p class="nota">Estimativa: cada peça segue a média da categoria dela no Pangoly (por exemplo, todos os ${esc(opc('cpu')?.hist?.cat ? nomeCategoria('cpu', opc('cpu').hist.cat).replace(/ \(.*/, '') : 'processadores da mesma família')}), aplicada ao preço de hoje.${sem.length ? ` Sem categoria no Pangoly, ${lista(sem)} ${sem.length === 1 ? 'fica' : 'ficam'} com o preço de hoje.` : ''}${deFora.length ? ` Comprad${deFora.length === 1 ? (ARTIGO[T.partes.find(x => x.o.fora && x.o.slot !== 'imposto').o.slot] === 'a' ? 'a' : 'o') : 'as'} fora, ${lista(deFora)} ${deFora.length === 1 ? 'fica' : 'ficam'} com o preço que você pôs.` : ''} O gráfico começa em ${dataBR(T.pontos[0].x)}${T.pontos[0].x > new Date(+parseData(D.info.ate) - 700 * DIA) ? ', quando todas as peças escolhidas já estavam à venda' : ''}.</p></div>`;
+      <p class="nota">Estimativa: cada peça segue a média da categoria dela no Pangoly (por exemplo, todos os ${esc(opc('cpu')?.hist?.cat ? nomeCategoria('cpu', opc('cpu').hist.cat).replace(/ \(.*/, '') : 'processadores da mesma família')}), aplicada ao preço de hoje.${sem.length ? ` Sem categoria no Pangoly, ${lista(sem)} ${sem.length === 1 ? 'fica' : 'ficam'} com o preço de hoje.` : ''}${deFora.length ? ` Comprad${deFora.length === 1 ? (ARTIGO[T.partes.find(x => x.o.fora && x.o.slot !== 'imposto').o.slot] === 'a' ? 'a' : 'o') : 'as'} fora, ${lista(deFora)} ${deFora.length === 1 ? 'fica' : 'ficam'} com o preço de lá.` : ''} O gráfico começa em ${dataBR(T.pontos[0].x)}${T.pontos[0].x > new Date(+parseData(D.info.ate) - 700 * DIA) ? ', quando todas as peças escolhidas já estavam à venda' : ''}.</p></div>`;
   grafico($('#graf-tempo'), [{nome: 'Este PC', cor: cor('--s1'), semPontos: true, pontos: T.pontos.map(q => ({x: q.x, y: q.y, rotuloX: 'Semana de ' + dataBR(q.x)}))}],
     {fmtY: reais0, fmtEixo: v => v >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mil' : reais0(v), altura: 260,
      marcos: antes ? [{x: parseData('2025-08-31'), rotulo: 'antes da alta', lado: 'esq'}] : []});
@@ -1676,7 +1906,7 @@ const naLoja = slot => D.opts[slot].some(o => o.fonte === 'kabum') ? `Preço à 
 const SUB = {
   cpu: () => 'Separados pelo encaixe (soquete): a placa-mãe precisa ser do mesmo.',
   mb: () => 'Separadas pelo encaixe do processador. A letra diz o porte: A e H são simples, B é intermediária, X e Z são completas.',
-  ram: () => `DDR4 e DDR5 não se misturam: quem decide é a placa-mãe. Dois pentes (kit) rendem mais que um.${D.opts.ram.some(o => o.china) ? ' Os grupos "da China" são anúncios do AliExpress já com imposto de importação e ICMS.' : ''}`,
+  ram: () => `DDR4 e DDR5 não se misturam: quem decide é a placa-mãe. Dois pentes (kit) rendem mais que um.${D.opts.ram.some(o => o.china) ? ` Os grupos "da China" são anúncios do AliExpress, ${semImposto() ? 'sem o imposto brasileiro' : 'já com imposto de importação e ICMS'}.` : ''}`,
   gpu: () => 'Agrupadas pelo chip. Placas com o mesmo chip rendem quase igual; muda o tamanho, o barulho e o visual.',
   ssd: () => 'NVMe encaixa direto na placa-mãe e é bem mais rápido que SATA.',
   psu: () => { const c = consumo(D.esc); return `${c ? `Para as peças escolhidas, <b>${c.rec} W ou mais</b>. ` : ''}O selo 80 Plus (Bronze, Gold, Platinum) diz o quanto ela desperdiça em calor.`; },
@@ -1731,7 +1961,7 @@ function listar() {
   };
   const botao = ({o, pr}, fora) => `<button type="button" class="op${fora ? ' fora' : ''}" data-id="${esc(o.id)}" aria-pressed="${o.id === atual}">
       <span class="op-n"><b>${esc(o.nome)}</b>${o.det && o.det.length ? `<span class="op-d">${o.det.map(d => `<span>${esc(d)}</span>`).join('')}${o.unico && o.fonte === 'pangoly' ? '<span>poucos anúncios</span>' : ''}${o.parado ? `<span>${esc(o.parado)}</span>` : ''}</span>` : ''}${pr ? `<span class="op-m ${pr.nivel}">${esc(pr.texto)}</span>` : ''}</span>
-      <span class="op-p">${o.preco === 0 ? 'R$ 0' : o.fonte === 'kabum' || o.fonte === 'ali' ? reais(o.preco) : reais0(o.preco)}<small>${o.preco === 0 ? 'nada a mais' : o.fonte === 'kabum' ? 'à vista' : o.fonte === 'ali' ? 'com imposto' : o.faixa ? `${reais0(o.faixa[0])} a ${reais0(o.faixa[1])}` : 'preço médio'}</small></span></button>`;
+      <span class="op-p">${o.preco === 0 ? 'R$ 0' : o.fonte === 'kabum' || o.fonte === 'ali' ? reais(o.preco) : reais0(o.preco)}<small>${o.preco === 0 ? 'nada a mais' : o.fonte === 'kabum' ? 'à vista' : o.fonte === 'ali' ? `${semImposto() ? 'sem' : 'com'} imposto` : o.faixa ? `${reais0(o.faixa[0])} a ${reais0(o.faixa[1])}` : 'preço médio'}</small></span></button>`;
   let html = ordem.map(({g, v, min}) => `<div class="esc-g"><h3><span>${cab(g)}</span><small>${v.length > 1 ? `${v.length} opções · a partir de ${min ? reais0(min) : 'R$ 0'}` : ''}</small></h3>${v.map(x => botao(x)).join('')}</div>`).join('');
   if (ruins.length) html += `<div class="esc-g fora"><h3><span>Não combinam com as outras peças</span><small>${ruins.length}</small></h3>${ruins.sort((a, b) => a.o.preco - b.o.preco).map(x => botao(x, true)).join('')}</div>`;
   if (SLOT[slot].extra && atual) html = `<div class="esc-g"><h3><span>Tirar do PC</span></h3><button type="button" class="op" data-id=""><span class="op-n"><b>Sem ${esc(SLOT[slot].min)}</b></span><span class="op-p">R$ 0</span></button></div>` + html;
@@ -1772,6 +2002,11 @@ function ligar() {
   $('#esc-busca').oninput = listar;
   $('#esc-busca').onkeydown = ev => { if (ev.key === 'Enter') { const b = $('#esc-lista .op:not(.fora)'); if (b) b.click(); } };
   $('#zerar').onclick = zerar;
+  ligarImposto($('#imposto'), () => { for (const o of D.opts.ram) if (o.china) o.preco = semImposto() ? o.semImp : o.comImp; desenhar(); });
+  ligarDestino($('#onde-dest'), $('#onde-taxl'), $('#onde-tax'), desenhar);
+  $('#onde-viaj').value = viajantes();
+  $('#onde-viaj').onchange = () => { const n = Math.min(9, Math.max(1, Math.round(+$('#onde-viaj').value) || 1)); $('#onde-viaj').value = n; try { localStorage.setItem('monitor-eua', JSON.stringify({...lerEUA(), viaj: n})); } catch {} desenhar(); };
+  $('#combos').ontoggle = desenharCombos;
   $('#orc-uso').innerHTML = Object.entries(USOS).map(([k, u]) => `<button type="button" data-u="${k}" aria-pressed="false">${esc(u.nome)}</button>`).join('');
   for (const b of $('#orc-uso').querySelectorAll('button')) b.onclick = () => { D.usoSel = b.dataset.u; for (const x of $('#orc-uso').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); };
   $('#orc-f').onsubmit = ev => {
@@ -1779,6 +2014,7 @@ function ligar() {
     const v = +String($('#orc-valor').value).split(',')[0].replace(/\D/g, '');
     if (!(v >= 100)) { $('#orc-valor').focus(); mostrarToast('Escreva quanto quer gastar, em reais (por exemplo, 5.000).'); return; }
     $('#orc-valor').value = v.toLocaleString('pt-BR');
+    D.pref = Object.fromEntries(['cpu', 'gpu'].map(k => [k, $('#pref-' + k).value]).filter(([, m]) => m));
     aplicarOrcamento(v, D.usoSel || 'jogos1080', false, $('#orc-tela').checked);
     $('#orc').scrollIntoView({behavior: 'smooth', block: 'nearest'});
   };
@@ -1803,8 +2039,8 @@ function ligar() {
     if (l && (l.faltou || l.orc || Object.keys(l.esc).length) && Object.keys(MeuPC.compras()).length) { location.reload(); return; }   // as travas dependem do endereço
     // Só reage quando o endereço mudou por fora (link colado, voltar do navegador): salvar() usa replaceState.
     if (!l) return;
-    if (!Object.keys(l.esc).length) { if (l.orc) { porNoFormulario(l.orc); aplicarOrcamento(l.orc.valor, l.orc.uso, true, l.orc.tela); } return; }
-    D.esc = l.esc; D.pronto = l.pronto; D.fora = l.fora || {}; D.icms20 = l.icms20; D.orc = l.orc; D.aberto = null;
+    if (!Object.keys(l.esc).length) { if (l.orc) { D.onde = l.onde; D.pref = l.pref; porNoFormulario(l.orc); aplicarOrcamento(l.orc.valor, l.orc.uso, true, l.orc.tela); } return; }
+    D.esc = l.esc; D.pronto = l.pronto; D.fora = l.fora || {}; D.icms20 = l.icms20; D.onde = l.onde; D.pref = l.pref; D.orc = l.orc; D.aberto = null;
     if (l.orc) porNoFormulario(l.orc);
     desenhar();
   });

@@ -351,14 +351,14 @@ def calcular():
         # Newegg e Micro Center cobram em dólar no cartão (IOF) e não são certificados.
         china = l['origem'] == 'China'
         imp = impostos.importado(preco, ptax, l['data'], certificada=china, cobra_em_usd=not china)
-        linha = {**l, 'ptax': ptax, 'regra': imp['regra'], 'ii_brl': imp['ii_brl'], 'icms_brl': imp['icms_brl'],
+        linha = {**l, 'ptax': ptax, 'regra': imp['regra'], 'valor_brl': imp['valor_brl'], 'ii_brl': imp['ii_brl'], 'icms_brl': imp['icms_brl'],
                  'importado_brl': imp['total_brl'], 'importado_por_gb': round(imp['total_brl'] / gb, 2)}
         if not china:
             for cen in impostos.SALES_TAX:
                 linha[f'eua_{cen}_brl'] = impostos.nos_eua(preco, ptax, l['data'], cen)['total_brl']
             linha['eua_por_gb'] = round(linha['eua_orlando_brl'] / gb, 2)
         custos.append(linha)
-    campos = CAMPOS_PRECOS + ['ptax', 'regra', 'ii_brl', 'icms_brl', 'importado_brl', 'importado_por_gb',
+    campos = CAMPOS_PRECOS + ['ptax', 'regra', 'valor_brl', 'ii_brl', 'icms_brl', 'importado_brl', 'importado_por_gb',
                               'eua_sem_sales_tax_brl', 'eua_orlando_brl', 'eua_por_gb']
     gravar_csv('custos.csv', campos, custos)
     gravar_csv('indice.csv', ['mes', 'origem', 'tipo', 'cenario', 'n', 'mediana_por_gb', 'mediana_usd_por_gb'], indice(custos))
@@ -389,7 +389,8 @@ def indice(custos, minimo=3):
             ultima[k] = c
     grupos = {}
     for c in ultima.values():
-        cenarios = [('importado', c['importado_por_gb'])]
+        # 'sem imposto': só o preço da loja em reais (com IOF, quando ela cobra em dólar), sem importação nem ICMS.
+        cenarios = [('importado', c['importado_por_gb']), ('sem imposto', float(c['valor_brl']) / int(c['gb']))]
         if c['origem'] == 'EUA':
             cenarios.append(('comprado nos EUA', c['eua_por_gb']))
         for cen, v in cenarios:

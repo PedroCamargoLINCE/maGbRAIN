@@ -6,7 +6,7 @@
 <title>Monitor de preços de peças · Trazer RAM de fora</title>
 <meta name="description" content="Preço da memória RAM da China e dos EUA em reais, com os impostos de importação de cada época.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23f">
+<link rel="stylesheet" href="painel.css?v=2026-12-24a">
 <style>
 .pilha{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;gap:12px;align-items:center;padding:7px 0}
 .pilha time{font-size:.82rem;font-weight:700;color:var(--tinta-2);font-variant-numeric:tabular-nums}
@@ -20,7 +20,7 @@
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23f"></script>
+<script src="painel.js?v=2026-12-24a"></script>
 <script>barra('importar');</script>
 <main>
 <div class="cabeca">
@@ -37,7 +37,8 @@
   <div class="veredito" id="veredito"></div>
   <div class="painel">
     <div class="controles" style="justify-content:space-between">
-      <h2 style="margin:0;font-size:1.15rem">Quanto custa cada GB, com tudo pago</h2>
+      <h2 style="margin:0;font-size:1.15rem" id="t-gb">Quanto custa cada GB, com tudo pago</h2>
+      <div id="imposto"></div>
       <div class="pilulas" role="group" aria-label="Tipo de memória" id="sel-tipo"><button type="button" data-t="DDR4" aria-pressed="true">DDR4</button><button type="button" data-t="DDR5" aria-pressed="false">DDR5</button></div>
     </div>
     <div class="origens" id="origens"></div>
@@ -75,7 +76,7 @@
 
 <section id="anuncios" aria-labelledby="t-an">
   <h2 id="t-an">Anúncios lidos</h2>
-  <p class="sub">A leitura mais recente de cada produto nos últimos 90 dias, do menor R$/GB importado para o maior.</p>
+  <p class="sub">A leitura mais recente de cada produto nos últimos 90 dias, do menor R$/GB para o maior.</p>
   <div class="painel"><div class="rolagem" id="tab-anuncios"></div></div>
 </section>
 
@@ -107,11 +108,12 @@ const D = {tipo: null, exPreco: 40, exOrigem: 'china', limAn: 12};
 // Séries: cor = origem; o cenário "comprado nos EUA" usa a cor dos EUA tracejada.
 const SERIES = [
   {chave: 'Brasil', nome: 'Brasil', sub: 'na loja', frase: 'comprar no Brasil', cor: '--s1'},
-  {chave: 'China|importado', nome: 'China', sub: 'importado', frase: 'importar da China', cor: '--s2'},
-  {chave: 'EUA|importado', nome: 'EUA', sub: 'importado', frase: 'importar dos EUA', cor: '--s3'},
+  {chave: 'China|importado', sem: 'China|sem imposto', nome: 'China', sub: 'importado', frase: 'importar da China', cor: '--s2'},
+  {chave: 'EUA|importado', sem: 'EUA|sem imposto', nome: 'EUA', sub: 'importado', frase: 'importar dos EUA', cor: '--s3'},
   {chave: 'EUA|comprado nos EUA', nome: 'EUA', sub: 'comprado lá, na mala', frase: 'comprar nos EUA e trazer na mala', cor: '--s3', tracejado: true},
 ];
-const nomeSerie = s => `${s.nome}, ${s.sub}`;
+const subSerie = s => s.sem && semImposto() ? 'importado, sem imposto' : s.sub;
+const nomeSerie = s => `${s.nome}, ${subSerie(s)}`;
 
 async function carregar() {
   [D.idx, D.custos, D.regras, D.brArq, D.brDia] = await Promise.all([
@@ -138,7 +140,7 @@ function serie(chave) {
   if (chave === 'Brasil') {
     for (const [k, o] of Object.entries(D.br)) { const [mes, tipo] = k.split('|'); if (tipo === D.tipo) pts.push({x: parseData(mes), y: o.v, mes, n: o.n, rotuloX: nomeMes(mes), html: `${o.n} produtos`}); }
   } else {
-    const [origem, cen] = chave.split('|');
+    const [origem, cen] = (semImposto() && SERIES.find(s => s.chave === chave).sem || chave).split('|');
     for (const l of D.idx) if (l.origem === origem && l.cenario === cen && l.tipo === D.tipo)
       pts.push({x: parseData(l.mes), y: +l.mediana_por_gb, mes: l.mes, n: +l.n, rotuloX: nomeMes(l.mes), html: `${l.n} produtos · US$ ${(+l.mediana_usd_por_gb).toLocaleString('pt-BR')}/GB`});
   }
@@ -151,12 +153,13 @@ function desenharResumo() {
   const melhor = comDado.length > 1 ? comDado.reduce((a, b) => a.p.y <= b.p.y ? a : b) : null;
   const max = Math.max(...comDado.map(s => s.p.y), 1);
   $('#origens').innerHTML = ult.map(s => `<div class="origem">
-    <div class="nome"><i class="ponto-cor" style="background:var(${s.cor})"></i><span>${esc(s.nome)}<small>${esc(s.sub)}</small></span>${s === melhor ? '<span class="ficha desce">mais barato</span>' : ''}</div>
+    <div class="nome"><i class="ponto-cor" style="background:var(${s.cor})"></i><span>${esc(s.nome)}<small>${esc(subSerie(s))}</small></span>${s === melhor ? '<span class="ficha desce">mais barato</span>' : ''}</div>
     <div class="lado">${s.p
       ? `<div class="trilho"><span class="cheio" style="width:${(s.p.y / max * 100).toFixed(1)}%;background:${s.tracejado ? `repeating-linear-gradient(135deg,var(${s.cor}) 0 6px,var(${s.cor}-f) 6px 10px)` : `var(${s.cor})`}"></span></div>
          <div class="valor">${BRL(s.p.y)}<small>/GB</small><br><small>${nomeMes(s.p.mes)} · ${s.p.n} produtos</small></div>`
       : `<div class="trilho sem"></div><div class="valor sem">sem leitura<br>suficiente ainda</div>`}</div></div>`).join('');
-  const br = ult[0].p, v = $('#veredito');
+  $('#t-gb').textContent = `Quanto custa cada GB, ${semImposto() ? 'sem o imposto brasileiro' : 'com tudo pago'}`;
+  const br = ult[0].p, v = $('#veredito'), comQual = m => m.sem ? `, ${semImposto() ? 'sem' : 'com'} imposto,` : '';
   const fora = comDado.filter(s => s.chave !== 'Brasil');
   if (!br || !fora.length) {
     v.className = 'veredito';
@@ -168,8 +171,8 @@ function desenharResumo() {
   const compensa = m.p.y < br.y * .97;
   v.className = 'veredito ' + (compensa ? 'queda' : 'meio');
   v.innerHTML = `<span class="estado">${compensa ? 'Compensa' : 'Não compensa'}</span><p>${compensa
-    ? `Para ${D.tipo}, ${esc(m.frase)} sai ${Math.abs(dif(m))}% mais barato que comprar no Brasil.`
-    : `Para ${D.tipo}, comprar no Brasil ainda compensa: ${esc(m.frase)} sai ${dif(m) > 0 ? dif(m) + '% mais caro' : 'praticamente o mesmo preço'}.`}</p>`;
+    ? `Para ${D.tipo}, ${esc(m.frase)}${comQual(m)} sai ${Math.abs(dif(m))}% mais barato que comprar no Brasil.`
+    : `Para ${D.tipo}, comprar no Brasil ainda compensa: ${esc(m.frase)}${comQual(m)} sai ${dif(m) > 0 ? dif(m) + '% mais caro' : 'praticamente o mesmo preço'}.`}</p>`;
 }
 
 function desenharHistoria() {
@@ -200,14 +203,16 @@ function desenharImpostos() {
   $('#viagem').innerHTML = `Preço da loja + sales tax do estado americano (dois cenários: <b>0%</b> em estados sem esse imposto, como Delaware e Oregon, e <b>6,5%</b> em Orlando), pago no cartão com IOF (hoje ${iof.toLocaleString('pt-BR')}%). Na volta, cada viajante traz até <b>US$ ${r.cota_bagagem_usd.toLocaleString('pt-BR')}</b> sem imposto em voo; acima disso paga 50% sobre o que passar. Pentes de memória cabem folgados na cota. O gráfico e a comparação usam o cenário de Orlando.`;
 }
 
+const fora = c => +(semImposto() ? c.valor_brl : c.importado_brl), porGB = c => fora(c) / +c.gb;
 function desenharAnuncios() {
+  const rot = semImposto() ? 'Sem imposto' : 'Importado';
   const lim = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
   const ult = {};
   for (const c of D.custos) if (c.tipo === D.tipo && c.data >= lim) { const k = c.loja + c.id; if (!ult[k] || c.data > ult[k].data) ult[k] = c; }
-  const l = Object.values(ult).sort((a, b) => a.importado_por_gb - b.importado_por_gb);
-  $('#tab-anuncios').innerHTML = l.length ? `<table class="lista-m"><tr><th>Produto</th><th class="num">GB</th><th class="num">Preço lá</th><th class="num">Importado</th><th class="num">Comprado lá</th><th class="num">R$/GB importado</th></tr>${l.slice(0, D.limAn).map(c => `<tr>
+  const l = Object.values(ult).sort((a, b) => porGB(a) - porGB(b));
+  $('#tab-anuncios').innerHTML = l.length ? `<table class="lista-m"><tr><th>Produto</th><th class="num">GB</th><th class="num">Preço lá</th><th class="num">${rot}</th><th class="num">Comprado lá</th><th class="num">R$/GB ${semImposto() ? 'sem imposto' : 'importado'}</th></tr>${l.slice(0, D.limAn).map(c => `<tr>
     <td><div class="prod-t"><a href="${esc(c.copia)}" target="_blank" rel="noopener">${esc(c.titulo.slice(0, 90))}</a></div><div class="prod-m">${esc(c.loja)} · ${dataBR(parseData(c.data))} ${tagFonte(c.fonte)}</div></td>
-    <td class="num so-mesa">${esc(c.gb)}</td><td class="num so-mesa">${USD(+c.preco_usd, 2)}</td><td class="num forte">${BRL(+c.importado_brl)}</td><td class="num so-mesa">${c.eua_orlando_brl ? BRL(+c.eua_orlando_brl) : '—'}</td><td class="num">${BRL(+c.importado_por_gb)}<small>/GB</small></td></tr>`).join('')}</table>${l.length > D.limAn ? `<p style="margin:14px 0 0"><button type="button" class="botao" id="an-mais">Mostrar mais (${l.length - D.limAn} restantes)</button></p>` : ''}` : `<div class="vazio">Nenhum anúncio de ${D.tipo} lido nos últimos 90 dias.</div>`;
+    <td class="num so-mesa">${esc(c.gb)}</td><td class="num so-mesa">${USD(+c.preco_usd, 2)}</td><td class="num forte">${BRL(fora(c))}</td><td class="num so-mesa">${c.eua_orlando_brl ? BRL(+c.eua_orlando_brl) : '—'}</td><td class="num">${BRL(porGB(c))}<small>/GB</small></td></tr>`).join('')}</table>${l.length > D.limAn ? `<p style="margin:14px 0 0"><button type="button" class="botao" id="an-mais">Mostrar mais (${l.length - D.limAn} restantes)</button></p>` : ''}` : `<div class="vazio">Nenhum anúncio de ${D.tipo} lido nos últimos 90 dias.</div>`;
   const mais = $('#an-mais'); if (mais) mais.onclick = () => { D.limAn += 30; desenharAnuncios(); };
 }
 
@@ -217,6 +222,7 @@ function trocarTipo(t) {
   document.querySelectorAll('#sel-tipo button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === t)));
   desenharTudo();
 }
+ligarImposto($('#imposto'), desenharTudo);
 document.querySelectorAll('#sel-tipo button').forEach(b => b.onclick = () => trocarTipo(b.dataset.t));
 document.querySelectorAll('#ex-preco button').forEach(b => b.onclick = () => { D.exPreco = +b.dataset.p; document.querySelectorAll('#ex-preco button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); desenharImpostos(); });
 document.querySelectorAll('#ex-origem button').forEach(b => b.onclick = () => { D.exOrigem = b.dataset.o; document.querySelectorAll('#ex-origem button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); desenharImpostos(); });

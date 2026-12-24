@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-24-monitor-precos-onde-comprar",
+  "date": "2026-12-24",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços: troca de marca no montador, total do PC por país e na mistura mais barata, e preço de fora com ou sem imposto.",
+  "types": [
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro pediu a entrega no chat do projeto em 24/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-24-marca-e-onde-comprar.md"
+    },
+    {
+      "label": "Monte seu PC",
+      "path": "projects/REP-0026-monitor-precos/app/montar.html"
+    }
+  ]
+}

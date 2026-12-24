@@ -73,5 +73,7 @@ IOF no cartão: 6,38% até 2022, 5,38% em 2023, 4,38% em 2024, 3,38% em 2025 e 3
 - Sem frete, spread do cartão, taxa de despacho dos Correios ou risco de garantia.
 - Antes de ago/2023 muita encomenda passava sem cobrança; a conta mostra o que a lei mandava pagar.
 - O AliExpress monta a página de produto no navegador e o Arquivo da Internet guarda poucas cópias dele: a série histórica da China tem buracos e cresce dia a dia daqui em diante com a busca ao vivo.
+- Os [termos de uso do AliExpress](https://terms.alicdn.com/legal-agreement/terms/suit_bu1_aliexpress/suit_bu1_aliexpress202204182115_66077.html) (cláusula 3.2) proíbem coleta sistemática de anúncios sem autorização. Não amplie a busca: o caminho é a API oficial de afiliados, com chave própria.
+- `indice.csv` tem três cenários: `importado` (com imposto), `sem imposto` (só o preço da loja em reais, com IOF quando ela cobra em dólar) e `comprado nos EUA`.
 - Anúncios do AliExpress com várias capacidades no título ficam de fora (o preço mostrado é o da variação mais barata).
 - Newegg e Micro Center pelo Arquivo da Internet: nenhuma leitura aproveitada até 23/12/2026; o Arquivo favorece produtos populares, e a amostra muda de mês a mês.

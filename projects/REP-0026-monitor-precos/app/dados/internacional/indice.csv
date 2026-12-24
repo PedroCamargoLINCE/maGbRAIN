@@ -1,15 +1,23 @@
 mes,origem,tipo,cenario,n,mediana_por_gb,mediana_usd_por_gb
 2026-10,EUA,DDR4,comprado nos EUA,27,45.12,8.125
 2026-10,EUA,DDR4,importado,27,80.33,8.125
+2026-10,EUA,DDR4,sem imposto,27,42.36,8.125
 2026-10,EUA,DDR5,comprado nos EUA,89,87.54,15.656
 2026-10,EUA,DDR5,importado,89,155.87,15.656
+2026-10,EUA,DDR5,sem imposto,89,82.19,15.656
 2026-11,EUA,DDR4,comprado nos EUA,42,52.65,8.593
 2026-11,EUA,DDR4,importado,42,93.75,8.593
+2026-11,EUA,DDR4,sem imposto,42,49.44,8.593
 2026-11,EUA,DDR5,comprado nos EUA,139,105.01,16.749
 2026-11,EUA,DDR5,importado,139,186.99,16.749
+2026-11,EUA,DDR5,sem imposto,139,98.6,16.749
 2026-12,China,DDR4,importado,11,64.26,7.099
+2026-12,China,DDR4,sem imposto,11,40.21,7.099
 2026-12,China,DDR5,importado,87,196.16,18.514
+2026-12,China,DDR5,sem imposto,87,105.08,18.514
 2026-12,EUA,DDR4,comprado nos EUA,30,50.64,8.046
 2026-12,EUA,DDR4,importado,30,90.18,8.046
+2026-12,EUA,DDR4,sem imposto,30,47.56,8.046
 2026-12,EUA,DDR5,comprado nos EUA,102,106.34,16.875
 2026-12,EUA,DDR5,importado,102,189.34,16.875
+2026-12,EUA,DDR5,sem imposto,102,99.85,16.875
