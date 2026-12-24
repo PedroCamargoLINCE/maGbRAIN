@@ -73,6 +73,8 @@
       <p>O PCPartPicker mostra o preço médio diário nos EUA, nos últimos 18 meses, de memória (13 kits), processador (20 famílias), placa de vídeo (23 chips), SSD e HD (17 faixas), fonte (13 faixas) e monitor (27 tipos), sem a Amazon. Os números só existem como imagem e as páginas ficam atrás de verificação anti-robô, então uma pessoa salva cada página com Ctrl+S ("Página da Web, completa") e o monitor lê a linha de média pixel a pixel (2 px por dia; erro de até ~1% da escala). O valor do topo do eixo também é lido da imagem, comparando o desenho do rótulo com os já conhecidos. Gráficos sem nenhum preço no período (3 dos 113) ficam de fora. Cada página de peça compara a mediana dessas categorias com a do Pangoly, na seção "Brasil e Estados Unidos".</p></details>
     <details id="pricify"><summary>Pricify (lojas dos EUA)</summary>
       <p>Os <a href="https://github.com/pricify-ai/pc-hardware-prices" target="_blank" rel="noopener">dados abertos</a> do <a href="https://pricify.ai" target="_blank" rel="noopener">Pricify</a> (licença CC BY 4.0) trazem, toda semana, os 100 produtos mais procurados de cada tipo com o menor preço entre Amazon, Newegg, Micro Center, B&amp;H, Best Buy e outras. O monitor cruza cada um com a KaBuM pelo código do fabricante. O método está em <a href="comprar-eua.html#metodo">Comprar nos EUA</a>.</p></details>
+    <details id="china"><summary>Pesquisa de preços na China (frocloud)</summary>
+      <p>O menor preço de peça nova nas lojas da China, levantado à mão todo mês por x1shang em <a href="https://github.com/x1shang/frocloud-DIYPCmarket" target="_blank" rel="noopener">frocloud-DIYPCmarket</a> (licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), lido da <a href="https://github.com/royluobox/tubatools-pc-price-data" target="_blank" rel="noopener">cópia em JSON</a> do tubatools. O monitor usa processador, placa de vídeo, memória e SSD e converte do yuan para o real pelo Banco Central. A pesquisa não diz a loja, e essas lojas não entregam no Brasil.</p></details>
     <details id="importacao"><summary>China e EUA em reais</summary>
       <p>Os preços lá fora, o câmbio e a conta de imposto de cada época estão explicados na própria página <a href="internacional.html#fontes">Importar</a>.</p></details>
     <details id="falta"><summary>O que não temos</summary>
@@ -92,9 +94,9 @@ function mesesAntes(mes, k) { const [a, m] = mes.split('-').map(Number); const t
 aoTrocarTema = () => { if (D.fontes) desenharFontes(); };
 
 async function carregar() {
-  const [fontes, info, atual, gpu, arq, spot, intl, cambio, eua] = await Promise.all([
+  const [fontes, info, atual, gpu, arq, spot, intl, cambio, eua, china] = await Promise.all([
     pegar('dados/fontes/indice.csv'), pegar('dados/fontes/pangoly/categorias.json', 'json'), pegar('dados/atualizado.json', 'json'), pegar('dados/componentes/gpu/indice.csv'),
-    pegar('dados/indice_arquivo.csv'), pegar('dados/spot.csv'), pegar('dados/internacional/precos.csv'), pegar('dados/internacional/cambio.csv'), pegar('dados/eua/resumo.json', 'json')]);
+    pegar('dados/indice_arquivo.csv'), pegar('dados/spot.csv'), pegar('dados/internacional/precos.csv'), pegar('dados/internacional/cambio.csv'), pegar('dados/eua/resumo.json', 'json'), pegar('dados/china/referencia.json', 'json')]);
   D.fontes = fontes || [];
   const ult = (linhas, campo = 'data') => (linhas || []).map(l => l[campo]).sort().at(-1);
   const mesFonte = f => ult(D.fontes.filter(l => l.fonte === f), 'mes');
@@ -110,6 +112,7 @@ async function carregar() {
     ['PCPartPicker', 'Preço médio nos EUA, 18 meses: memória, processador, placa de vídeo, SSD, HD, fonte e monitor', ['"Brasil e Estados Unidos" de cada peça', 'peca.html?c=gpu#eua'], mesFonte('pcpartpicker'), false, 'pcpartpicker'],
     ['AliExpress', 'Preço de memória na China, em dólar', ['Importar', 'internacional.html'], ult((intl || []).filter(l => l.loja === 'AliExpress')), null, 'importacao'],
     ['Pricify (CC BY 4.0)', 'Menor preço da semana nas lojas dos EUA, de todas as peças menos cooler e monitor', ['Comprar nos EUA', 'comprar-eua.html'], eua?.ate, true, 'pricify'],
+    ['frocloud (CC BY 4.0)', 'Menor preço por mês nas lojas da China: processador, placa de vídeo, memória e SSD', ['Monte seu PC', 'montar.html'], china?.mes, true, 'china'],
     ['Banco Central (PTAX)', 'Dólar de cada dia, para converter os preços de fora', ['Importar', 'internacional.html'], ult(cambio), true, 'importacao'],
   ];
   const quando = d => !d ? '—' : d.length === 7 ? nomeMes(d) : dataBR(parseData(d));

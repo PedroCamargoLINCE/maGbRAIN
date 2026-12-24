@@ -27,6 +27,21 @@ Pedro esperou duas semanas pela chave da API da Best Buy e pediu outro caminho. 
 
 Limites: preço de até uma semana e meia atrás; só os 100 mais procurados; o menor preço pode ser de loja física; a exatidão é a que o Pricify declara (96,8% de 158 preços conferidos em dezembro de 2026), sem conferência nossa nas lojas.
 
+## Preço de loja na China
+Pedro pediu, em 24/12/2026, um "Pricify chinês" antes de fazer o cadastro na API do AliExpress. O que foi olhado:
+
+| Fonte | Resultado |
+|---|---|
+| [frocloud-DIYPCmarket](https://github.com/x1shang/frocloud-DIYPCmarket) (x1shang) | **Usada.** Menor preço de peça nova nas lojas da China, por mês, de janeiro de 2025 a outubro de 2026: processador, placa de vídeo, memória e SSD. CC BY 4.0. Lida da cópia em JSON do [tubatools](https://github.com/royluobox/tubatools-pc-price-data). |
+| [computer-price](https://github.com/alston147258-byte/computer-price) | Diária, com preços do JD vistos no site smzdm. Sem licença de reuso. |
+| [Xianka Ribao](https://github.com/royluobox/tubatools-zhishi-price-data) (tabela diária de um canal do Bilibili) | Diária e completa, mas liberada só para pesquisa pessoal. |
+| [hardware-price-watch](https://github.com/Neonfpin/hardware-price-watch), [jd-cpu-prices](https://github.com/fork-svg/jd-cpu-prices), [pc-price-tracker](https://github.com/sgbd0/pc-price-tracker) | Poucos modelos ou preço de tabela do ZOL e do JD, sem licença à vista. |
+| Coletores pagos do AliExpress (Apify, Bright Data, Oxylabs) | Raspam o site, o que os termos do AliExpress proíbem. |
+
+- `coleta/china.py` grava `app/dados/china/referencia.json` no workflow diário, com o yuan do boletim de fechamento do Banco Central. Para se a licença mudar.
+- É preço de dentro da China: a loja não entrega no Brasil. O montador usa a regra de imposto de loja fora do Remessa Conforme, avisa que faltam frete e agente e não põe esse preço na mistura.
+- A pesquisa vale por cerca de três meses no montador. A de outubro de 2026 sai no fim de janeiro de 2027 se não vier outra. O autor não prometeu continuar, e não consegui abrir o repositório original para conferir: a licença foi lida na cópia.
+
 ## API oficial do AliExpress (esperando a chave)
 - `coleta/aliexpress_api.py` busca pela API de afiliados (`aliexpress.affiliate.product.query`) cada modelo de memória, SSD, processador e placa de vídeo à venda na KaBuM. Fica de fora o título com dois modelos ou duas capacidades e o preço abaixo de metade da mediana do modelo.
 - Chaves: segredos `ALIEXPRESS_APP_KEY` e `ALIEXPRESS_APP_SECRET` do repositório, da conta do Pedro. Nunca em arquivo.
