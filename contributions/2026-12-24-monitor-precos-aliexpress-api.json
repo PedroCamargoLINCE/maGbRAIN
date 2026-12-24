@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-24-monitor-precos-aliexpress-api",
+  "date": "2026-12-24",
+  "ideas": [
+    "REP-0026"
+  ],
+  "summary": "Monitor de preços: leitura automática do site do AliExpress desligada e cliente da API oficial pronto para a chave.",
+  "types": [
+    "code"
+  ],
+  "participants": [
+    "pedrocamargolince"
+  ],
+  "attribution": "confirmed",
+  "attribution_source": "Pedro escolheu a API oficial no cartão de decisão do projeto em 24/12/2026; crédito no perfil PedroCamargoLINCE, já confirmado em 18/11/2026 (ficha 2026-11-18-ideias-docker-rag).",
+  "tools": [
+    "Claude Code"
+  ],
+  "evidence": [
+    {
+      "label": "Passagem de trabalho",
+      "path": "projects/REP-0026-monitor-precos/handoffs/2026-12-24-aliexpress-api.md"
+    },
+    {
+      "label": "Cliente da API",
+      "path": "projects/REP-0026-monitor-precos/coleta/aliexpress_api.py"
+    }
+  ]
+}

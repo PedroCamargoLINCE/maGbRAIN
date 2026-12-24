@@ -1,15 +1,17 @@
-"""Preço da memória RAM na China (AliExpress) e nos EUA (Newegg, Micro Center), em reais. REP-0026.
+"""Preço da memória RAM na China e nos EUA, em reais. REP-0026.
 
 Partes (todas só com a biblioteca padrão; rodam no GitHub Actions, que alcança os sites):
   cambio     PTAX de venda do dólar, dia a dia, desde 2022 (API SGS do Banco Central, série 1).
-  aliexpress leitura do dia: busca pública do AliExpress (preço em US$, entrega no Brasil).
-  arquivo    histórico: cópias antigas das páginas de produto guardadas no Arquivo da Internet
-             (Newegg e Micro Center; itens do AliExpress vistos na busca, quando houver cópia).
+  arquivo    histórico: cópias antigas das páginas de produto da Newegg e da Micro Center guardadas
+             no Arquivo da Internet.
   calcular   custo em R$ de cada leitura: importado (impostos da época, ver impostos.py) e,
              para os EUA, comprado lá e trazido na bagagem; grava custos.csv e indice.csv.
 
+As leituras da China em precos.csv vão de 09 a 23/12/2026. A busca do AliExpress foi desligada em 24/12/2026: os
+termos de uso (cláusula 3.2) proíbem coleta sistemática sem autorização. O caminho é a API oficial, com chave própria.
+
 Saída em app/dados/internacional/. Cada linha guarda a fonte (e o link da cópia, no histórico).
-Uso: python internacional.py [cambio] [aliexpress] [arquivo] [calcular] [--minutos 30] [--desde 2022-12]
+Uso: python internacional.py [cambio] [arquivo] [calcular] [--minutos 30] [--desde 2022-12]
 Sem argumentos roda tudo. Nenhum preço é estimado: o que não foi lido fica de fora.
 """
 import argparse, csv, datetime as dt, json, re, statistics, sys, time, urllib.parse, urllib.request
@@ -22,9 +24,6 @@ from coletar import classificar as _classificar_br  # noqa: E402
 DADOS = Path(__file__).resolve().parents[1] / 'app' / 'dados' / 'internacional'
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 CDX = 'https://web.archive.org/cdx/search/cdx?'
-# O AliExpress tem dois números para o mesmo anúncio: o do site .com (1005...) e o do .us (3256...).
-DESLOCAMENTO_US = 2251799813685248
-BUSCAS_ALI = ['ddr4-16gb-3200', 'ddr4-32gb-3200', 'ddr5-16gb-5600', 'ddr5-32gb-6000', 'ddr5-64gb-6000']
 LOJAS_EUA = {
     # Newegg: endereços curtos da categoria de memória (N82E16820...); o título vem da própria página.
     'Newegg': {'url': 'www.newegg.com/p/N82E16820', 'filtro': r'original:.*/p/N82E16820[0-9]+$', 'titulo_na_pagina': True},
@@ -141,49 +140,6 @@ def ptax_em(tabela, data):
     return anterior
 
 
-# ------------------------------------------------------------------ AliExpress ao vivo
-def ler_busca_ali(texto):
-    """Itens de uma página de busca do AliExpress: id (.com), título, menor preço em US$."""
-    itens = []
-    for m in re.finditer(r'"productId"\s*:\s*"(\d{10,})"', texto):
-        trecho = texto[m.start():m.start() + 6000]
-        titulo = re.search(r'"displayTitle"\s*:\s*"((?:[^"\\]|\\.)*)"', trecho)
-        preco = re.search(r'"salePrice"\s*:\s*\{[^{}]*?"currencyCode"\s*:\s*"USD"[^{}]*?"minPrice"\s*:\s*([\d.]+)', trecho)
-        if not (titulo and preco):
-            continue
-        ident = int(m.group(1))
-        if ident > DESLOCAMENTO_US:
-            ident -= DESLOCAMENTO_US
-        itens.append({'id': str(ident), 'titulo': json.loads(f'"{titulo.group(1)}"'), 'preco_usd': float(preco.group(1))})
-    return list({i['id']: i for i in itens}.values())
-
-
-def aliexpress(hoje=None):
-    hoje = hoje or dt.date.today().isoformat()
-    linhas, vistos = [], {}
-    for q in BUSCAS_ALI:
-        texto = baixar(f'https://pt.aliexpress.com/w/wholesale-{q}.html', lingua='pt-BR,pt;q=0.9')
-        itens = ler_busca_ali(texto or '')
-        usados = 0
-        for it in itens:
-            info = classificar(it['titulo'])
-            vistos.setdefault(it['id'], it['titulo'])
-            if not info or it['id'] in {l['id'] for l in linhas}:
-                continue
-            usados += 1
-            linhas.append({'data': hoje, 'origem': 'China', 'loja': 'AliExpress', 'id': it['id'], 'titulo': it['titulo'],
-                           'tipo': info['tipo'], 'gb': info['gb'], 'preco_usd': it['preco_usd'],
-                           'fonte': f'busca do AliExpress ({q})', 'copia': f'https://pt.aliexpress.com/item/{it["id"]}.html'})
-        print(f'AliExpress {q}: {len(itens)} anúncios, {usados} com tipo e capacidade claros')
-        time.sleep(3)
-    antigas = [l for l in ler_csv('precos.csv') if not (l['data'] == hoje and l['fonte'].startswith('busca do AliExpress'))]
-    gravar_csv('precos.csv', CAMPOS_PRECOS, sorted(antigas + linhas, key=lambda l: (l['data'], l['origem'], l['id'])))
-    # Anúncios vistos ficam guardados para o histórico procurar cópias deles no Arquivo da Internet.
-    ali = {l['id']: l['titulo'] for l in ler_csv('anuncios_ali.csv')}
-    ali.update(vistos)
-    gravar_csv('anuncios_ali.csv', ['id', 'titulo'], [{'id': k, 'titulo': v} for k, v in sorted(ali.items())])
-
-
 # ------------------------------------------------------------------ histórico (Arquivo da Internet)
 def _num(v):
     try:
@@ -231,24 +187,6 @@ def ler_newegg_estado(texto):
         return None
     estoque = re.search(r'"Instock"\s*:\s*(true|false)', texto)
     return titulo.group(1).strip(), _num(preco.group(1)), (estoque.group(1) == 'true') if estoque else True
-
-
-def ler_item_ali(texto):
-    """(título, menor preço em US$) de uma cópia antiga de página de item do AliExpress, ou None."""
-    titulo = re.search(r'"subject"\s*:\s*"((?:[^"\\]|\\.)*)"', texto) or re.search(r'<title>(.*?)</title>', texto, re.S)
-    for pad in [r'"minActivityAmount"\s*:\s*\{[^{}]*?"currency"\s*:\s*"USD"[^{}]*?"value"\s*:\s*([\d.]+)',
-                r'"minAmount"\s*:\s*\{[^{}]*?"currency"\s*:\s*"USD"[^{}]*?"value"\s*:\s*([\d.]+)',
-                r'"formatedActivityPrice"\s*:\s*"US \$([\d.,]+)',
-                r'"formatedPrice"\s*:\s*"US \$([\d.,]+)']:
-        m = re.search(pad, texto)
-        if m and titulo:
-            t = titulo.group(1)
-            try:
-                t = json.loads(f'"{t}"')
-            except ValueError:
-                pass
-            return re.sub(r'\s*-\s*AliExpress.*$', '', t.strip()), _num(m.group(1))
-    return None
 
 
 def titulo_do_endereco(url):
@@ -305,29 +243,17 @@ def arquivo(desde, minutos, max_paginas=80, pausa=3):
         novas.append({'data': f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}', 'origem': origem, 'loja': loja, 'id': ident, 'titulo': titulo,
                       'tipo': info['tipo'], 'gb': info['gb'], 'preco_usd': preco, 'fonte': 'Arquivo da Internet', 'copia': copia})
 
-    # EUA primeiro (páginas com mais cópias = séries mais longas), alternando as lojas, com 65% do tempo;
-    # o resto vai para os anúncios do AliExpress vistos na busca, nas duas versões de endereço.
+    # Páginas com mais cópias primeiro (séries mais longas), alternando as lojas.
     filas = {loja: produtos_eua(loja, desde)[:max_paginas] for loja in LOJAS_EUA}
-    fim_eua = time.monotonic() + minutos * 60 * 0.65
-    while time.monotonic() < fim_eua and any(filas.values()):
+    while time.monotonic() < fim and any(filas.values()):
         for loja, fila in filas.items():
-            if not fila or time.monotonic() > fim_eua:
+            if not fila or time.monotonic() > fim:
                 continue
             p = fila.pop(0)
             for c in copias_mensais(p['url'], desde):
-                if time.monotonic() > fim_eua:
-                    break
-                ler_copia('EUA', loja, re.sub(r'^https?://', '', p['url']), c['timestamp'], c['original'], ler_produto_ld)
-    for ident in [l['id'] for l in ler_csv('anuncios_ali.csv')]:
-        if time.monotonic() > fim:
-            break
-        for url in [f'www.aliexpress.com/item/{ident}.html', f'www.aliexpress.us/item/{int(ident) + DESLOCAMENTO_US}.html']:
-            # As páginas de item de 2026 já não trazem o preço no HTML (montado no navegador): só cópias até 2025.
-            for c in copias_mensais(url, desde, ate='2025'):
                 if time.monotonic() > fim:
                     break
-                ler_copia('China', 'AliExpress', ident, c['timestamp'], c['original'], ler_item_ali)
-            time.sleep(pausa)
+                ler_copia('EUA', loja, re.sub(r'^https?://', '', p['url']), c['timestamp'], c['original'], ler_produto_ld)
     gravar_csv('precos.csv', CAMPOS_PRECOS, sorted(existentes + novas, key=lambda l: (l['data'], l['origem'], l['id'])))
     antigas = [l for l in ler_csv('copias_sem_preco.csv') if l['motivo'] != 'falha ao baixar']
     gravar_csv('copias_sem_preco.csv', ['copia', 'motivo'], antigas + sem_preco)
@@ -408,15 +334,13 @@ def indice(custos, minimo=3):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('partes', nargs='*', default=['cambio', 'aliexpress', 'arquivo', 'calcular'])
+    ap.add_argument('partes', nargs='*', default=['cambio', 'arquivo', 'calcular'])
     ap.add_argument('--desde', default='2022-12', help='mês inicial do histórico (AAAA-MM)')
     ap.add_argument('--minutos', type=float, default=30, help='tempo máximo para o histórico')
     ap.add_argument('--max-paginas', type=int, default=80, help='páginas por loja americana')
     a = ap.parse_args(argv)
     if 'cambio' in a.partes:
         cambio(a.desde + '-01' if len(a.desde) == 7 else a.desde)
-    if 'aliexpress' in a.partes:
-        aliexpress()
     if 'arquivo' in a.partes:
         arquivo(a.desde, a.minutos, a.max_paginas)
     if 'calcular' in a.partes:

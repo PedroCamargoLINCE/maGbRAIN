@@ -1,14 +1,14 @@
 name: Monitor de preços (China e EUA)
-# REP-0026: preço da RAM no AliExpress e de todas as peças nas lojas dos EUA (dados abertos do Pricify), em reais.
-# Todo dia: câmbio do Banco Central + busca do AliExpress. À mão (Run workflow): histórico do Arquivo da Internet.
+# REP-0026: preço de todas as peças nas lojas dos EUA (dados abertos do Pricify) e câmbio, em reais.
+# Todo dia: câmbio do Banco Central + preços dos EUA. À mão (Run workflow): histórico do Arquivo da Internet.
 on:
   schedule:
     - cron: '20 10 * * *'   # 7h20 em Brasília, depois da coleta brasileira
   workflow_dispatch:
     inputs:
       partes:
-        description: 'Partes a rodar (cambio aliexpress arquivo calcular)'
-        default: 'cambio aliexpress arquivo calcular'
+        description: 'Partes a rodar (cambio arquivo calcular)'
+        default: 'cambio arquivo calcular'
       minutos:
         description: 'Tempo máximo para o histórico'
         default: '150'
@@ -33,7 +33,7 @@ jobs:
       - name: Coletar
         run: |
           PARTES="${{ github.event.inputs.partes }}"; MIN="${{ github.event.inputs.minutos }}"
-          if [ "${{ github.event_name }}" = schedule ]; then PARTES="cambio aliexpress calcular"; fi
+          if [ "${{ github.event_name }}" = schedule ]; then PARTES="cambio calcular"; fi
           python projects/REP-0026-monitor-precos/coleta/internacional.py $PARTES --minutos "${MIN:-150}"
       - name: Gravar os dados
         if: always()

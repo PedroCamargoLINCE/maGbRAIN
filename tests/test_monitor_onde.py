@@ -35,6 +35,12 @@ class OndeComprar(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         return json.loads(r.stdout)
 
+    def test_leitura_velha_da_china_nao_entra(self):
+        r = self.js("""const l = dias => [{origem: 'China', data: new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10), tipo: 'DDR4', gb: '16',
+                importado_brl: '400', preco_usd: '50', ptax: '5', titulo: 'Kingbank DDR4 16GB', id: '1'}];
+            return [opcoesChina(l(3)).length, opcoesChina(l(20)).length, opcoesChina([]).length];""")
+        self.assertEqual(r, [1, 0, 0])
+
     def test_mistura_nunca_perde_dos_lugares_e_total_bate_com_a_tela(self):
         for imposto in ['com', 'sem']:
             r = self.js(f"""localStorage.setItem('monitor-imposto', '{imposto}');

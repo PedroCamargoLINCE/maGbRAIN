@@ -18,16 +18,9 @@ impostos = carregar('impostos')
 import sys; sys.path.insert(0, str(COLETA))
 inter = carregar('internacional')
 
-BUSCA = ('"itemList":{"content":[{"redirectedId":"3256809109139219","productId":"3256809109139219","title":{"displayTitle":'
-         '"CUSU DDR5 5600MHz 16gb 32gb 64gb Memory Ram"},"prices":{"salePrice":{"discount":40,"priceType":"sale_price",'
-         '"currencyCode":"USD","minPrice":250.47,"formattedPrice":"US $250.47"}}},'
-         '{"productId":"1005006000000001","title":{"displayTitle":"Kingbank DDR4 16GB 3200MHz Desktop Memory \\u002F heatsink"},'
-         '"prices":{"salePrice":{"currencyCode":"USD","minPrice":31.5}}}]}')
 NEWEGG = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"CORSAIR Vengeance LPX '
           '16GB (2 x 8GB) 288-Pin PC RAM DDR4 3200 (PC4 25600) Desktop Memory Model CMK16GX4M2B3200C16","offers":{"@type":'
           '"Offer","price":"42.99","priceCurrency":"USD","availability":"https://schema.org/InStock"}}</script>')
-ALI_ITEM = '"subject":"KingBank DDR4 32GB 3200MHz Desktop RAM","formatedActivityPrice":"US $55.10","x":1'
-
 
 
 class Regras(unittest.TestCase):
@@ -72,13 +65,6 @@ class Contas(unittest.TestCase):
 
 
 class Leitores(unittest.TestCase):
-    def test_busca_ali(self):
-        itens = inter.ler_busca_ali(BUSCA)
-        self.assertEqual([i['id'] for i in itens], ['1005009295453971', '1005006000000001'])
-        self.assertEqual(itens[0]['preco_usd'], 250.47)
-        self.assertIsNone(inter.classificar(itens[0]['titulo']))   # várias capacidades: fica de fora
-        self.assertEqual(inter.classificar(itens[1]['titulo'])['gb'], 16)
-
     def test_newegg_ld(self):
         nome, preco, estoque = inter.ler_produto_ld(NEWEGG)
         self.assertEqual((preco, estoque), (42.99, True))
@@ -89,9 +75,6 @@ class Leitores(unittest.TestCase):
         pag = ('<html><title>G.SKILL Ripjaws V 32GB (2 x 16GB) DDR4 3600 Desktop Memory - Newegg.com</title>'
                '<script>window.__initialState__={"ItemCell":{"FinalPrice":89.99,"Instock":true},"x":{"FinalPrice":12.5}}</script>')
         self.assertEqual(inter.ler_produto_ld(pag), ('G.SKILL Ripjaws V 32GB (2 x 16GB) DDR4 3600 Desktop Memory', 89.99, True))
-
-    def test_item_ali(self):
-        self.assertEqual(inter.ler_item_ali(ALI_ITEM), ('KingBank DDR4 32GB 3200MHz Desktop RAM', 55.10))
 
     def test_classificar(self):
         self.assertEqual(inter.classificar('G.SKILL 32GB (2 x 16GB) DDR5 6000 Non-ECC Unbuffered Desktop Memory')['gb'], 32)
