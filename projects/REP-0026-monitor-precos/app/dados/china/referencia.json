@@ -4,8 +4,8 @@
  "link": "https://github.com/x1shang/frocloud-DIYPCmarket",
  "licenca": "CC BY 4.0",
  "copia": "https://raw.githubusercontent.com/royluobox/tubatools-pc-price-data/main/site/data/frocloud-monthly.json",
- "cny_brl": null,
- "cny_data": null,
+ "cny_brl": 0.8502,
+ "cny_data": "2026-12-24",
  "itens": [
   {
    "peca": "cpu",
