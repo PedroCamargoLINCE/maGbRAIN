@@ -3,9 +3,10 @@
 - Entrega em foco: protótipo do monitor, começando pela memória RAM
 - Estado: review
 - Pessoa de referência: PedroCamargoLINCE
-- Última atualização: 2026-12-23 (comprar uma peça por vez, com 12 meses de comparação)
+- Última atualização: 2026-12-24 (marca, lugar de compra e preço com ou sem imposto)
 
 ## O que existe e foi verificado
+- Onde comprar (24/12/2026): o montador soma o mesmo PC em cinco cenários e diz quantas peças têm preço em cada lugar. EUA: sete tipos de peça, dos dados do Pricify de 20/12/2026. China: só memória RAM. Os termos de uso do AliExpress proíbem leitura automática sem autorização, então a leitura não foi ampliada; falta decidir sobre a API oficial.
 - Comprar aos poucos (23/12/2026): os dez tipos de peça comparam o preço de agora com os 12 meses anteriores, pelos arquivos do Pangoly que Pedro baixou (jul/2022 a 10/12/2026), continuados pela variação dos preços lidos na KaBuM. São médias por categoria, não do produto exato. Placa-mãe, fonte, gabinete, cooler, monitor e HD ainda têm uma só leitura diária própria. Peça comprada fica travada no montador.
 - Página publicada em https://pedrocamargolince.github.io/maGbRAIN/monitor-precos/ (HTTP 200 em 09/12/2026, ainda com a versão anterior; a nova entra com o merge).
 - Coleta diária rodou no GitHub Actions em 09/12/2026 (run 48290670316): mediana DDR4 R$ 85,00/GB (56 produtos), DDR5 R$ 174,69/GB (52 produtos), spot DDR4 8Gb 3200 US$ 40,696.

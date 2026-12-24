@@ -227,12 +227,13 @@ function excessoDaCota(valores, cota, viajantes) {
   return malas.reduce((t, m) => t + Math.max(0, m - cota), 0);
 }
 /* Quais peças trazer: testa todas as combinações e fica com a que mais economiza, já descontado o imposto da cota.
-   pecas: [{usd (com sales tax), economia (R$)}]. No máximo 12 peças; um PC tem 10. */
-function melhorMala(pecas, {cota, viajantes = 1, ptax}) {
+   pecas: [{usd (com sales tax), economia (R$)}]. No máximo 12 peças; um PC tem 10. `ja`: valores que já vão na mala de qualquer jeito. */
+function melhorMala(pecas, {cota, viajantes = 1, ptax, ja = []}) {
+  const base = excessoDaCota(ja, cota, viajantes);
   const c = pecas.map((p, i) => ({...p, i})).filter(p => p.economia > 0).sort((a, b) => b.economia - a.economia).slice(0, 12);
   let melhor = {ids: [], usd: 0, excesso: 0, imposto: 0, economia: 0};
   for (let m = 1; m < 1 << c.length; m++) {
-    const s = c.filter((_, k) => m >> k & 1), excesso = excessoDaCota(s.map(p => p.usd), cota, viajantes), imposto = excesso * 0.5 * ptax;
+    const s = c.filter((_, k) => m >> k & 1), excesso = excessoDaCota([...ja, ...s.map(p => p.usd)], cota, viajantes) - base, imposto = excesso * 0.5 * ptax;
     const economia = s.reduce((t, p) => t + p.economia, 0) - imposto;
     if (economia > melhor.economia + 0.01) melhor = {ids: s.map(p => p.i), usd: s.reduce((t, p) => t + p.usd, 0), excesso, imposto, economia};
   }

@@ -63,6 +63,21 @@ function ligarDestino(sel, caixa, campo, mudou) {
   sel.onchange = troca; campo.oninput = troca;
   return d;
 }
+// Preço de fora com ou sem o imposto brasileiro (importação, ICMS e o que passa da cota de bagagem). A escolha vale para o site todo.
+// O imposto da loja americana (sales tax) e o IOF do cartão entram nos dois casos: são cobrados na compra.
+let impostoSemGuardar = null;   // navegador que não deixa guardar
+const semImposto = () => { try { return (impostoSemGuardar ?? localStorage.getItem('monitor-imposto')) === 'sem'; } catch { return impostoSemGuardar === 'sem'; } };
+function ligarImposto(alvo, mudou) {
+  alvo.classList.add('imposto-sel');
+  const desenho = () => {
+    alvo.innerHTML = `<span id="imp-rot">Preço de fora</span><div class="pilulas" role="group" aria-labelledby="imp-rot">${[['com', 'Com imposto'], ['sem', 'Sem imposto']].map(([k, n]) => `<button type="button" data-imp="${k}" aria-pressed="${(k === 'sem') === semImposto()}">${n}</button>`).join('')}</div>`;
+    for (const b of alvo.querySelectorAll('button')) b.onclick = () => {
+      try { localStorage.setItem('monitor-imposto', b.dataset.imp); impostoSemGuardar = null; } catch { impostoSemGuardar = b.dataset.imp; }
+      desenho(); alvo.querySelector(`[data-imp="${b.dataset.imp}"]`).focus({preventScroll: true}); mudou();
+    };
+  };
+  desenho();
+}
 // O preço é de balcão numa rede que não tem loja perto do destino.
 const longeDoDestino = (loja, d) => { const r = (loja || '').match(/^(Micro Center|Central Computers) \(in store\)$/); return !!(r && d.lojas && !d.lojas[r[1]]); };
 const hrefPeca = p => p.href || 'peca.html?c=' + p.id;

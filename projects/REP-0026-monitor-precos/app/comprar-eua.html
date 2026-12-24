@@ -6,7 +6,7 @@
 <title>Monitor de preços de peças · Comprar nos EUA</title>
 <meta name="description" content="Quanto custam as peças de PC nas lojas dos EUA, em reais, comparadas com o Brasil, com lista de compras e cota de bagagem.">
 <link rel="preload" href="fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=2026-12-23f">
+<link rel="stylesheet" href="painel.css?v=2026-12-24a">
 <style>
 .filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
 .filtros label{font-size:.85rem;font-weight:600;color:var(--tinta-2);display:flex;gap:7px;align-items:center}
@@ -38,7 +38,7 @@
 </head>
 <body>
 <header class="barra" id="barra"></header>
-<script src="painel.js?v=2026-12-23f"></script>
+<script src="painel.js?v=2026-12-24a"></script>
 <script>barra('eua');</script>
 <main>
 <div class="cabeca"><div>
@@ -58,6 +58,7 @@
       <label>Para onde você vai <select id="destino"></select></label>
       <label id="tax-l" hidden>Imposto da loja (sales tax) <input type="number" id="tax-n" min="0" max="15" step="any"> %</label>
       <label>Viajantes <input type="number" id="viaj" min="1" max="9" step="1" value="1"></label>
+      <div id="imposto"></div>
     </div>
     <p class="nota" id="onde" style="margin:0 0 12px"></p>
     <div id="itens" aria-live="polite"></div>
@@ -173,7 +174,7 @@ function contas() {
   const itens = D.lista.map(id => D.por.get(id)), comTax = itens.map(p => p.usd * (1 + D.destino.tax / 100));
   const usd = comTax.reduce((a, b) => a + b, 0), excesso = repartir(comTax), imposto = excesso * .5 * D.ptax;
   const compra = usd * D.ptax * (1 + D.iof), com = itens.filter(p => p.br);
-  return {itens, usd, excesso, imposto, compra, total: compra + imposto, br: com.reduce((t, p) => t + p.br, 0), semBR: itens.length - com.length};
+  return {itens, usd, excesso, imposto, compra, total: compra + (semImposto() ? 0 : imposto), br: com.reduce((t, p) => t + p.br, 0), semBR: itens.length - com.length};
 }
 function desenharLista() {
   const c = contas(), alvo = $('#itens'), pe = $('#pe-lista');
@@ -181,15 +182,15 @@ function desenharLista() {
   const aviso = D.sumiram ? `<p class="nota">${D.sumiram === 1 ? 'Uma peça da sua lista saiu' : `${D.sumiram} peças da sua lista saíram`} dos preços desta semana.</p>` : '';
   if (!c.itens.length) { alvo.innerHTML = `<div class="vazio">Nenhuma peça ainda. Toque em "Pôr na lista" na tabela abaixo.</div>${aviso}`; return; }
   const cota = D.cota * D.viaj;
-  pe.textContent = `${c.itens.length} ${c.itens.length === 1 ? 'peça' : 'peças'} · ${USD(c.usd, 2)} · ${BRL0(c.total)} no total`;
+  pe.textContent = `${c.itens.length} ${c.itens.length === 1 ? 'peça' : 'peças'} · ${USD(c.usd, 2)} · ${BRL0(c.total)} no total${c.imposto ? `, ${semImposto() ? 'sem' : 'com'} imposto` : ''}`;
   alvo.innerHTML = `<ul class="itens">${c.itens.map(p => `<li><div><div class="prod-t"><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.nome)}</a></div><div class="prod-m">${esc(lojaBR(p.loja))}${avisoLonge(p)} · preço de ${diaMes(p.data)}</div></div>
       <div class="v">${USD(p.usd, 2)}<small>${BRL(custo(p.usd))}</small></div>
       <button type="button" class="fechar" data-tira="${esc(p.id)}" aria-label="Tirar ${esc(p.nome)} da lista">${icone('fechar')}</button></li>`).join('')}</ul>
     <div class="cota ${c.excesso ? 'passou' : ''}"><div class="trilho-c"><span style="width:${Math.min(100, c.usd / cota * 100).toFixed(1)}%"></span></div>
-      <p>${USD(c.usd, 2)} de US$ ${cota.toLocaleString('pt-BR')} de cota${D.viaj > 1 ? ` (${D.viaj} viajantes)` : ''}. ${c.excesso ? `<b class="sobe">Passa ${USD(c.excesso, 2)}</b>, com 50% de imposto sobre isso.` : `<b class="desce">Cabe na cota.</b>`}</p></div>
+      <p>${USD(c.usd, 2)} de US$ ${cota.toLocaleString('pt-BR')} de cota${D.viaj > 1 ? ` (${D.viaj} viajantes)` : ''}. ${c.excesso ? `<b class="sobe">Passa ${USD(c.excesso, 2)}</b>, com 50% de imposto sobre isso${semImposto() ? ' (fora do total, porque você escolheu ver sem imposto)' : ''}.` : `<b class="desce">Cabe na cota.</b>`}</p></div>
     <dl class="contas"><dt>Compra com sales tax e IOF</dt><dd>${BRL(c.compra)}</dd>
-      ${c.imposto ? `<dt>Imposto na volta</dt><dd>${BRL(c.imposto)}</dd>` : ''}
-      <dt class="tot">Total</dt><dd class="tot">${BRL(c.total)}</dd>
+      ${c.imposto ? `<dt>Imposto na volta${semImposto() ? ', fora do total' : ''}</dt><dd>${BRL(c.imposto)}</dd>` : ''}
+      <dt class="tot">Total${c.imposto ? `, ${semImposto() ? 'sem' : 'com'} imposto` : ''}</dt><dd class="tot">${BRL(c.total)}</dd>
       ${c.br && !c.semBR ? `<dt>As mesmas peças (ou parecidas) no Brasil</dt><dd>${BRL(c.br)}</dd><dt>${c.br >= c.total ? 'Você economiza' : 'Sai mais caro que aqui'}</dt><dd class="${c.br >= c.total ? 'desce' : 'sobe'}">${BRL(Math.abs(c.br - c.total))}</dd>`
         : `<dt>Comparação com o Brasil</dt><dd>falta o preço daqui de ${c.semBR} ${c.semBR === 1 ? 'peça' : 'peças'}</dd>`}</dl>
     ${aviso}<div class="acoes"><button type="button" class="botao" id="copiar">Copiar a lista</button><button type="button" class="botao" id="limpar">Esvaziar</button></div>`;
@@ -201,7 +202,7 @@ async function copiar() {
   const c = contas();
   const texto = [`Peças para comprar nos EUA (preços de ${dataBR(parseData(D.resumo.ate))}, confira antes)`,
     ...c.itens.map(p => `- ${p.nome}: ${USD(p.usd, 2)}, ${lojaBR(p.loja)}, em ${diaMes(p.data)}\n  código ${p.codigo}\n  ${p.link}`),
-    `Total com sales tax de ${taxaTxt(D.destino.tax)} (${D.destino.nome}): ${USD(c.usd, 2)} (${BRL(c.total)}${c.imposto ? ', com o imposto por passar da cota' : ''})`,
+    `Total com sales tax de ${taxaTxt(D.destino.tax)} (${D.destino.nome}): ${USD(c.usd, 2)} (${BRL(c.total)}${c.imposto ? `, ${semImposto() ? 'sem' : 'com'} o imposto por passar da cota` : ''})`,
     'Preços: Pricify (pricify.ai), CC BY 4.0'].join('\n');
   let ok = true;
   try { await navigator.clipboard.writeText(texto); } catch { ok = false; }
@@ -242,6 +243,7 @@ function mudou() { try { localStorage.setItem('monitor-eua', JSON.stringify({...
 
 $('#f-peca').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; D.peca = b.dataset.p; D.lim = 30; for (const x of document.querySelectorAll('#f-peca button')) x.setAttribute('aria-pressed', String(x === b)); desenharTabela(); };
 for (const id of ['#busca', '#f-loja', '#ordem', '#so-igual', '#so-bom', '#so-perto']) $(id).addEventListener('input', () => { D.lim = 30; desenharTabela(); });
+ligarImposto($('#imposto'), desenhar);
 ligarDestino($('#destino'), $('#tax-l'), $('#tax-n'), d => { D.destino = d; desenhar(); });
 $('#viaj').oninput = () => { D.viaj = Math.min(9, Math.max(1, Math.round(+$('#viaj').value) || 1)); mudou(); };
 carregar();

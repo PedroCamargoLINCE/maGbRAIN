@@ -119,7 +119,7 @@ class Calculo(unittest.TestCase):
             c0 = impostos.importado(40, 5.6, '2024-09-10', certificada=False, cobra_em_usd=True)['total_brl']
             self.assertEqual(float(custos[0]['importado_brl']), c0)
             idx = inter.ler_csv('indice.csv')
-            self.assertEqual({(i['cenario'], i['n']) for i in idx}, {('importado', '3'), ('comprado nos EUA', '3')})
+            self.assertEqual({(i['cenario'], i['n']) for i in idx}, {('importado', '3'), ('sem imposto', '3'), ('comprado nos EUA', '3')})
 
 
 if __name__ == '__main__':
