@@ -5,3 +5,6 @@ data,grupo,n,mediana,p25,p75,mediana_por_tb,fonte
 2026-12-24,ATX,160,629.99,334.97,1207.42,,coletor
 2026-12-24,Micro-ATX,61,259.99,187.49,579.99,,coletor
 2026-12-24,Mini-ITX,3,829.9,599.99,899.99,,coletor
+2026-12-25,ATX,156,649.99,349.99,1299.99,,coletor
+2026-12-25,Micro-ATX,62,269.99,188.74,584.99,,coletor
+2026-12-25,Mini-ITX,3,829.9,599.99,899.99,,coletor
