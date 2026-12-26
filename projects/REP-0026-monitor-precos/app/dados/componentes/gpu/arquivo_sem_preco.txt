@@ -35,6 +35,7 @@ https://web.archive.org/web/20250202050534/https://www.kabum.com.br/produto/5764
 https://web.archive.org/web/20250207072748/https://www.kabum.com.br/produto/520724/placa-de-video-rtx-4060-1-click-oc-2x-teclab-lite-galax-nvidia-geforce-8gb-gddr6-g-sync-dlss-ray-tracing
 https://web.archive.org/web/20250207154756/https://www.kabum.com.br/produto/576784/placa-de-video-rx-7600-xt-xfx-speedster-swft-210-amd-radeon-16gb-gddr6-dual-fan-amd-freesync
 https://web.archive.org/web/20250207225828/https://www.kabum.com.br/produto/475647/placa-de-video-rx-7600-gaming-oc-8g-amd-radeon-gigabyte-8gb-gddr6-128bits-rgb-gv-r76gaming-oc-8gd
+https://web.archive.org/web/20250208000547/https://www.kabum.com.br/produto/461091/placa-de-video-rx-7900-xtx-taichi-asrock-amd-radeon-white-24g-oc-rx7900xtx-tcw-24go
 https://web.archive.org/web/20250210190104/https://www.kabum.com.br/produto/459144/placa-de-video-rx-7600-challenger-asrock-amd-radeon-8gb-gddr6-90-ga41zz-00uanf
 https://web.archive.org/web/20250212022955/https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-6750-xt-speedster-qick319-12gb-gddr6-192-bit-rx-675xyjfdp
 https://web.archive.org/web/20250213133541/https://www.kabum.com.br/produto/528811/placa-de-video-rx-6750xt-gaming-xfx-graphics-card-amd-radeon-12gb-gddr6-ray-tracing-fidelity-fx-rx-675tmbaf9
@@ -55,6 +56,7 @@ https://web.archive.org/web/20250303231512/https://www.kabum.com.br/produto/5764
 https://web.archive.org/web/20250304110355/https://www.kabum.com.br/produto/528811/placa-de-video-rx-6750xt-gaming-xfx-graphics-card-amd-radeon-12gb-gddr6-ray-tracing-fidelity-fx-rx-675tmbaf9
 https://web.archive.org/web/20250305201011/https://www.kabum.com.br/produto/475647/placa-de-video-rx-7600-gaming-oc-8g-amd-radeon-gigabyte-8gb-gddr6-128bits-rgb-gv-r76gaming-oc-8gd
 https://web.archive.org/web/20250306122103/https://www.kabum.com.br/produto/697762/placa-de-video-palit-rtx-5070-gamingpro-oc-nvidia-geforce-12gb-gddr7-argb-sync-evo-g-sync-ray-tracing-dlss-4-ne75070t19k9-gb2050a
+https://web.archive.org/web/20250306213314/https://www.terabyteshop.com.br/produto/32524/placa-de-video-palit-geforce-rtx-4070-dual-12gb-gddr6-dlss-ray-tracing-ne64070019k9-1048d
 https://web.archive.org/web/20250308111809/https://www.terabyteshop.com.br/produto/25052/placa-de-video-asrock-amd-radeon-rx-7600-steel-legend-oc-8gb-gddr6-fsr-ray-tracing-90-ga4dzz-00uanf
 https://web.archive.org/web/20250309231334/https://www.kabum.com.br/produto/581685/placa-de-video-rtx-4060-infinity-2-palit-nvidia-geforce-8gb-gddr6-dlss-ray-tracing-g-sync-ne64060019p1-1070l
 https://web.archive.org/web/20250310091753/https://www.kabum.com.br/produto/469132/placa-de-video-rtx-4060-ventus-2x-black-oc-msi-nvidia-geforce-8gb-gddr6-dlss-ray-tracing
@@ -76,8 +78,10 @@ https://web.archive.org/web/20250403015056/https://www.kabum.com.br/produto/6977
 https://web.archive.org/web/20250403045502/https://www.kabum.com.br/produto/581685/placa-de-video-rtx-4060-infinity-2-palit-nvidia-geforce-8gb-gddr6-dlss-ray-tracing-g-sync-ne64060019p1-1070l
 https://web.archive.org/web/20250403070455/https://www.kabum.com.br/produto/576421/placa-de-video-rx-6650xt-xfx-speedster-swft210-amd-radeon-8gb-gddr6-hdmi-3xdp-2-fan-rx-665x8dfdy
 https://web.archive.org/web/20250403072906/https://www.kabum.com.br/produto/717772/placa-de-video-inno3d-rtx-5070-twin-x2-oc-nvidia-geforce-12gb-gddr7-2542mhz-blackwell-ray-tracing-dlss-4-n50702-12d7x-195064n
+https://web.archive.org/web/20250403100553/https://www.kabum.com.br/produto/462166/placa-de-video-rtx-4060-ti-eagle-oc-gigabyte-nvidia-geforce-8-gb-gddr6-dlss-ray-tracing-gv-n406teagle-oc-8gd-g10
 https://web.archive.org/web/20250403233323/https://www.kabum.com.br/produto/694714/placa-de-video-asrock-rx-9070-challenger-amd-radeon-led-16gb-gddr6-fidelityfx-rdna-90-ga5nzz-00uanf
 https://web.archive.org/web/20250404030843/https://www.kabum.com.br/produto/528811/placa-de-video-rx-6750xt-gaming-xfx-graphics-card-amd-radeon-12gb-gddr6-ray-tracing-fidelity-fx-rx-675tmbaf9
+https://web.archive.org/web/20250404042759/https://www.kabum.com.br/produto/714565/placa-de-video-gigabyte-rtx-5070-ti-gaming-oc-16g-nvidia-geforce-16gb-gddr7-256bits-rgb-dlss-ray-tracing-9vn507tgo-00-g10
 https://web.archive.org/web/20250405025600/https://www.kabum.com.br/produto/520724/placa-de-video-rtx-4060-1-click-oc-2x-teclab-lite-galax-nvidia-geforce-8gb-gddr6-g-sync-dlss-ray-tracing
 https://web.archive.org/web/20250405135307/https://www.kabum.com.br/produto/576423/placa-de-video-rx-7800xt-gaming-16g-xfx-speedster-qick319-amd-radeon-16gb-ddr6-hdmi-3xdp-3-fan-rx-78tqickf9
 https://web.archive.org/web/20250405162914/https://www.kabum.com.br/produto/417237/placa-de-video-rx-7900-xt-sapphire-amd-20-gb-gddr6-11323-02-20g
@@ -103,6 +107,7 @@ https://web.archive.org/web/20250502004629/https://www.kabum.com.br/produto/4756
 https://web.archive.org/web/20250502022849/https://www.terabyteshop.com.br/produto/29014/placa-de-video-palit-nvidia-geforce-rtx-4060-infinity-2-8gb-gddr6-dlss-ray-tracing-ne64060019p1-1070l
 https://web.archive.org/web/20250505134804/https://www.terabyteshop.com.br/produto/25101/placa-de-video-xfx-amd-radeon-rx-7600-speedster-qick-308-8gb-gddr6-fsr-ray-tracing-rx-76pqickby
 https://web.archive.org/web/20250505134906/https://www.kabum.com.br/produto/725587/placa-de-video-msi-geforce-rtx-5070-12g-ventus-2x-oc-12-gb-gddr7-28gbps-nvidia-geforce-rtx-5070-g5070-12v2c
+https://web.archive.org/web/20250506034351/https://www.terabyteshop.com.br/produto/34886/placa-de-video-gigabyte-nvidia-geforce-rtx-5070-eagle-oc-ice-sff-12gb-gddr7-dlss-ray-tracing-gv-n5070eagleoc-ice-12gd
 https://web.archive.org/web/20250506072026/https://www.kabum.com.br/produto/576423/placa-de-video-rx-7800xt-gaming-16g-xfx-speedster-qick319-amd-radeon-16gb-ddr6-hdmi-3xdp-3-fan-rx-78tqickf9
 https://web.archive.org/web/20250509170030/https://www.kabum.com.br/produto/723235/placa-de-video-xfx-amd-radeon-rx-7600-gaming-graphics-card-8gb-gddr6-rx-76pmbabfy
 https://web.archive.org/web/20250512054427/https://www.kabum.com.br/produto/463543/placa-de-video-rx-7600-series-graphics-cards-xfx-amd-radeon-8gb-gddr6-rx-76pqickby
@@ -175,6 +180,7 @@ https://web.archive.org/web/20250702164353/https://www.kabum.com.br/produto/2359
 https://web.archive.org/web/20250706003732/https://www.kabum.com.br/produto/469132/placa-de-video-rtx-4060-ventus-2x-black-oc-msi-nvidia-geforce-8gb-gddr6-dlss-ray-tracing
 https://web.archive.org/web/20250707130748/https://www.kabum.com.br/produto/761532/placa-de-video-asus-rtx-5060-ti-dual-o8g-nvidia-geforce-8gb-gddr7-dlss-ray-tracing-90yv0mp2-m0na00
 https://web.archive.org/web/20250707202048/https://www.kabum.com.br/produto/697890/placa-de-video-inno3d-rtx-5080-x3-oc-nvidia-geforce-16gb-gddr7-g-sync-ray-tracing-dlss-4-hdr-n50803-16d7x-17603930
+https://web.archive.org/web/20250707202048/https://www.kabum.com.br/produto/710950/placa-de-video-inno3d-rtx-5070-ti-x3-oc-white-nvidia-geforce-16gb-gddr7-256bits-dlss-4-n507t3-16d7x-176068w
 https://web.archive.org/web/20250707202048/https://www.kabum.com.br/produto/717771/placa-de-video-inno3d-rtx-5070-twin-x2-oc-white-nvidia-geforce-12gb-gddr7-2542mhz-blackwell-dlss4-n50702-12d7x-195064w
 https://web.archive.org/web/20250707202048/https://www.kabum.com.br/produto/717772/placa-de-video-inno3d-rtx-5070-twin-x2-oc-nvidia-geforce-12gb-gddr7-2542mhz-blackwell-ray-tracing-dlss-4-n50702-12d7x-195064n
 https://web.archive.org/web/20250707202103/https://www.kabum.com.br/produto/706473/placa-de-video-asus-prime-rtx-5070-ti-o16g-nvidia-geforce-16gb-gddr7-ia-com-fp4-e-dlss4-edicao-oc-90yv0mf0-m0na00
@@ -278,6 +284,7 @@ https://web.archive.org/web/20250915133338/https://www.kabum.com.br/produto/6978
 https://web.archive.org/web/20250915143638/https://www.kabum.com.br/produto/690385/placa-de-video-asus-prime-rx-9070-xt-o16g-amd-radeon-16gb-gddr6-axial-tech-opengl-4-6-90yv0l71-m0na00
 https://web.archive.org/web/20250915211637/https://www.terabyteshop.com.br/produto/36455/placa-de-video-powercolor-reaper-amd-radeon-rx-9060-xt-16gb-gddr6-fsr-ray-tracing-rx9060xt-16g-a
 https://web.archive.org/web/20250915214836/https://www.terabyteshop.com.br/produto/36468/placa-de-video-asrock-amd-radeon-rx-9060-xt-steel-legend-oc-8gb-gddr6-fsr-ray-tracing-white-90-ga5zzz-00uanf
+https://web.archive.org/web/20250917132803/https://www.kabum.com.br/produto/714565/placa-de-video-gigabyte-rtx-5070-ti-gaming-oc-16g-nvidia-geforce-16gb-gddr7-256bits-rgb-dlss-ray-tracing-9vn507tgo-00-g10
 https://web.archive.org/web/20250917192639/https://www.kabum.com.br/produto/725948/placa-de-video-xfx-swift-rx-9070-xt-white-triple-fan-gaming-edition-with-amd-radeon-16gb-gddr6-hdmi-3xdp-rdna-4-rx-97tswf3w9
 https://web.archive.org/web/20250918005202/https://www.kabum.com.br/produto/893049/placa-de-video-msi-geforce-rtx-5060-ti-8g-shadow-2x-oc-plus-nvidia-geforce-8gb-gddr7-128-bit-g506t-8s2cp
 https://web.archive.org/web/20250918103554/https://www.terabyteshop.com.br/produto/25059/placa-de-video-xfx-speedster-amd-radeon-rx-6650-xt-swft-210-8gb-gddr6-fsr-ray-tracing-rx-665x8dfdy
@@ -315,6 +322,7 @@ https://web.archive.org/web/20251003171747/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20251003171747/https://www.terabyteshop.com.br/produto/38291/placa-de-video-msi-nvidia-geforce-rtx-5070-ti-gaming-trio-oc-16gb-gddr7-dlss-ray-tracing-g507t-16gtc
 https://web.archive.org/web/20251003183412/https://www.terabyteshop.com.br/produto/37720/placa-de-video-asrock-amd-radeon-rx-7600-challenger-pro-oc-8gb-gddr6-fsr-ray-tracing-90-ga62zz-00uanf
 https://web.archive.org/web/20251004190552/https://www.terabyteshop.com.br/produto/23540/placa-de-video-xfx-amd-radeon-rx-7900-xt-speedster-merc-310-20gb-gddr6-fsr-ray-tracing-rx79tmercu9
+https://web.archive.org/web/20251009123447/https://www.terabyteshop.com.br/produto/37661/placa-de-video-msi-nvidia-geforce-rtx-5060-ti-shadow-2x-oc-plus-16gb-gddr7-dlss-ray-tracing-912-v535-029
 https://web.archive.org/web/20251009205146/https://www.kabum.com.br/produto/697763/placa-de-video-palit-rtx-5070-gamingpro-nvidia-geforce-12gb-gddr7-argb-sync-evo-g-sync-ray-tracing-dlss-4-ne75070019k9-gb2050a
 https://web.archive.org/web/20251011020430/https://www.terabyteshop.com.br/produto/35984/placa-de-video-gigabyte-amd-radeon-rx-9060-xt-gaming-oc-8gb-gddr6-fsr-ray-tracing-gv-r9060xtgaming-oc-8gd
 https://web.archive.org/web/20251022212437/https://www.kabum.com.br/produto/918208/placa-de-video-asus-dual-rx-9060-xt-amd-radeon-16gb-gddr6-dual-rx9060xt-16g
@@ -419,12 +427,14 @@ https://web.archive.org/web/20260102042114/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20260102215512/https://www.terabyteshop.com.br/produto/35899/placa-de-video-powercolor-fighter-radeon-rx-6500-xt-4gb-gddr6-fsr-ray-tracing-axrx-6500xt-4gbd6-dhv3
 https://web.archive.org/web/20260103000305/https://www.terabyteshop.com.br/produto/34851/placa-de-video-asus-prime-amd-radeon-rx-9070-xt-oc-edition-16gb-gddr6-fsr-ray-tracing-prime-rx9070xt-o16g
 https://web.archive.org/web/20260104014155/https://www.kabum.com.br/produto/802428/placa-de-video-gigabyte-rtx-5060-ti-eagle-oc-8g-nvidia-geforce-8gb-gddr7-128bits-dlss-ray-tracing-gv-n506teagle-oc-8gd
+https://web.archive.org/web/20260104131956/https://www.terabyteshop.com.br/produto/39907/placa-de-video-gigabyte-amd-radeon-rx-9070-gaming-16gb-gddr6-fsr-ray-tracing-gv-r9070gaming-16gd
 https://web.archive.org/web/20260104190328/https://www.terabyteshop.com.br/produto/31733/placa-de-video-asus-dual-nvidia-geforce-rtx-4060-oc-v2-8gb-gddr6-dlss-ray-tracing-dual-rtx4060-o8g-v2
 https://web.archive.org/web/20260105064127/https://www.terabyteshop.com.br/produto/38291/placa-de-video-msi-nvidia-geforce-rtx-5070-ti-gaming-trio-oc-16gb-gddr7-dlss-ray-tracing-g507t-16gtc
 https://web.archive.org/web/20260108054354/https://www.terabyteshop.com.br/produto/25714/placa-de-video-asus-dual-nvidia-geforce-rtx-4060-ti-white-oc-8gb-gddr6-dlss-ray-tracing-90yv0j42-m0na00
 https://web.archive.org/web/20260108055440/https://www.terabyteshop.com.br/produto/36448/placa-de-video-gigabyte-amd-radeon-rx-9060-xt-gaming-16gb-gddr6-fsr-ray-tracing-gv-r9060xtgaming-16gd
 https://web.archive.org/web/20260108230233/https://www.kabum.com.br/produto/463543/placa-de-video-rx-7600-series-graphics-cards-xfx-amd-radeon-8gb-gddr6-rx-76pqickby
 https://web.archive.org/web/20260110030041/https://www.pichau.com.br/placa-de-video-msi-geforce-rtx-5070-ventus-2x-oc-12gb-gddr7-192-bit-g5070-12v2c
+https://web.archive.org/web/20260111115340/https://www.kabum.com.br/produto/714565/placa-de-video-gigabyte-rtx-5070-ti-gaming-oc-16g-nvidia-geforce-16gb-gddr7-256bits-rgb-dlss-ray-tracing-9vn507tgo-00-g10
 https://web.archive.org/web/20260112055444/https://www.terabyteshop.com.br/produto/23540/placa-de-video-xfx-amd-radeon-rx-7900-xt-speedster-merc-310-20gb-gddr6-fsr-ray-tracing-rx79tmercu9
 https://web.archive.org/web/20260112121414/https://www.terabyteshop.com.br/produto/34871/placa-de-video-xfx-swift-amd-radeon-rx-9070-xt-16gb-gddr6-fsr-ray-tracing-rx-97tswf3b9
 https://web.archive.org/web/20260112125127/https://www.terabyteshop.com.br/produto/29983/placa-de-video-xfx-amd-radeon-rx-7800-xt-magair-arctic-white-16gb-gddr6-fsr-ray-tracing-branco-rx-78tmairw9
@@ -439,6 +449,7 @@ https://web.archive.org/web/20260203070539/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20260204042652/https://www.terabyteshop.com.br/produto/35004/placa-de-video-msi-nvidia-geforce-rtx-5070-ti-vanguard-soc-launch-edition-16gb-gddr7-dlss-ray-tracing-g507t-16vgsl
 https://web.archive.org/web/20260204155328/https://www.terabyteshop.com.br/produto/35805/placa-de-video-inno3d-nvidia-geforce-rtx-5060-twin-x2-8gb-gddr7-dlss-ray-tracing-n50602-08d7-195071n
 https://web.archive.org/web/20260206040449/https://www.kabum.com.br/produto/725947/placa-de-video-xfx-swift-rx-9070-xt-triple-fan-gaming-edition-with-amd-radeon-16gb-gddr6-hdmi-3xdp-rdna-4-rx-97tswf3b9
+https://web.archive.org/web/20260206124327/https://www.terabyteshop.com.br/produto/37661/placa-de-video-msi-nvidia-geforce-rtx-5060-ti-shadow-2x-oc-plus-16gb-gddr7-dlss-ray-tracing-912-v535-029
 https://web.archive.org/web/20260206143101/https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9070-xt-swift-triple-fan-gaming-edition-16gb-gddr6-256-bit-rx-97tswf3b9
 https://web.archive.org/web/20260206153339/https://www.terabyteshop.com.br/produto/38584/placa-de-video-asrock-amd-radeon-rx-9070-xt-challenger-16gb-gddr6-fsr-ray-tracing-90-ga61zz-00uanf
 https://web.archive.org/web/20260206230347/https://www.kabum.com.br/produto/728058/placa-de-video-asrock-rx-9070-xt-sld-16g-amd-radeon-argb-16gb-gddr6-fidelityfx-rdna-4-90-ga5vzz-00uanf
@@ -521,6 +532,7 @@ https://web.archive.org/web/20260330164454/https://www.pichau.com.br/placa-de-vi
 https://web.archive.org/web/20260401113349/https://www.kabum.com.br/produto/459144/placa-de-video-rx-7600-challenger-asrock-amd-radeon-8gb-gddr6-90-ga41zz-00uanf
 https://web.archive.org/web/20260401113704/https://www.kabum.com.br/produto/920419/placa-de-video-xfx-speedster-qick308-radeon-rx-7600-white-amd-edition-8gb-gddr6-128-bit-rx-76pqickwy
 https://web.archive.org/web/20260401115236/https://www.kabum.com.br/produto/871960/placa-de-video-powercolor-rx-9060-xt-reaper-amd-radeon-8gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-8g-a
+https://web.archive.org/web/20260401121006/https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-gaming-edition-oc-8gb-gddr6-128-bit-rx-96tsw8gbq
 https://web.archive.org/web/20260401121024/https://www.pichau.com.br/placa-de-video-gigabyte-radeon-rx-9070-xt-gaming-ice-oc-16gb-gddr6-256-bit-gv-r907xgamingocice-16gd
 https://web.archive.org/web/20260401121025/https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-9070-xt-challenger-16gb-gddr6-256-bit-90-ga61zz-00uanf
 https://web.archive.org/web/20260401121025/https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-9070-xt-monster-hunter-wilds-16gb-gddr6-256-bit-90-ga6fzz-00uanz
@@ -550,6 +562,7 @@ https://web.archive.org/web/20260407113251/https://www.kabum.com.br/produto/7145
 https://web.archive.org/web/20260407113251/https://www.kabum.com.br/produto/725943/placa-de-video-xfx-quicksilver-rx-9070-xt-gaming-edition-with-16gb-amd-radeon-gddr6-hdmi-3xdp-rdna-4-rx-97tqickb9
 https://web.archive.org/web/20260407113251/https://www.kabum.com.br/produto/725947/placa-de-video-xfx-swift-rx-9070-xt-triple-fan-gaming-edition-with-amd-radeon-16gb-gddr6-hdmi-3xdp-rdna-4-rx-97tswf3b9
 https://web.archive.org/web/20260408021655/https://www.terabyteshop.com.br/produto/19808/placa-de-video-asrock-radeon-rx-6600-challenger-d-8gb-gddr6-fsr-ray-tracing-90-ga2rzz-00uanf
+https://web.archive.org/web/20260410042045/https://www.terabyteshop.com.br/produto/39907/placa-de-video-gigabyte-amd-radeon-rx-9070-gaming-16gb-gddr6-fsr-ray-tracing-gv-r9070gaming-16gd
 https://web.archive.org/web/20260414111938/https://www.kabum.com.br/produto/723235/placa-de-video-xfx-amd-radeon-rx-7600-gaming-graphics-card-8gb-gddr6-rx-76pmbabfy
 https://web.archive.org/web/20260414111940/https://www.kabum.com.br/produto/690385/placa-de-video-asus-prime-rx-9070-xt-o16g-amd-radeon-16gb-gddr6-axial-tech-opengl-4-6-90yv0l71-m0na00
 https://web.archive.org/web/20260415005345/https://www.terabyteshop.com.br/produto/34855/placa-de-video-sapphire-nitro-amd-radeon-rx-9070-xt-gaming-oc-16gb-gddr6-fsr-ray-tracing-11348-01-20g
@@ -613,6 +626,7 @@ https://web.archive.org/web/20260617013549/https://www.pichau.com.br/placa-de-vi
 https://web.archive.org/web/20260617013556/https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g
 https://web.archive.org/web/20260620210520/https://www.pichau.com.br/placa-de-video-galax-geforce-rtx-5070-1-click-oc-12gb-gddr7-192-bit-57non7mdbroc-nac
 https://web.archive.org/web/20260622094414/https://www.kabum.com.br/produto/1012610/placa-de-video-msi-geforce-rtx-5060-ti-shadow-2x-oc-plus-nvidia-8gb-gddr7-128-bit-g506t-8s2cp
+https://web.archive.org/web/20260622094414/https://www.kabum.com.br/produto/688497/placa-de-video-asrock-intel-arc-b580-challenger-12g-oc-12gb-gddr6-2740mhz-90-ga5lzz-00uanf
 https://web.archive.org/web/20260622094415/https://www.kabum.com.br/produto/725947/placa-de-video-xfx-swift-rx-9070-xt-triple-fan-gaming-edition-with-amd-radeon-16gb-gddr6-hdmi-3xdp-rdna-4-rx-97tswf3b9
 https://web.archive.org/web/20260622094415/https://www.kabum.com.br/produto/870975/placa-de-video-xfx-rx-9060-xt-oc-gaming-amd-radeon-16gb-gddr6-128bits-20-gbps-fidelityfx-rdna-4-rx-96tsw16bq
 https://web.archive.org/web/20260622094415/https://www.kabum.com.br/produto/871958/placa-de-video-powercolor-rx-9060-xt-reaper-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-16g-a
@@ -698,6 +712,7 @@ https://web.archive.org/web/20260802142007/https://www.kabum.com.br/produto/4756
 https://web.archive.org/web/20260802154234/https://www.terabyteshop.com.br/produto/37720/placa-de-video-asrock-amd-radeon-rx-7600-challenger-pro-oc-8gb-gddr6-fsr-ray-tracing-90-ga62zz-00uanf
 https://web.archive.org/web/20260802154248/https://www.terabyteshop.com.br/produto/25101/placa-de-video-xfx-amd-radeon-rx-7600-speedster-qick-308-8gb-gddr6-fsr-ray-tracing-rx-76pqickby
 https://web.archive.org/web/20260805024227/https://www.kabum.com.br/produto/725937/placa-de-video-xfx-swift-rx-9070-oc-triple-fan-gaming-edition-with-amd-radeon-16gb-gddr6-hdmi-3xdp-rdna-4-rx-97swfb3b9
+https://web.archive.org/web/20260806121546/https://www.kabum.com.br/produto/714565/placa-de-video-gigabyte-rtx-5070-ti-gaming-oc-16g-nvidia-geforce-16gb-gddr7-256bits-rgb-dlss-ray-tracing-9vn507tgo-00-g10
 https://web.archive.org/web/20260806121546/https://www.kabum.com.br/produto/714574/placa-de-video-gigabyte-rtx-5070-windforce-oc-sff-12g-nvidia-geforce-12gb-gddr7-192bits-dlss-ray-tracing-9vn5070wo-00-g10
 https://web.archive.org/web/20260806121547/https://www.kabum.com.br/produto/714572/placa-de-video-gigabyte-rtx-5070-eagle-oc-ice-sff-12g-nvidia-geforce-12gb-gddr7-192bits-rgb-dlss-ray-tracing-9vn5070eoi-00-g10
 https://web.archive.org/web/20260806202631/https://www.kabum.com.br/produto/1000741/placa-de-video-msi-rtx-5060-shadow-2x-oc-nvidia-geforce-8gb-gddr7-128-bit-912-v537-038
@@ -705,6 +720,7 @@ https://web.archive.org/web/20260806202631/https://www.kabum.com.br/produto/7259
 https://web.archive.org/web/20260809143206/https://www.kabum.com.br/produto/988703/placa-de-video-palit-geforce-rtx-5070-ti-16gb-gamingpro-s-gddr7-256bits-ne7507t019t2-gb2031u
 https://web.archive.org/web/20260809143331/https://www.terabyteshop.com.br/produto/36459/placa-de-video-asus-amd-radeon-rx-9060-xt-prime-oc-16gb-gddr6-fsr-ray-tracing-90yv0lf1-m0na00
 https://web.archive.org/web/20260809143331/https://www.terabyteshop.com.br/produto/38584/placa-de-video-asrock-amd-radeon-rx-9070-xt-challenger-16gb-gddr6-fsr-ray-tracing-90-ga61zz-00uanf
+https://web.archive.org/web/20260809143331/https://www.terabyteshop.com.br/produto/39907/placa-de-video-gigabyte-amd-radeon-rx-9070-gaming-16gb-gddr6-fsr-ray-tracing-gv-r9070gaming-16gd
 https://web.archive.org/web/20260809145004/https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-7600-challenger-pro-oc-8gb-gddr6-128-bit-90-ga62zz-00uanf
 https://web.archive.org/web/20260811235427/https://www.terabyteshop.com.br/produto/41358/placa-de-video-gigabyte-nvidia-geforce-rtx-5050-windforce-oc-v2-8gb-gddr6-dlss-ray-tracing-gv-n5050wf2ocv2-8gd
 https://web.archive.org/web/20260813000949/https://www.kabum.com.br/produto/921271/placa-de-video-asrock-radeon-rx-9070-xt-challenger-amd-16gb-90-ga61zz-00uanf
@@ -716,6 +732,7 @@ https://web.archive.org/web/20260813193958/https://www.kabum.com.br/produto/7145
 https://web.archive.org/web/20260815020826/https://www.pichau.com.br/placa-de-video-gigabyte-geforce-rtx-5070-aorus-master-12gb-gddr7-192-bit-gv-n5070aorus-m-12gd
 https://web.archive.org/web/20260821115415/https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-8gb-gddr6-128-bit-rx9060xt-8g-a
 https://web.archive.org/web/20260821115420/https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-7600-speedster-swft210-8gb-gddr6-128-bit-rx-76pswftfy
+https://web.archive.org/web/20260821115421/https://www.terabyteshop.com.br/produto/40917/placa-de-video-gamer-ninja-nvidia-geforce-rtx-2060-ronin-6gb-gddr6-ray-tracing-gn-pv-nvrtx20606d6
 https://web.archive.org/web/20260821115422/https://www.pichau.com.br/placa-de-video-aisurix-radeon-rx-7650-gre-8gb-gddr6-128-bit-rx-7650gre-aisurix
 https://web.archive.org/web/20260821115434/https://www.terabyteshop.com.br/produto/42636/placa-de-video-superframe-nvidia-geforce-rtx-3070-epic-8gb-gddr6-dlss-ray-tracing-sf-gc-epnv30708gbd6
 https://web.archive.org/web/20260821115436/https://www.pichau.com.br/placa-de-video-gigabyte-radeon-rx-9070-gaming-16gb-gddr6-256-bit-gv-r9070gaming-16gd
@@ -742,6 +759,8 @@ https://web.archive.org/web/20260905171028/https://www.kabum.com.br/produto/8930
 https://web.archive.org/web/20260906024633/https://www.terabyteshop.com.br/produto/40483/placa-de-video-gainward-nvidia-geforce-rtx-5060-ti-python-iii-16gb-gddr7-dlss-ray-tracing-ne7506t019t1-gb2061t
 https://web.archive.org/web/20260907011912/https://www.terabyteshop.com.br/produto/25236/placa-de-video-gigabyte-nvidia-geforce-rtx-4060-eagle-oc-8gb-gddr6-dlss-ray-tracing-gv-n4060eagle-oc-8gd?p=1756681
 https://web.archive.org/web/20260908132928/https://www.terabyteshop.com.br/produto/42636/placa-de-video-superframe-nvidia-geforce-rtx-3070-epic-8gb-gddr6-dlss-ray-tracing-sf-gc-epnv30708gbd6
+https://web.archive.org/web/20260908132928/https://www.terabyteshop.com.br/produto/42641/placa-de-video-gainward-nvidia-geforce-rtx-5080-python-iii-16gb-gddr7-dlss-ray-tracing-ne75080019t2-gb2035t
+https://web.archive.org/web/20260911145511/https://www.terabyteshop.com.br/produto/42567/placa-de-video-gigabyte-amd-radeon-rx-9070-gaming-16gb-gddr6-fsr-ray-tracing-gv-r9070gaming-16gd-open-box
 https://web.archive.org/web/20260913181110/https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-white-16gb-gddr6-128-bit-rx9060xt-16g-a-white
 https://web.archive.org/web/20260914134422/https://www.kabum.com.br/produto/1000741/placa-de-video-msi-rtx-5060-shadow-2x-oc-nvidia-geforce-8gb-gddr7-128-bit-912-v537-038
 https://web.archive.org/web/20260914134422/https://www.kabum.com.br/produto/725947/placa-de-video-xfx-swift-rx-9070-xt-triple-fan-gaming-edition-with-amd-radeon-16gb-gddr6-hdmi-3xdp-rdna-4-rx-97tswf3b9
@@ -779,6 +798,9 @@ https://web.archive.org/web/20261006235755/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20261006235757/https://www.terabyteshop.com.br/produto/25700/placa-de-video-asus-amd-radeon-rx-7600-v2-oc-edition-8gb-gddr6-fsr-ray-tracing-90yv0ih2-m0na00
 https://web.archive.org/web/20261007011712/https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-7600-challenger-pro-oc-8gb-gddr6-128-bit-90-ga62zz-00uanf
 https://web.archive.org/web/20261008184040/https://www.terabyteshop.com.br/produto/34851/placa-de-video-asus-prime-amd-radeon-rx-9070-xt-oc-edition-16gb-gddr6-fsr-ray-tracing-prime-rx9070xt-o16g
+https://web.archive.org/web/20261008184058/https://www.terabyteshop.com.br/produto/42567/placa-de-video-gigabyte-amd-radeon-rx-9070-gaming-16gb-gddr6-fsr-ray-tracing-gv-r9070gaming-16gd-open-box
+https://web.archive.org/web/20261008185444/https://www.terabyteshop.com.br/produto/40917/placa-de-video-gamer-ninja-nvidia-geforce-rtx-2060-ronin-6gb-gddr6-ray-tracing-gn-pv-nvrtx20606d6
+https://web.archive.org/web/20261008185555/https://www.terabyteshop.com.br/produto/42641/placa-de-video-gainward-nvidia-geforce-rtx-5080-python-iii-16gb-gddr7-dlss-ray-tracing-ne75080019t2-gb2035t
 https://web.archive.org/web/20261008215626/https://www.terabyteshop.com.br/produto/38270/placa-de-video-asus-amd-radeon-rx-9060-xt-dual-16gb-gddr6-fsr-ray-tracing-90yv0lg2-m0na00
 https://web.archive.org/web/20261008215716/https://www.kabum.com.br/produto/688497/placa-de-video-asrock-intel-arc-b580-challenger-12g-oc-12gb-gddr6-2740mhz-90-ga5lzz-00uanf
 https://web.archive.org/web/20261008215802/https://www.terabyteshop.com.br/produto/42636/placa-de-video-superframe-nvidia-geforce-rtx-3070-epic-8gb-gddr6-dlss-ray-tracing-sf-gc-epnv30708gbd6
@@ -841,6 +863,7 @@ https://web.archive.org/web/20261128183359/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20261129191304/https://www.terabyteshop.com.br/produto/39450/placa-de-video-pny-nvidia-geforce-rtx-5070-ti-oc-16gb-gddr7-dlss-ray-tracing-vcg5070t16tfxpb1-o
 https://web.archive.org/web/20261129234331/https://www.kabum.com.br/produto/459144/placa-de-video-rx-7600-challenger-asrock-amd-radeon-8gb-gddr6-90-ga41zz-00uanf
 https://web.archive.org/web/20261201010430/https://www.terabyteshop.com.br/produto/42636/placa-de-video-superframe-nvidia-geforce-rtx-3070-epic-8gb-gddr6-dlss-ray-tracing-sf-gc-epnv30708gbd6
+https://web.archive.org/web/20261201223146/https://www.terabyteshop.com.br/produto/39907/placa-de-video-gigabyte-amd-radeon-rx-9070-gaming-16gb-gddr6-fsr-ray-tracing-gv-r9070gaming-16gd
 https://web.archive.org/web/20261202025600/https://www.terabyteshop.com.br/produto/25700/placa-de-video-asus-amd-radeon-rx-7600-v2-oc-edition-8gb-gddr6-fsr-ray-tracing-90yv0ih2-m0na00
 https://web.archive.org/web/20261202064812/https://www.terabyteshop.com.br/produto/34858/placa-de-video-asrock-amd-radeon-rx-9070-xt-steel-legend-16gb-gddr6-fsr-ray-tracing-white-90-ga5dzz-00uanf
 https://web.archive.org/web/20261202133730/https://www.terabyteshop.com.br/produto/42082/placa-de-video-colorful-nvidia-geforce-rtx-5060-ti-gaming-duo-8gb-v-8gb-gddr7-dlss-ray-tracing
@@ -860,8 +883,24 @@ https://web.archive.org/web/20261206230337/https://www.terabyteshop.com.br/produ
 https://web.archive.org/web/20261207005214/https://www.terabyteshop.com.br/produto/43745/placa-de-video-zotac-gaming-nvidia-geforce-rtx-5060-twin-edge-oc-8gb-gddr7-dlss-ray-tracing-zt-b50600h-10a
 https://web.archive.org/web/20261207005243/https://www.terabyteshop.com.br/produto/36455/placa-de-video-powercolor-reaper-amd-radeon-rx-9060-xt-16gb-gddr6-fsr-ray-tracing-rx9060xt-16g-a
 https://web.archive.org/web/20261207152836/https://www.pichau.com.br/placa-de-video-asus-dual-geforce-rtx-5060-oc-edition-8gb-gddr7-128-bit-dual-rtx5060-o8g-a-nac?utm_source=asus&utm_medium=site&utm_campaign=68399
+https://web.archive.org/web/20261207175209/https://www.terabyteshop.com.br/produto/42641/placa-de-video-gainward-nvidia-geforce-rtx-5080-python-iii-16gb-gddr7-dlss-ray-tracing-ne75080019t2-gb2035t
 https://web.archive.org/web/20261207195815/https://www.terabyteshop.com.br/produto/35003/placa-de-video-msi-nvidia-geforce-rtx-5080-shadow-3x-oc-16gb-gddr7-dlss-ray-tracing-g5080-16s3c
 https://web.archive.org/web/20261208004504/https://www.terabyteshop.com.br/produto/35984/placa-de-video-gigabyte-amd-radeon-rx-9060-xt-gaming-oc-8gb-gddr6-fsr-ray-tracing-gv-r9060xtgaming-oc-8gd
 https://web.archive.org/web/20261208120245/https://www.terabyteshop.com.br/produto/30216/placa-de-video-superframe-amd-radeon-rx-6600-falcon-8gb-gddr6-rgb-fsr-ray-tracing-sf-gc-fcam66008gd6b
 https://web.archive.org/web/20261211235325/https://www.terabyteshop.com.br/produto/38270/placa-de-video-asus-amd-radeon-rx-9060-xt-dual-16gb-gddr6-fsr-ray-tracing-90yv0lg2-m0na00
+https://web.archive.org/web/20261213022633/https://www.terabyteshop.com.br/produto/40917/placa-de-video-gamer-ninja-nvidia-geforce-rtx-2060-ronin-6gb-gddr6-ray-tracing-gn-pv-nvrtx20606d6
 https://web.archive.org/web/20261214042559/https://www.pichau.com.br/placa-de-video-gigabyte-geforce-rtx-5080-aorus-master-16gb-gddr7-256-bit-gv-n5080aorus-m-16gd
+https://web.archive.org/web/20261214132850/https://www.terabyteshop.com.br/produto/33428/placa-de-video-asrock-intel-arc-b570-challenger-oc-10gb-gddr6-xess-ray-tracing-b570-cl-10go
+https://web.archive.org/web/20261214204302/https://www.terabyteshop.com.br/produto/25051/placa-de-video-asrock-amd-radeon-rx-7600-challenger-oc-8gb-gddr6-fsr-ray-tracing-90-ga41zz-00uanf
+https://web.archive.org/web/20261214204303/https://www.terabyteshop.com.br/produto/38293/placa-de-video-msi-nvidia-geforce-rtx-5060-shadow-2x-oc-8gb-gddr7-dlss-ray-tracing-912-v537-038
+https://web.archive.org/web/20261214204312/https://www.terabyteshop.com.br/produto/34851/placa-de-video-asus-prime-amd-radeon-rx-9070-xt-oc-edition-16gb-gddr6-fsr-ray-tracing-prime-rx9070xt-o16g
+https://web.archive.org/web/20261214215740/https://www.terabyteshop.com.br/produto/42209/placa-de-video-pny-nvidia-geforce-rtx-5060-dual-oc-8gb-gddr7-dlss-ray-tracing-vcg50608dfxpb1-o
+https://web.archive.org/web/20261214215740/https://www.terabyteshop.com.br/produto/42569/placa-de-video-msi-nvidia-geforce-rtx-5060-cyclone-oc-8gb-gddr7-dlss-ray-tracing-912-v812-205
+https://web.archive.org/web/20261214215741/https://www.terabyteshop.com.br/produto/40668/placa-de-video-zotac-gaming-nvidia-geforce-rtx-5060-twin-edge-oc-8gb-gddr7-dlss-ray-tracing-zt-b50600h-10m
+https://web.archive.org/web/20261215101902/https://www.terabyteshop.com.br/produto/36467/placa-de-video-asrock-amd-radeon-rx-9060-xt-challenger-oc-16gb-gddr6-fsr-ray-tracing-90-ga5qzz-00uanf
+https://web.archive.org/web/20261216173440/https://www.terabyteshop.com.br/produto/37661/placa-de-video-msi-nvidia-geforce-rtx-5060-ti-shadow-2x-oc-plus-16gb-gddr7-dlss-ray-tracing-912-v535-029
+https://web.archive.org/web/20261217060553/https://www.terabyteshop.com.br/produto/38584/placa-de-video-asrock-amd-radeon-rx-9070-xt-challenger-16gb-gddr6-fsr-ray-tracing-90-ga61zz-00uanf
+https://web.archive.org/web/20261217111717/https://www.terabyteshop.com.br/produto/34860/placa-de-video-asrock-amd-radeon-rx-9070-challenger-16gb-gddr6-fsr-ray-tracing-90-ga5nzz-00uanf
+https://web.archive.org/web/20261217111718/https://www.terabyteshop.com.br/produto/34859/placa-de-video-asrock-amd-radeon-rx-9070-steel-legend-oc-16gb-gddr6-fsr-ray-tracing-white-90-ga5ezz-00uanf
+https://web.archive.org/web/20261217111718/https://www.terabyteshop.com.br/produto/40617/placa-de-video-asus-prime-amd-radeon-rx-9070-evo-oc-edition-16gb-gddr6-fsr-ray-tracing-90yv0mq0-m0na00
+https://web.archive.org/web/20261223230118/https://www.terabyteshop.com.br/produto/23531/placa-de-video-xfx-amd-radeon-rx-7900-xtx-speedster-merc-310-black-24gb-gddr6-fsr-ray-tracing-rx79xmercb9
