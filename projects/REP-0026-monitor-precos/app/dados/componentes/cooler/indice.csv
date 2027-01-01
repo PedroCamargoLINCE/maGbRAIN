@@ -53,3 +53,9 @@ data,grupo,n,mediana,p25,p75,mediana_por_tb,fonte
 2026-12-31,Water cooler 280 mm,5,999.99,891.49,1214.99,,coletor
 2026-12-31,Water cooler 360 mm,77,611.99,399.99,1099.99,,coletor
 2026-12-31,Water cooler 420 mm,2,2029.99,1799.99,2259.99,,coletor
+2027-01-01,Air cooler,28,122.99,99.99,172.99,,coletor
+2027-01-01,Water cooler 120 mm,10,209.94,149.49,259.92,,coletor
+2027-01-01,Water cooler 240 mm,49,509.99,242.99,1034.99,,coletor
+2027-01-01,Water cooler 280 mm,5,999.99,891.49,1214.99,,coletor
+2027-01-01,Water cooler 360 mm,76,613.49,402.49,1099.99,,coletor
+2027-01-01,Water cooler 420 mm,2,2029.99,1799.99,2259.99,,coletor
